@@ -150,7 +150,9 @@ const nextConfig = {
             ]
           : []),
         // Three programmes are stored under the name of a third party; their address leaves it out
-        { source: '/workout-log/programs/nasm-:name/:rest*', destination: '/workout-log/programs/:name/:rest*', permanent: true },
+        // (two rules: with one, Vercel leaves a slash at the end)
+        { source: '/workout-log/programs/nasm-:name', destination: '/workout-log/programs/:name', permanent: true },
+        { source: '/workout-log/programs/nasm-:name/join', destination: '/workout-log/programs/:name/join', permanent: true },
         // Redirect missing /bio routes to /login
         {
           source: '/bio/signup',
