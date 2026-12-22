@@ -92,7 +92,7 @@ export default async function AcceptInvitationPage({
       select: { email: true, name: true },
     });
 
-    if (!user || user.email !== invitation.athleteEmail) {
+    if (!user || user.email?.toLowerCase() !== invitation.athleteEmail.toLowerCase()) {
       return (
         <div className="min-h-screen bg-gradient-to-br from-brand-primary to-brand-primary-dark flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl p-8 max-w-md">
@@ -124,6 +124,16 @@ export default async function AcceptInvitationPage({
         athleteName={user.name || 'there'}
       />
     );
+  }
+
+  // Someone who already has an account signs in instead of creating another
+  const pending = await prisma.athlete_invitations.findUnique({
+    where: { token },
+    select: { athleteEmail: true, status: true },
+  });
+  if (pending?.status === 'PENDING') {
+    const account = await prisma.users.findUnique({ where: { email: pending.athleteEmail }, select: { id: true } });
+    if (account) redirect(`/login?callbackUrl=${encodeURIComponent(`/accept-invitation/${token}`)}`);
   }
 
   return (

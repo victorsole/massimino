@@ -1,5 +1,6 @@
 "use server"
 
+import { appUrl } from '@/lib/app-url'
 import { requireAdmin } from '@/lib/auth/require_admin'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core'
@@ -351,7 +352,6 @@ export async function createInvitationAction(formData: FormData) {
   try {
     const { isEmailServiceConfigured, sendEmail } = await import('@/services/email/email_service')
     if (isEmailServiceConfigured()) {
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
       await Promise.all([
         // Emails for newly created invitations (non-registered addresses)
         ...createdInvites.map(async (inv) => {
@@ -368,7 +368,7 @@ export async function createInvitationAction(formData: FormData) {
           lines.push('')
           lines.push(`This invitation is valid until ${inv.expiresAt.toDateString()}.`)
           lines.push('')
-          lines.push(`Get started here: ${appUrl}/login`)
+          lines.push(`Get started here: ${appUrl()}/login`)
           lines.push('')
           lines.push('If you already have an account, sign in with the invited email address.')
 
@@ -392,7 +392,7 @@ export async function createInvitationAction(formData: FormData) {
           }
           lines.push('')
           lines.push('It looks like you already have an account with this email.')
-          lines.push(`Sign in to get started: ${appUrl}/login`)
+          lines.push(`Sign in to get started: ${appUrl()}/login`)
 
           await sendEmail({
             to: emailAddr,
@@ -458,7 +458,6 @@ export async function updateInvitationAction(formData: FormData) {
       if (isEmailServiceConfigured()) {
         const refreshed = await prisma.invitations.findUnique({ where: { id } })
         if (refreshed) {
-          const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
           const subject = 'Reminder: Your Massimino invitation'
           const lines: string[] = []
           lines.push('Hello,')
@@ -474,7 +473,7 @@ export async function updateInvitationAction(formData: FormData) {
             lines.push(`This invitation is valid until ${new Date(refreshed.expiresAt).toDateString()}.`)
           }
           lines.push('')
-          lines.push(`Get started here: ${appUrl}/login`)
+          lines.push(`Get started here: ${appUrl()}/login`)
 
           await sendEmail({
             to: refreshed.email,

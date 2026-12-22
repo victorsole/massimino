@@ -106,7 +106,7 @@ export default function SignupPage() {
         setError('Account created but login failed. Please try logging in manually.');
         setTimeout(() => router.push('/login'), 2000);
       } else if (result?.ok) {
-        router.push('/dashboard');
+        window.location.assign('/dashboard');
       }
     } catch (error) {
       setError('An error occurred. Please try again.');
@@ -308,6 +308,7 @@ export default function SignupPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-brand-primary-light hover:text-brand-primary"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -334,6 +335,7 @@ export default function SignupPage() {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-brand-primary-light hover:text-brand-primary"
                   >
                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

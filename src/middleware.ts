@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
+// Pages that only make sense with an account. A visitor signs in first and comes back.
+const ACCOUNT_PAGES = ['/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings']
+const SESSION_COOKIES = ['__Secure-next-auth.session-token', 'next-auth.session-token']
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
@@ -13,9 +17,16 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Only the cookie is checked here; every page and route still verifies the session itself
+  if (ACCOUNT_PAGES.includes(pathname) && !SESSION_COOKIES.some((name) => request.cookies.has(name))) {
+    const login = new URL('/login', request.url)
+    login.searchParams.set('callbackUrl', pathname + request.nextUrl.search)
+    return NextResponse.redirect(login)
+  }
+
   return NextResponse.next()
 }
 
 export const config = {
-  matcher: ['/', '/login', '/signup'],
+  matcher: ['/', '/login', '/signup', '/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings'],
 }

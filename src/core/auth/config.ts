@@ -4,6 +4,7 @@
  * Safety-first approach with strict validation and role-based access
  */
 
+import { randomBytes, randomUUID } from 'crypto';
 import { NextAuthOptions } from 'next-auth';
 // import { PrismaAdapter } from '@next-auth/prisma-adapter'; // Standard adapter doesn't work with lowercase table names
 import GoogleProvider from 'next-auth/providers/google';
@@ -160,8 +161,9 @@ const providers: any[] = [
           return null;
         }
 
-        // Check if user is active
-        if (user.status !== UserStatus.ACTIVE) {
+        // A suspension that is over is lifted in the signIn callback
+        const suspensionOver = user.status === UserStatus.SUSPENDED && user.suspendedUntil && user.suspendedUntil <= new Date();
+        if (user.status !== UserStatus.ACTIVE && !suspensionOver) {
           return null;
         }
 
@@ -283,6 +285,8 @@ if (facebookConfig.FACEBOOK_CLIENT_ID && facebookConfig.FACEBOOK_CLIENT_SECRET) 
   console.warn('Facebook OAuth not configured (FACEBOOK_CLIENT_ID/SECRET missing).');
 }
 
+const SESSION_MAX_AGE = 30 * 24 * 60 * 60; // 30 days
+
 export const authOptions: NextAuthOptions = {
   // Use custom Prisma adapter for lowercase model names (accounts, sessions, verificationtokens)
   adapter: CustomPrismaAdapter(prisma),
@@ -294,15 +298,30 @@ export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'database',
     // Session expires after 30 days of inactivity
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: SESSION_MAX_AGE,
     // Update session activity every 24 hours
     updateAge: 24 * 60 * 60, // 24 hours
   },
 
-  // JWT configuration (for API routes)
+  // After a password sign-in NextAuth puts the result of encode() in the session cookie, and
+  // with database sessions nothing ever recognises a JWT there: the visitor stayed signed out.
+  // So a real session is stored here and its token goes in the cookie, as for Google.
   jwt: {
-    // JWT expires after 1 hour for better security
-    maxAge: 60 * 60, // 1 hour
+    async encode({ token }) {
+      const userId = token?.['userId'];
+      if (typeof userId !== 'string') throw new Error('Password sign-in without a user');
+      const sessionToken = randomBytes(32).toString('hex');
+      await prisma.sessions.create({
+        data: {
+          id: randomUUID(),
+          sessionToken,
+          userId,
+          expires: new Date(Date.now() + SESSION_MAX_AGE * 1000),
+        },
+        select: { id: true },
+      });
+      return sessionToken;
+    },
   },
 
   // Custom pages for better UX and branding

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/core/database';
 import { nanoid } from 'nanoid';
 import { hash } from 'bcryptjs';
+import { joinCoach } from '@/services/coaching/join_coach';
 import { transferPendingTeamMemberships } from '@/services/teams/pending_members';
 
 export async function GET(
@@ -83,92 +84,33 @@ export async function POST(
 
     // Check if user already exists
     const existingUser = await prisma.users.findUnique({
-      where: { email: invitation.athleteEmail },
+      where: { email: invitation.athleteEmail.toLowerCase() },
+      select: { id: true },
     });
 
     if (existingUser) {
       return NextResponse.json({ error: 'User already exists. Please log in.' }, { status: 400 });
     }
 
-    // Create user account
+    // The account and the link with the coach are made together or not at all
     const hashedPassword = await hash(password, 10);
-    const newUser = await prisma.users.create({
-      data: {
-        id: nanoid(),
-        email: invitation.athleteEmail,
-        name: name || invitation.athleteName || null,
-        password: hashedPassword,
-        role: 'CLIENT',
-        status: 'ACTIVE',
-        emailVerified: new Date(),
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-    });
-
-    // Get trainer profile
-    const trainerProfile = await prisma.trainer_profiles.findFirst({
-      where: { userId: invitation.trainerId },
-    });
-
-    if (trainerProfile) {
-      // Create trainer-client relationship
-      await prisma.trainer_clients.create({
+    const newUser = await prisma.$transaction(async (tx) => {
+      const user = await tx.users.create({
         data: {
           id: nanoid(),
-          trainerId: trainerProfile.id,
-          clientId: newUser.id,
+          email: invitation.athleteEmail.toLowerCase(),
+          name: name || invitation.athleteName || null,
+          password: hashedPassword,
+          role: 'CLIENT',
           status: 'ACTIVE',
-          startDate: new Date(),
-          source: 'INVITATION',
-          invitationId: invitation.id,
-          goals: [],
+          emailVerified: new Date(),
+          createdAt: new Date(),
           updatedAt: new Date(),
         },
+        select: { id: true, name: true, email: true },
       });
-
-      // Update trainer profile stats
-      await prisma.trainer_profiles.update({
-        where: { id: trainerProfile.id },
-        data: {
-          activeClients: { increment: 1 },
-          totalClients: { increment: 1 },
-        },
-      });
-
-      // Award 100 points to trainer
-      await prisma.trainer_points.create({
-        data: {
-          id: nanoid(),
-          trainerId: trainerProfile.id,
-          pointType: 'INVITATION_ACCEPTED',
-          points: 100,
-          description: `${newUser.name || newUser.email} joined Massimino through your invitation`,
-          createdAt: new Date(),
-        },
-      });
-
-      // Create notification for trainer
-      await prisma.push_notifications.create({
-        data: {
-          id: nanoid(),
-          userId: invitation.trainerId,
-          type: 'ACHIEVEMENT',
-          title: 'Athlete Joined!',
-          body: `${newUser.name || newUser.email} accepted your invitation and joined Massimino. You earned 100 points!`,
-          status: 'PENDING',
-          createdAt: new Date(),
-        },
-      });
-    }
-
-    // Update invitation status
-    await prisma.athlete_invitations.update({
-      where: { id: invitation.id },
-      data: {
-        status: 'ACCEPTED',
-        acceptedAt: new Date(),
-      },
+      await joinCoach(tx, invitation, user);
+      return user;
     });
 
     // Transfer pending team memberships

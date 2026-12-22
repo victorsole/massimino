@@ -80,7 +80,7 @@ export function AcceptInvitationForm({ token }: AcceptInvitationFormProps) {
       }
 
       // Redirect to login
-      router.push('/login?message=Account created successfully! Please log in.');
+      router.push('/login?success=account-created');
     } catch (err: any) {
       setError(err.message || 'Failed to create account');
       setSubmitting(false);

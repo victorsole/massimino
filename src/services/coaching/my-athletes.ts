@@ -1,14 +1,8 @@
 import { prisma } from '@/core/database';
 import { nanoid } from 'nanoid';
-import { Resend } from 'resend';
-
-// Created lazily so builds and environments without RESEND_API_KEY don't crash on import
-function getResend(): Resend {
-  if (!process.env.RESEND_API_KEY) {
-    throw new Error('RESEND_API_KEY is not configured');
-  }
-  return new Resend(process.env.RESEND_API_KEY);
-}
+import { sendEmail } from '@/services/email/email_service';
+import { appUrl } from '@/lib/app-url';
+import { escapeHtml } from '@/lib/escape-html';
 
 export interface AthleteInvitation {
   id: string;
@@ -78,8 +72,9 @@ export async function getMyAthletes(trainerId: string): Promise<MyAthletesData> 
     where: { userId: trainerId },
   });
 
+  // An administrator who never coached has no trainer profile, so no athletes either
   if (!trainerProfile) {
-    throw new Error('Trainer profile not found');
+    return { withProfile: [], withoutProfile: [], pendingRequests: [] };
   }
 
   // Get athletes with profiles (existing clients)
@@ -157,14 +152,33 @@ export async function inviteAthlete(
   name?: string,
   message?: string
 ): Promise<AthleteInvitation> {
-  // Check if user already exists
+  email = email.trim().toLowerCase();
+
+  // Someone with an account can be invited too: they sign in and accept
   const existingUser = await prisma.users.findUnique({
     where: { email },
+    select: { id: true },
   });
 
-  if (existingUser) {
-    throw new Error('User already has a Massimino profile. Please add them directly.');
+  if (existingUser?.id === trainerId) {
+    throw new Error('You cannot invite yourself');
   }
+
+  const alreadyCoached = existingUser && await prisma.trainer_clients.findFirst({
+    where: { clientId: existingUser.id, status: 'ACTIVE', trainer_profiles: { userId: trainerId } },
+    select: { id: true },
+  });
+
+  if (alreadyCoached) {
+    throw new Error('This person is already one of your athletes');
+  }
+
+  // The athlete is linked to the coach's trainer profile when they accept, so it must exist
+  await prisma.trainer_profiles.upsert({
+    where: { userId: trainerId },
+    update: {},
+    create: { id: crypto.randomUUID(), userId: trainerId, currency: 'EUR', timezone: 'Europe/Brussels', updatedAt: new Date() },
+  });
 
   // Check if invitation already exists
   const existingInvitation = await prisma.athlete_invitations.findFirst({
@@ -207,8 +221,7 @@ export async function inviteAthlete(
 
   // Send email via Resend
   try {
-    await getResend().emails.send({
-      from: 'Massimino <noreply@massimino.fitness>',
+    const sent = await sendEmail({
       to: email,
       subject: `${trainer?.name || 'Your coach'} invited you to Massimino`,
       html: `
@@ -231,11 +244,11 @@ export async function inviteAthlete(
             </div>
             <div class="content">
               <p>Dear athlete,</p>
-              <p>Your coach <strong>${trainer?.name || 'Your trainer'}</strong> has invited you to join them on Massimino.</p>
-              ${message ? `<p><em>"${message}"</em></p>` : ''}
+              <p>Your coach <strong>${escapeHtml(trainer?.name || 'Your trainer')}</strong> has invited you to join them on Massimino.</p>
+              ${message ? `<p><em>"${escapeHtml(message)}"</em></p>` : ''}
               <p>Click here to discover the workout log they have created for you:</p>
               <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_BASE_URL}/accept-invitation/${token}" class="button">
+                <a href="${appUrl()}/accept-invitation/${token}" class="button">
                   Join Massimino
                 </a>
               </p>
@@ -243,7 +256,7 @@ export async function inviteAthlete(
             </div>
             <div class="footer">
               <p>
-                <a href="${process.env.NEXT_PUBLIC_BASE_URL}/feedback">Give Us Your Feedback</a>
+                <a href="${appUrl()}/feedback">Give Us Your Feedback</a>
               </p>
               <p>We look forward to working out with you!</p>
               <p>Massimino Team</p>
@@ -253,6 +266,7 @@ export async function inviteAthlete(
         </html>
       `,
     });
+    if (!sent.success) throw new Error(sent.error);
   } catch (error) {
     console.error('Failed to send invitation email:', error);
     // Delete the invitation since email failed
@@ -640,8 +654,7 @@ export async function resendInvitation(
 
   // Resend email
   try {
-    await getResend().emails.send({
-      from: 'Massimino <noreply@massimino.fitness>',
+    const sent = await sendEmail({
       to: invitation.athleteEmail,
       subject: `${trainer?.name || 'Your coach'} invited you to Massimino`,
       html: `
@@ -664,11 +677,11 @@ export async function resendInvitation(
             </div>
             <div class="content">
               <p>Dear athlete,</p>
-              <p>Your coach <strong>${trainer?.name || 'Your trainer'}</strong> has invited you to join them on Massimino.</p>
-              ${invitation.message ? `<p><em>"${invitation.message}"</em></p>` : ''}
+              <p>Your coach <strong>${escapeHtml(trainer?.name || 'Your trainer')}</strong> has invited you to join them on Massimino.</p>
+              ${invitation.message ? `<p><em>"${escapeHtml(invitation.message)}"</em></p>` : ''}
               <p>Click here to discover the workout log they have created for you:</p>
               <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_BASE_URL}/accept-invitation/${invitation.token}" class="button">
+                <a href="${appUrl()}/accept-invitation/${invitation.token}" class="button">
                   Join Massimino
                 </a>
               </p>
@@ -676,7 +689,7 @@ export async function resendInvitation(
             </div>
             <div class="footer">
               <p>
-                <a href="${process.env.NEXT_PUBLIC_BASE_URL}/feedback">Give Us Your Feedback</a>
+                <a href="${appUrl()}/feedback">Give Us Your Feedback</a>
               </p>
               <p>We look forward to working out with you!</p>
               <p>Massimino Team</p>
@@ -686,6 +699,7 @@ export async function resendInvitation(
         </html>
       `,
     });
+    if (!sent.success) throw new Error(sent.error);
   } catch (error) {
     console.error('Failed to resend invitation email:', error);
     throw new Error('Failed to send email');

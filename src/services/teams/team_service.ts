@@ -6,6 +6,7 @@
  * - Database operations, business rules, messaging, workout management, validation
  */
 
+import { appUrl } from '@/lib/app-url';
 import {
   Team, TeamMember, TeamApplication, TeamMessage, TeamWorkoutLog,
   CreateTeamRequest, UpdateTeamRequest, TeamDiscoveryFilters,
@@ -1371,7 +1372,7 @@ export class TeamInvitationService {
         }
       });
 
-      const inviteUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/team_invite/${invite.token}`;
+      const inviteUrl = `${appUrl()}/team_invite/${invite.token}`;
 
       return { success: true, invite, inviteUrl };
     } catch (error: any) {

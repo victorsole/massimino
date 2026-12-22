@@ -5,6 +5,7 @@
  * Public page for users to view and accept team invitations via email link
  */
 
+import { appUrl } from '@/lib/app-url';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { TeamInviteCard } from '@/components/teams/team_invite_card';
@@ -18,7 +19,7 @@ interface PageProps {
 
 async function getInvitation(token: string) {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const baseUrl = appUrl();
     const response = await fetch(`${baseUrl}/api/teams/invite/${token}`, {
       cache: 'no-store'
     });

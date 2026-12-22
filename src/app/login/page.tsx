@@ -3,7 +3,7 @@
 import { MassiminoLogo } from '@/components/brand/massimino_logo';
 import { useState, useEffect, Suspense } from 'react';
 import { signIn, useSession } from 'next-auth/react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,7 +32,6 @@ function LoginContent() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const { data: session, status } = useSession();
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   // Where to go after signing in. Only a path on this site is accepted, never another host.
@@ -41,9 +40,9 @@ function LoginContent() {
 
   useEffect(() => {
     if (status === 'authenticated' && session?.user) {
-      router.replace(afterLogin);
+      window.location.replace(afterLogin);
     }
-  }, [status, session, router, afterLogin]);
+  }, [status, session, afterLogin]);
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -56,6 +55,8 @@ function LoginContent() {
 
     if (successParam === 'email-verified') {
       setSuccess('Email verified successfully! You can now sign in.');
+    } else if (successParam === 'account-created') {
+      setSuccess('Your account has been created. You can now sign in.');
     } else if (successParam === 'already-verified') {
       setSuccess('Your email is already verified. You can sign in.');
     } else if (successParam === 'password-reset') {
@@ -94,7 +95,8 @@ function LoginContent() {
       if (result?.error) {
         setError('Invalid email or password');
       } else if (result?.ok) {
-        router.push(afterLogin);
+        // A full page load: the router may remember that this page sent visitors to sign-in
+        window.location.assign(afterLogin);
       }
     } catch (error) {
       setError('An error occurred. Please try again.');
@@ -229,6 +231,7 @@ function LoginContent() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 text-brand-primary-light hover:text-brand-primary"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

@@ -292,8 +292,8 @@ For GDPR-related inquiries:
 
 ### 15.3 Exercise Your Rights
 To exercise your privacy rights or submit privacy requests:
-- **Privacy Portal:** http://massimino.fitness
-- **Email:** rights@massimino.com
+- **Privacy Portal:** https://massimino.fitness
+- **Email:** hello@beresol.eu
 
 ## 16. ADDITIONAL INFORMATION
 
