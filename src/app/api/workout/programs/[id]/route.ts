@@ -7,6 +7,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
+import type { Session } from 'next-auth';
+import { prisma } from '@/core/database';
+import { canSeeTemplate } from '@/services/workout/template_access';
 import {
   getTrainingProgramById,
   updateTrainingProgram,
@@ -22,6 +25,16 @@ import {
   updateProgramProgressSchema
 } from '@/core/utils/workout-validation';
 
+const mayOpen = (program: { id: string; isPublic: boolean; isActive: boolean; createdBy: string }, session: Session | null) =>
+  canSeeTemplate(program, session, async () =>
+    Boolean(
+      await prisma.program_subscriptions.findFirst({
+        where: { programId: program.id, userId: session!.user.id },
+        select: { id: true },
+      })
+    )
+  );
+
 // ============================================================================
 // GET /api/workout/programs/[id]
 // ============================================================================
@@ -32,8 +45,9 @@ export async function GET(
 ) {
   try {
     const program = await getTrainingProgramById(params.id);
+    const session = await getServerSession(authOptions);
 
-    if (!program) {
+    if (!program || !(await mayOpen(program, session))) {
       return NextResponse.json(
         { error: 'Program not found' },
         { status: 404 }
@@ -69,6 +83,17 @@ export async function PUT(
 
     // Parse request body
     const body = await request.json();
+
+    if (body.action === 'purchase' || body.action === 'subscribe') {
+      const wanted = await getTrainingProgramById(params.id);
+      if (!wanted || !(await mayOpen(wanted, session))) {
+        return NextResponse.json({ error: 'Program not found' }, { status: 404 });
+      }
+      // There is no payment step yet: never hand over something that has a price
+      if (Number(wanted.price ?? 0) > 0) {
+        return NextResponse.json({ error: 'Paid programs cannot be bought yet' }, { status: 402 });
+      }
+    }
 
     // Check for special actions
     if (body.action === 'purchase') {

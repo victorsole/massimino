@@ -32,6 +32,7 @@ import { useReducedMotion } from '@/hooks/use_reduced_motion';
 
 // Icons
 import { Search, Users, Star, UserPlus, Palette, Music, ArrowRight } from 'lucide-react';
+import { teamColours } from '@/types/teams';
 
 interface TeamInterfaceProps {
   className?: string;
@@ -331,7 +332,7 @@ export function TeamInterface({
         >
           {teams.map((team) => {
             const aesthetic = (team as any).aestheticSettings || (team as any).aesthetic_settings || {};
-            const primary = aesthetic.primaryColor || aesthetic.primary_colour || '#2b5069';
+            const { primary } = teamColours(aesthetic);
             const capacityPercent = team.maxMembers > 0 ? (team.memberCount / team.maxMembers) * 100 : 0;
             const isNearFull = capacityPercent >= 90;
             // Edit/Delete only for the team owner or an admin. Both sides must be real ids:

@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
+import { canSeeTemplate } from '@/services/workout/template_access';
 import {
   getWorkoutTemplateById,
   updateWorkoutTemplate,
@@ -27,7 +28,7 @@ export async function GET(
   try {
     const template = await getWorkoutTemplateById(params.id);
 
-    if (!template) {
+    if (!template || !(await canSeeTemplate(template, await getServerSession(authOptions)))) {
       return NextResponse.json(
         { error: 'Template not found' },
         { status: 404 }
@@ -66,6 +67,14 @@ export async function PUT(
 
     // Check for special actions
     if (body.action === 'purchase') {
+      const wanted = await getWorkoutTemplateById(params.id);
+      if (!wanted || !(await canSeeTemplate(wanted, session))) {
+        return NextResponse.json({ error: 'Template not found' }, { status: 404 });
+      }
+      // There is no payment step yet: never hand over something that has a price
+      if (Number(wanted.price ?? 0) > 0) {
+        return NextResponse.json({ error: 'Paid templates cannot be bought yet' }, { status: 402 });
+      }
       const purchase = await purchaseTemplate(params.id, session.user.id);
       return NextResponse.json({
         success: true,

@@ -515,9 +515,9 @@ export const meetsMinimumMembers = (team: Team): boolean => {
  * Default aesthetic settings for new teams
  */
 export const DEFAULT_TEAM_AESTHETICS: TeamAestheticSettings = {
-  primaryColor: '#3B82F6',
-  secondaryColor: '#10B981',
-  backgroundColor: '#F9FAFB',
+  primaryColor: '#2B5069',
+  secondaryColor: '#94B2C6',
+  backgroundColor: '#FBF8F2',
   fontStyle: 'modern',
   theme: 'auto',
   animations: {
@@ -559,3 +559,19 @@ export const TEAM_VALIDATION_RULES: TeamValidationRules = {
     max: TEAM_CONSTRAINTS.MAX_MEMBERS_PER_TEAM,
   },
 };
+
+/**
+ * The colours a team picked. Until 2026-12-22 every new team was given the same electric
+ * blue (#3B82F6), which nobody chose and the brand does not use: read it as "not set".
+ */
+export function teamColours(settings: any): { primary: string; secondary: string; background: string } {
+  const chosen = settings || {};
+  const primary = chosen.primaryColor || chosen.primary_colour;
+  const isOldDefault = !primary || primary.toUpperCase() === '#3B82F6';
+  return {
+    primary: isOldDefault ? DEFAULT_COLOURS.primary : primary,
+    secondary: (!isOldDefault && (chosen.secondaryColor || chosen.secondary_colour)) || DEFAULT_COLOURS.secondary,
+    background: (!isOldDefault && (chosen.backgroundColor || chosen.background_colour)) || DEFAULT_COLOURS.background,
+  };
+}
+const DEFAULT_COLOURS = { primary: '#2B5069', secondary: '#94B2C6', background: '#FBF8F2' };

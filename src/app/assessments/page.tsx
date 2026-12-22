@@ -18,21 +18,13 @@ export default async function AssessmentsPage() {
     redirect('/dashboard')
   }
 
-  // Get trainer's clients
-  const clients = await prisma.users.findMany({
-    where: {
-      role: 'CLIENT',
-      status: 'ACTIVE'
-    },
-    select: {
-      id: true,
-      name: true,
-      email: true
-    },
-    orderBy: {
-      name: 'asc'
-    }
+  // The coach's own athletes, never the whole member list
+  const links = await prisma.trainer_clients.findMany({
+    where: { status: 'ACTIVE', trainer_profiles: { userId: session.user.id } },
+    select: { users: { select: { id: true, name: true, email: true } } },
+    orderBy: { users: { name: 'asc' } },
   })
+  const clients = links.map((link) => link.users)
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -46,7 +38,6 @@ export default async function AssessmentsPage() {
       </div>
 
       <AssessmentClient
-        trainerId={session.user.id}
         clients={clients}
       />
     </div>

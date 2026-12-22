@@ -110,6 +110,19 @@ export async function addUserToTeam(
     throw new Error('User already in team');
   }
 
+  // A team trainer can read members' team workouts, so nobody is added without having agreed to be coached
+  const coached = await prisma.trainer_clients.findFirst({
+    where: { clientId: userId, status: 'ACTIVE', trainer_profiles: { userId: trainerId } },
+    select: { id: true },
+  });
+  if (!coached) {
+    throw new Error('You can only add your own athletes. Send them a team invitation instead.');
+  }
+
+  if (team.memberCount >= team.maxMembers) {
+    throw new Error('Team is full');
+  }
+
   // Add to team
   const member = await prisma.team_members.create({
     data: {
@@ -123,8 +136,15 @@ export async function addUserToTeam(
       canViewAllWorkouts: true,
     },
   });
+  await syncMemberCount(teamId);
 
   return member;
+}
+
+/** Count the active members again, so the number on the team page is always the real one. */
+async function syncMemberCount(teamId: string): Promise<void> {
+  const memberCount = await prisma.team_members.count({ where: { teamId, status: 'ACTIVE' } });
+  await prisma.teams.update({ where: { id: teamId }, data: { memberCount }, select: { id: true } });
 }
 
 /**
@@ -236,7 +256,9 @@ export async function removeMemberFromTeam(
     throw new Error('Unauthorized');
   }
 
-  await prisma.team_members.delete({
-    where: { id: memberId },
+  const removed = await prisma.team_members.deleteMany({
+    where: { id: memberId, teamId },
   });
+  if (removed.count === 0) throw new Error('Member not found in this team');
+  await syncMemberCount(teamId);
 }

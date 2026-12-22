@@ -57,6 +57,7 @@
     "config/**/*"
   ],
   "exclude": [
+    "**/* 2.*",
     "node_modules",
     ".next",
     "dist",

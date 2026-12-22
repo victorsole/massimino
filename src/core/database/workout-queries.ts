@@ -3008,9 +3008,12 @@ export async function listExerciseMediaDB(
       orderBy: { createdAt: 'desc' },
     });
   }
-  // Global exercise media: only public by default
+  // Anyone can suggest media; others see it once /admin/moderation/media_queue approves it
   return prisma.exercise_media.findMany({
-    where: { globalExerciseId: exerciseId, visibility: 'public' },
+    where: {
+      globalExerciseId: exerciseId,
+      OR: [{ visibility: 'public', status: 'approved' }, ...(options.userId ? [{ userId: options.userId }] : [])],
+    },
     orderBy: { createdAt: 'desc' },
   });
 }

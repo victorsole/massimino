@@ -14,7 +14,7 @@ export async function addAthleteToTeam(
     where: { id: teamId },
   });
 
-  if (!team) {
+  if (!team || team.trainerId !== trainerId) {
     throw new Error('Team not found');
   }
 
@@ -52,6 +52,10 @@ export async function addAthleteToTeam(
     throw new Error('Athlete is already in this team');
   }
 
+  if (team.memberCount >= team.maxMembers) {
+    throw new Error('Team is full');
+  }
+
   // Add to team
   const teamMember = await prisma.team_members.create({
     data: {
@@ -87,7 +91,7 @@ export async function removeAthleteFromTeam(
     where: { id: teamId },
   });
 
-  if (!team) {
+  if (!team || team.trainerId !== trainerId) {
     throw new Error('Team not found');
   }
 
@@ -101,12 +105,13 @@ export async function removeAthleteFromTeam(
   }
 
   // Remove from team
-  await prisma.team_members.deleteMany({
+  const removed = await prisma.team_members.deleteMany({
     where: {
       teamId: teamId,
       userId: athleteId,
     },
   });
+  if (removed.count === 0) return;
 
   // Update team member count
   await prisma.teams.update({

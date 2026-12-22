@@ -5,15 +5,19 @@ import { z } from 'zod'
 import { listExerciseMediaDB, addExerciseMediaDB } from '@/core/database'
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
-  const media = await listExerciseMediaDB(params.id, { kind: 'global' })
+  const session = await getServerSession(authOptions)
+  const media = await listExerciseMediaDB(params.id, { kind: 'global', ...(session?.user?.id && { userId: session.user.id }) })
   return NextResponse.json(media)
 }
 
+// z.url() alone also accepts javascript: links
+const httpsUrl = z.string().url().startsWith('https://', 'The link must start with https://')
+
 const createSchema = z.object({
   provider: z.string(),
-  url: z.string().url(),
+  url: httpsUrl,
   title: z.string().optional(),
-  thumbnailUrl: z.string().url().optional(),
+  thumbnailUrl: httpsUrl.optional(),
   visibility: z.string().optional(),
 })
 

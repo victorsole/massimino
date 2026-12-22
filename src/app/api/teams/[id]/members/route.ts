@@ -18,11 +18,11 @@ import crypto from 'crypto';
 
 export async function GET(
   request: Request,
-  { params }: { params: { teamId: string } }
+  { params }: { params: { id: string } }
 ) {
   try {
     const session = await getServerSession(authOptions);
-    const { teamId } = params;
+    const teamId = params.id;
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get('page') || '1');
     const limit = parseInt(searchParams.get('limit') || '20');
@@ -30,17 +30,16 @@ export async function GET(
 
     const skip = (page - 1) * limit;
 
-    // Check if user has access to view members
-    if (session?.user?.id) {
-      const userAccess = await checkTeamAccess(teamId, session.user.id);
-      const team = await prisma.premium_communities.findUnique({
-        where: { id: teamId },
-        select: { ownerId: true, isPublic: true }
-      });
-
-      if (!team?.isPublic && !userAccess && team?.ownerId !== session.user.id) {
-        return NextResponse.json({ error: 'Access denied' }, { status: 403 });
-      }
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const team = await prisma.premium_communities.findUnique({
+      where: { id: teamId },
+      select: { ownerId: true, isPublic: true }
+    });
+    const isOwner = team?.ownerId === session.user.id || session.user.role === 'ADMIN';
+    if (!team || (!team.isPublic && !isOwner && !(await checkTeamAccess(teamId, session.user.id)))) {
+      return NextResponse.json({ error: 'Team not found' }, { status: 404 });
     }
 
     const [members, total] = await Promise.all([
@@ -55,7 +54,7 @@ export async function GET(
               id: true,
               name: true,
               image: true,
-              email: session?.user?.id ? true : false
+              email: isOwner
             }
           }
         },
@@ -100,7 +99,7 @@ export async function GET(
 
 export async function POST(
   request: Request,
-  { params }: { params: { teamId: string } }
+  { params }: { params: { id: string } }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -109,7 +108,7 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { teamId } = params;
+    const teamId = params.id;
     const body = await request.json();
     const { paymentMethod: _paymentMethod = 'MOLLIE', couponCode } = body;
 
@@ -151,12 +150,12 @@ export async function POST(
     }
 
     // Calculate pricing
-    let finalPrice = toNumber(team.price);
-    let trialDays = team.trialPeriodDays;
+    const finalPrice = toNumber(team.price);
+    const trialDays = team.trialPeriodDays;
 
-    // Apply coupon if provided
+    // Say so rather than charge the full price as if the coupon had counted
     if (couponCode) {
-      // TODO: Implement coupon validation
+      return NextResponse.json({ error: 'Coupons are not available yet' }, { status: 400 });
     }
 
     // If free trial or free team, create membership directly
@@ -257,7 +256,7 @@ export async function POST(
 
 export async function DELETE(
   _request: Request,
-  { params }: { params: { teamId: string } }
+  { params }: { params: { id: string } }
 ) {
   try {
     const session = await getServerSession(authOptions);
@@ -266,7 +265,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { teamId } = params;
+    const teamId = params.id;
 
     // Get membership
     const membership = await prisma.premium_memberships.findUnique({

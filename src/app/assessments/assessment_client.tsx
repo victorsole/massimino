@@ -23,7 +23,6 @@ import fodmapReference from '@/components/assessments/fodmap_reference.json'
 import foodFrequencyQuestionnaire from '@/components/assessments/food_frequency_questionnaire.json'
 
 interface AssessmentClientProps {
-  trainerId: string
   clients: Array<{
     id: string
     name: string | null
@@ -113,7 +112,7 @@ const availableAssessments = [
   { id: 'food_frequency_questionnaire', name: 'Food Frequency Questionnaire' },
 ]
 
-export default function AssessmentClient({ trainerId, clients }: AssessmentClientProps) {
+export default function AssessmentClient({ clients }: AssessmentClientProps) {
   const [selectedAssessment, setSelectedAssessment] = useState('lifestyle_health_history')
   const [selectedClient, setSelectedClient] = useState('')
   const [formData, setFormData] = useState<Record<string, any>>({})
@@ -158,14 +157,18 @@ export default function AssessmentClient({ trainerId, clients }: AssessmentClien
 
   const loadExistingAssessment = async () => {
     if (!selectedClient) return
+    // Never carry one athlete's answers into another's form
+    setFormData({})
+    setLastCompletedAssessmentId(null)
 
     try {
-      const result = await loadAssessment(trainerId, selectedClient, selectedAssessment)
+      const result = await loadAssessment(selectedClient, selectedAssessment)
       if (result.success && result.data) {
         const assessmentData = result.data.data
         if (assessmentData && typeof assessmentData === 'object') {
           setFormData(assessmentData as Record<string, any>)
         }
+        if (result.data.status === 'complete') setLastCompletedAssessmentId(result.data.id)
       }
     } catch (error) {
       console.error('Error loading assessment:', error)
@@ -178,7 +181,6 @@ export default function AssessmentClient({ trainerId, clients }: AssessmentClien
     setSaveStatus('saving')
     try {
       const result = await saveAssessment({
-        trainerId,
         clientId: selectedClient,
         type: selectedAssessment,
         data: formData,
@@ -448,7 +450,6 @@ export default function AssessmentClient({ trainerId, clients }: AssessmentClien
     setLoading(true)
     try {
       const result = await saveAssessment({
-        trainerId,
         clientId: selectedClient,
         type: selectedAssessment,
         data: formData,

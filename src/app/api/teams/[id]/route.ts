@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { TeamService } from '@/services/teams/team_service';
+import { publicPerson, publicTeam, withoutEmails } from '@/services/teams/team_privacy';
 import { UpdateTeamRequest, TeamMessageType } from '@/types/teams';
 import { isActiveUser } from '@/types/auth';
 
@@ -55,14 +56,14 @@ export async function GET(
             visibility: team.visibility,
             memberCount: team.memberCount,
             maxMembers: team.maxMembers,
-            trainer: team.trainer
+            trainer: publicPerson(team.trainer)
           }
         });
       }
 
       return NextResponse.json({
         success: true,
-        data: team
+        data: hasAccess ? withoutEmails(team, TeamService.canManage(team, session!.user.id)) : publicTeam(team)
       });
     }
 
@@ -94,7 +95,7 @@ export async function GET(
       return NextResponse.json({
         success: true,
         data: {
-          members: team.members || []
+          members: withoutEmails(team, TeamService.canManage(team, session.user.id)).members || []
         }
       });
     }
@@ -284,6 +285,18 @@ export async function PUT(
       if (aestheticSettings.animations && Object.values(aestheticSettings.animations).every((v) => v === undefined)) {
         delete aestheticSettings.animations;
       }
+    }
+
+    // The column is one JSON value: add the changes to what is saved, or one link would wipe the rest
+    if (aestheticSettings) {
+      const saved = (team.aestheticSettings ?? {}) as Record<string, any>;
+      const links = aestheticSettings.socialLinks;
+      if (links) Object.keys(links).forEach((k) => links[k] === undefined && delete links[k]);
+      aestheticSettings = {
+        ...saved,
+        ...aestheticSettings,
+        ...(links && { socialLinks: { ...(saved.socialLinks ?? {}), ...links } }),
+      };
     }
 
     const spotifyPlaylistUrl = body.spotify_playlist_url ?? body.spotifyPlaylistUrl;

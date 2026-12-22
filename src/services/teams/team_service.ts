@@ -319,7 +319,6 @@ export class TeamRepository {
             select: {
               id: true,
               name: true,
-              email: true,
               image: true,
               role: true,
               trainerVerified: true

@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core/auth/config';
+import { prisma } from '@/core/database';
 import {
   addPendingAthleteToTeam,
   addUserToTeam,
@@ -30,6 +31,13 @@ export async function GET(
     }
 
     const { id: teamId } = await params;
+
+    // The list has email addresses and pending invitations: only for whoever manages the team
+    const team = await prisma.teams.findUnique({ where: { id: teamId }, select: { trainerId: true } });
+    if (!team) return NextResponse.json({ error: 'Team not found' }, { status: 404 });
+    if (team.trainerId !== session.user.id && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     const members = await getTeamMembers(teamId);
 

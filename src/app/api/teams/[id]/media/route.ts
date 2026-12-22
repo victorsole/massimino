@@ -3,8 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { TeamService } from '@/services/teams/team_service';
-import path from 'path';
-import fs from 'fs';
+import { IMAGE_TYPES, storePublicUpload, UploadError, VIDEO_TYPES } from '@/services/storage/uploads';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -29,37 +28,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const kind = String(form.get('type') || 'image'); // 'image' | 'video'
     if (!file) return NextResponse.json({ success: false, error: 'File is required' }, { status: 400 });
 
-    const mime = file.type || '';
-    const is_image = mime.startsWith('image/');
-    const is_video = mime.startsWith('video/');
-    if (kind === 'image' && !is_image) return NextResponse.json({ success: false, error: 'Invalid image file' }, { status: 400 });
-    if (kind === 'video' && !is_video) return NextResponse.json({ success: false, error: 'Invalid video file' }, { status: 400 });
+    const public_url = await storePublicUpload(`teams/${team_id}`, file, kind === 'video' ? VIDEO_TYPES : IMAGE_TYPES);
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const ext = mime.split('/')[1] || 'bin';
-    const upload_dir = path.join(process.cwd(), 'public', 'uploads');
-    try { fs.mkdirSync(upload_dir, { recursive: true }); } catch {}
-    const filename = `team_${team_id}_${Date.now()}.${ext}`;
-    const full_path = path.join(upload_dir, filename);
-    fs.writeFileSync(full_path, buffer);
-
-    const public_url = `/uploads/${filename}`;
-
-    // Merge into aesthetic settings gallery
-    const update = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || ''}/api/teams/${team_id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        aesthetic_settings: {
-          gallery: [{ type: kind, url: public_url }]
-        }
-      })
+    // Add it to the gallery, keeping what is already there
+    const settings = (team.aestheticSettings ?? {}) as Record<string, any>;
+    await TeamService.update(team_id, {
+      aestheticSettings: { ...settings, gallery: [...(settings.gallery ?? []), { type: kind, url: public_url }] } as any,
     });
-    // Ignore update result to avoid loops; media URL still returned
 
     return NextResponse.json({ success: true, url: public_url, type: kind });
   } catch (error) {
+    if (error instanceof UploadError) return NextResponse.json({ success: false, error: error.message }, { status: 400 });
     console.error('[Team Media Upload] error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
