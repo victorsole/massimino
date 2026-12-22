@@ -321,7 +321,7 @@ function UserCard({
             </span>
           ) : (
             <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
-              Athlete
+              {user.role === 'ADMIN' ? 'Massimino team' : 'Athlete'}
             </span>
           )}
         </div>

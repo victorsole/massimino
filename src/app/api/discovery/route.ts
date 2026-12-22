@@ -8,6 +8,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core/auth/config'
 import { prisma } from '@/core/database/client'
+import { effectiveVisibility } from '@/lib/profile_visibility'
+
+// Owns the seeded programmes; not a person to discover
+const SYSTEM_ACCOUNT_NAME = 'Massimino System'
 
 // Mark as dynamic since getServerSession uses headers()
 export const dynamic = 'force-dynamic';
@@ -85,6 +89,7 @@ export async function GET(request: NextRequest) {
         showSocialMedia: true,
         locationVisibility: true,
         profileVisibility: true,
+        safety_settings: { select: { profileVisibility: true } },
         createdAt: true
       },
       orderBy: {
@@ -97,9 +102,10 @@ export async function GET(request: NextRequest) {
     const filteredUsers = users
       .filter(user => {
         // Check profile visibility
-        if (user.profileVisibility === 'PRIVATE') return false
-        if (user.profileVisibility === 'CONNECTIONS_ONLY') return false
-        return true
+        if (user.role === 'ADMIN' && user.name === SYSTEM_ACCOUNT_NAME) return false
+        const visibility = effectiveVisibility(user)
+        if (visibility === 'TRAINERS_ONLY') return session.user.role === 'TRAINER' || session.user.role === 'ADMIN'
+        return visibility === 'PUBLIC'
       })
       .map(user => {
         // Respect location visibility

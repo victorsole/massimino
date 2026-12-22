@@ -40,6 +40,7 @@ interface PublicUserProfile {
   showSocialMedia: boolean
   locationVisibility: string
   acceptDMs: boolean
+  canMessage?: boolean
   onlyTrainerDMs: boolean
   createdAt: Date
   sections?: {
@@ -425,10 +426,11 @@ export function UserPublicProfile({
                 <div>
                   <h4 className="font-semibold">Workouts not shared publicly</h4>
                   <p className="text-sm text-gray-600">
-                    This athlete does not share workout logs publicly. You can request access or send a message for inspiration.
+                    This athlete does not share workout logs publicly.
+                    {profile.canMessage && ' You can request access or send a message for inspiration.'}
                   </p>
                 </div>
-                {session?.user?.id !== profile.id && (
+                {profile.canMessage && (
                   <div className="flex gap-2">
                     <Button size="sm" asChild>
                       <a href={`/messages?userId=${profile.id}&prefill=${encodeURIComponent('Hi! Could I get access to view your workout logs for inspiration?')}`}>
@@ -491,7 +493,7 @@ export function UserPublicProfile({
           {/* Actions */}
           {showActions && (
             <div className="flex gap-2">
-              {profile.acceptDMs && (
+              {profile.canMessage && (
                 <Button size="sm" asChild>
                   <Link href={`/messages?userId=${profile.id}`}>
                     <MessageCircle size={16} className="mr-2" />
@@ -499,11 +501,6 @@ export function UserPublicProfile({
                   </Link>
                 </Button>
               )}
-              <Button size="sm" variant="outline" asChild>
-                <Link href={`/teams?user=${profile.id}`}>
-                  View Teams
-                </Link>
-              </Button>
               {profile.role === 'TRAINER' && profile.trainerVerified && (
                 <Button size="sm" variant="outline" asChild>
                   <Link href={`/trainer/${profile.id}`}>

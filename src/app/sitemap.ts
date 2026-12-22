@@ -65,6 +65,9 @@ async function getTrainerProfiles(): Promise<MetadataRoute.Sitemap> {
         massiminoUsername: { not: null },
         trainerVerified: true,
         status: 'ACTIVE',
+        profileVisibility: 'PUBLIC',
+        // Same rule as effectiveVisibility(): the stricter of the two settings wins
+        OR: [{ safety_settings: null }, { safety_settings: { profileVisibility: 'PUBLIC' } }],
       },
       select: { massiminoUsername: true, updatedAt: true },
       take: 5000,

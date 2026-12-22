@@ -12,6 +12,10 @@ import { UserPublicProfile } from '@/components/layout/user_public_profile'
 import { Share2 } from 'lucide-react'
 import { ShareButton } from '@/components/ui/share_button'
 import { bioProfileUrl } from '@/lib/bio-url'
+import { effectiveVisibility } from '@/lib/profile_visibility'
+
+// Never prerendered: a profile that turns private must disappear at once, not at the next deploy
+export const dynamic = 'force-dynamic'
 
 // ===== INLINE FUNCTIONS =====
 
@@ -32,7 +36,9 @@ async function getUserByUsername(username: string) {
         trainerBio: true,
         status: true,
         city: true,
-        state: true
+        state: true,
+        profileVisibility: true,
+        safety_settings: { select: { profileVisibility: true } }
       }
     })
 
@@ -41,33 +47,6 @@ async function getUserByUsername(username: string) {
     // Database unavailable during build - return null for graceful handling
     console.warn(`Database unavailable when fetching user: ${username}`)
     return null
-  }
-}
-
-/**
- * Generate static params for top trainers (optional, for performance)
- * Falls back to on-demand generation if database is unavailable during build
- */
-export async function generateStaticParams() {
-  try {
-    const users = await prisma.users.findMany({
-      where: {
-        massiminoUsername: { not: null },
-        trainerVerified: true,
-        status: 'ACTIVE'
-      },
-      select: { massiminoUsername: true },
-      take: 50 // Pre-render top 50 trainer profiles
-    })
-
-    return users.map(user => ({
-      username: user.massiminoUsername!
-    }))
-  } catch (error) {
-    // If database is unavailable during build, return empty array
-    // Pages will be generated on-demand instead
-    console.warn('Database unavailable during build, skipping static generation for /bio/[username]')
-    return []
   }
 }
 
@@ -88,15 +67,21 @@ export async function generateMetadata({
     }
   }
 
+  // Metadata is read by search engines and link previews, so only public profiles fill it in
+  if (user.status !== 'ACTIVE' || effectiveVisibility(user) !== 'PUBLIC') {
+    return { title: 'Massimino profile', robots: { index: false, follow: false } }
+  }
+
   const name = user.name || 'Trainer'
-  const bio = user.trainerBio || `${name} is a fitness professional on Massimino.`
+  const roleLabel = user.role === 'TRAINER' ? 'Fitness trainer' : 'Fitness profile'
+  const bio = user.trainerBio || user.role === 'TRAINER' ? `${name} is a fitness professional on Massimino.` : `${name} trains with Massimino.`
   const location = user.city && user.state ? `${user.city}, ${user.state}` : ''
 
   return {
-    title: `${name} - ${user.role}`,
+    title: `${name} - ${roleLabel}`,
     description: bio.slice(0, 160),
     openGraph: {
-      title: `${name} - Fitness ${user.role}`,
+      title: `${name} - ${roleLabel}`,
       description: bio.slice(0, 160),
       url: bioProfileUrl(params.username),
       siteName: 'Massimino',
@@ -113,7 +98,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${name} - Fitness ${user.role}`,
+      title: `${name} - ${roleLabel}`,
       description: bio.slice(0, 160),
       images: user.image ? [user.image] : ['/twitter-image']
     },

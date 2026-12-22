@@ -121,7 +121,13 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid content filter strength' }, { status: 400 });
     }
 
-    const settings = await prisma.safety_settings.upsert({
+    // Discover, public profiles and messaging read these two from the users table
+    const onUser = {
+      ...(profileVisibility && { profileVisibility }),
+      ...(typeof allowDirectMessages === 'boolean' && { acceptDMs: allowDirectMessages }),
+    };
+
+    const saveSettings = prisma.safety_settings.upsert({
       where: { userId: session.user.id },
       update: {
         ...(typeof allowDirectMessages === 'boolean' && { allowDirectMessages }),
@@ -154,6 +160,10 @@ export async function PUT(request: NextRequest) {
         updatedAt: new Date(),
       },
     });
+    const [settings] = await prisma.$transaction([
+      saveSettings,
+      prisma.users.update({ where: { id: session.user.id }, data: onUser, select: { id: true } }),
+    ]);
 
     return NextResponse.json({
       success: true,

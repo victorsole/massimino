@@ -9,6 +9,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core/auth/config'
 import { prisma } from '@/core/database/client'
+import { effectiveVisibility } from '@/lib/profile_visibility'
+import { canMessage } from '@/services/messaging/can_message'
 
 // ===== PRIVACY FUNCTIONS =====
 
@@ -24,7 +26,7 @@ function canViewProfile(
   if (viewerRole === 'ADMIN') return true
 
   // Check profileVisibility setting
-  switch (user.profileVisibility) {
+  switch (effectiveVisibility(user)) {
     case 'PUBLIC':
       return true
     case 'TRAINERS_ONLY':
@@ -210,6 +212,7 @@ export async function GET(
 
         // Privacy Settings
         profileVisibility: true,
+        safety_settings: { select: { profileVisibility: true } },
         showRealName: true,
         showSocialMedia: true,
         locationVisibility: true,
@@ -273,7 +276,7 @@ export async function GET(
           success: true,
           data: null,
           preview: true,
-          blockedReason: `Your profile is not visible to ${viewerLabel}. Your current visibility is set to "${user.profileVisibility}".`
+          blockedReason: `Your profile is not visible to ${viewerLabel}. Your current visibility is set to "${effectiveVisibility(user)}".`
         })
       }
       return NextResponse.json(
@@ -300,6 +303,7 @@ export async function GET(
 
     // 8. Filter user data based on privacy settings
     const publicProfile = filterUserData(user, effectiveViewerId)
+    publicProfile.canMessage = effectiveViewerId ? await canMessage(effectiveViewerId, user.id) : false
 
     // 9. Optionally include public sections
     const url = new URL(_request.url)
