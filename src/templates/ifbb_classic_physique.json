@@ -10,7 +10,7 @@
       "division_requirements": {
         "men": {
           "focus": "V-taper, shoulder-to-waist ratio, overall symmetry, classic proportions",
-          "height_weight_class": "Height-specific weight limits apply (e.g., 5'10\" max 212 lbs)",
+          "height_weight_class": "Height-specific weight limits apply (e.g., 1.78 m max 96 kg)",
           "conditioning": "Lean but not shredded like open bodybuilding",
           "poses": "Classic poses emphasizing flow and aesthetics"
         },
@@ -125,7 +125,7 @@
                 "tempo": "2-1-1-1",
                 "instructions": "Cables at upper position, cross over at waist level. Targets lower chest.",
                 "form_cues": "Lean slightly forward, cross hands over each other at bottom",
-                "progression": "Add weight in small increments (5-10 lbs)"
+                "progression": "Add weight in small increments (2.5-5 kg)"
               },
               {
                 "order": 5,
@@ -231,7 +231,7 @@
                 "tempo": "3-1-1-1",
                 "instructions": "Pull to lower abdomen. Stretch forward, squeeze back.",
                 "form_cues": "Keep chest up, don't round back on stretch",
-                "progression": "Add weight in 10-20 lb increments"
+                "progression": "Add weight in 5-10 kg increments"
               },
               {
                 "order": 6,
@@ -313,7 +313,7 @@
                 "tempo": "2-1-1-1",
                 "instructions": "THE most important exercise for shoulder width. Strict form essential.",
                 "form_cues": "Lead with elbows, slight forward lean, raise to shoulder height",
-                "progression": "Perfect form over heavy weight. Add weight in 2.5-5 lb increments."
+                "progression": "Perfect form over heavy weight. Add weight in 1-2.5 kg increments."
               },
               {
                 "order": 3,
@@ -792,32 +792,32 @@
           "phase": "Off-Season / Mass Building (Weeks 1-8)",
           "goal": "Muscle growth in caloric surplus while minimizing fat gain",
           "calories": {
-            "calculation": "Bodyweight (lbs) × 16-18",
-            "example_180lb": "2880-3240 calories per day",
-            "adjustment": "Track weight weekly. Aim for 0.5-1 lb gain per week. Adjust calories if needed."
+            "calculation": "Bodyweight (kg) × 35-40",
+            "example_82kg": "2880-3240 calories per day",
+            "adjustment": "Track weight weekly. Aim for 0.25-0.5 kg gain per week. Adjust calories if needed."
           },
           "macronutrients": {
             "protein": {
-              "grams_per_lb": 1.2,
+              "grams_per_kg": 2.6,
               "percentage": "30-35%",
               "sources": "Chicken breast, turkey, lean beef, fish (salmon, tilapia), eggs, egg whites, Greek yogurt, whey protein, casein protein",
               "timing": "Every meal, especially pre/post workout"
             },
             "carbohydrates": {
-              "grams_per_lb": 2.0,
+              "grams_per_kg": 4.4,
               "percentage": "45-50%",
               "sources": "White rice, brown rice, jasmine rice, sweet potato, regular potato, oatmeal, cream of rice, pasta, quinoa, fruits (bananas, berries)",
               "timing": "Concentrated around training (before/after), moderate at other meals"
             },
             "fats": {
-              "grams_per_lb": 0.4,
+              "grams_per_kg": 0.9,
               "percentage": "20-25%",
               "sources": "Avocado, olive oil, coconut oil, nuts (almonds, cashews), nut butter, fatty fish (salmon), whole eggs, MCT oil",
               "timing": "Distributed throughout day, lower around workout"
             }
           },
           "meal_frequency": "5-6 meals per day, eating every 2.5-3 hours",
-          "sample_day_180lb": {
+          "sample_day_82kg": {
             "meal_1_breakfast": {
               "time": "7:00 AM",
               "foods": "6 whole eggs, 1 cup oatmeal, 1 banana, 1 tbsp almond butter",
@@ -871,23 +871,23 @@
           "phase": "Strength Phase (Weeks 9-12)",
           "goal": "Maintain muscle mass, build strength, begin conditioning",
           "calories": {
-            "calculation": "Bodyweight (lbs) × 15-16",
-            "example_180lb": "2700-2880 calories per day",
+            "calculation": "Bodyweight (kg) × 33-35",
+            "example_82kg": "2700-2880 calories per day",
             "adjustment": "Maintenance to slight surplus. Aim for steady weight."
           },
           "macronutrients": {
             "protein": {
-              "grams_per_lb": 1.3,
+              "grams_per_kg": 2.9,
               "percentage": "35-40%",
               "note": "Protein stays high or increases as calories drop"
             },
             "carbohydrates": {
-              "grams_per_lb": 1.5,
+              "grams_per_kg": 3.3,
               "percentage": "40-45%",
               "note": "Moderate reduction to accommodate increased cardio"
             },
             "fats": {
-              "grams_per_lb": 0.4,
+              "grams_per_kg": 0.9,
               "percentage": "20-25%",
               "note": "Maintain for hormone production"
             }
@@ -899,36 +899,36 @@
           "phase": "Pre-Contest / Conditioning (Weeks 13-16)",
           "goal": "Maximum conditioning and muscle definition while preserving mass",
           "calories": {
-            "calculation": "Bodyweight (lbs) × 12-14",
-            "example_180lb": "2160-2520 calories per day",
-            "adjustment": "Aim for 1-2 lbs loss per week. Weekly adjustments based on progress.",
+            "calculation": "Bodyweight (kg) × 26-31",
+            "example_82kg": "2160-2520 calories per day",
+            "adjustment": "Aim for 0.5-1 kg loss per week. Weekly adjustments based on progress.",
             "final_week": "Consult with coach for peak week protocols"
           },
           "macronutrients": {
             "protein": {
-              "grams_per_lb": 1.4,
+              "grams_per_kg": 3.1,
               "percentage": "40-45%",
               "note": "Highest protein phase to preserve muscle in deficit"
             },
             "carbohydrates": {
-              "grams_per_lb": 1.0,
+              "grams_per_kg": 2.2,
               "percentage": "35-40%",
               "note": "Lower overall, but implement strategic refeeds",
-              "carb_cycling": "Low days: 0.8g/lb, High days: 1.5g/lb, rotate based on training"
+              "carb_cycling": "Low days: 1.8g/kg, High days: 3.3g/kg, rotate based on training"
             },
             "fats": {
-              "grams_per_lb": 0.3,
+              "grams_per_kg": 0.7,
               "percentage": "20-25%",
-              "note": "Lowest fat phase, never below 0.25g/lb for hormones"
+              "note": "Lowest fat phase, never below 0.55g/kg for hormones"
             }
           },
           "meal_frequency": "6-7 smaller meals to manage hunger and maintain metabolism",
           "refeed_strategy": {
             "frequency": "Every 5-7 days",
-            "implementation": "Increase carbs to 2.5-3g/lb for 1 day, reduce fats slightly, keep protein same",
+            "implementation": "Increase carbs to 5.5-6.6g/kg for 1 day, reduce fats slightly, keep protein same",
             "purpose": "Replenish glycogen, boost leptin, psychological break"
           },
-          "sample_day_contest_prep_180lb": {
+          "sample_day_contest_prep_82kg": {
             "meal_1": {
               "foods": "10 egg whites, 1 whole egg, 1 cup oatmeal, berries",
               "macros": "P: 45g, C: 50g, F: 8g = 448 cal"

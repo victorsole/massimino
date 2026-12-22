@@ -19,9 +19,9 @@
   "level": "Beginner-to-Intermediate (return to fitness)",
   "settings": ["Home", "Gym", "Outdoor"],
   "equipment": {
-    "minimal": ["Dumbbells (15-35 lbs)", "Light resistance band", "Yoga mat", "Couch/bench"],
-    "ideal": ["Adjustable dumbbells (5-50 lbs)", "Resistance band set", "Pull-up bar", "Foam roller"],
-    "budget": ["Single set 20-25 lb dumbbells", "Light band", "Use household items"]
+    "minimal": ["Dumbbells (7-16 kg)", "Light resistance band", "Yoga mat", "Couch/bench"],
+    "ideal": ["Adjustable dumbbells (2.5-22.5 kg)", "Resistance band set", "Pull-up bar", "Foam roller"],
+    "budget": ["Single set 10-12 kg dumbbells", "Light band", "Use household items"]
   },
 
   "health_screening": {
@@ -53,7 +53,7 @@
     "week_1": "Learn movements, find baseline",
     "week_2": "Add resistance, full range of motion",
     "week_3": "Increase volume (add sets, now 3-4)",
-    "week_4": "Increase load (+5-10 lbs)",
+    "week_4": "Increase load (+2.5-5 kg)",
     "week_5": "Reduce rest periods (60-90 sec)",
     "week_6": "Test maxes, celebrate progress"
   },
@@ -294,7 +294,7 @@
           "sets": 3,
           "reps": "12",
           "rest_seconds": 60,
-          "notes": "15-20 lb dumbbell, chest up, elbows inside knees",
+          "notes": "7-9 kg dumbbell, chest up, elbows inside knees",
           "primary_muscle_groups": ["quadriceps", "glutes", "core"],
           "equipment": ["dumbbell"]
         },
@@ -316,7 +316,7 @@
           "sets": 3,
           "reps": "12 each arm",
           "rest_seconds": 60,
-          "notes": "15-20 lbs each hand, initiate with shoulder blades",
+          "notes": "7-9 kg each hand, initiate with shoulder blades",
           "primary_muscle_groups": ["lats", "rhomboids", "biceps"],
           "equipment": ["dumbbell"]
         },
@@ -672,7 +672,7 @@
           "sets": 4,
           "reps": "10",
           "rest_seconds": 90,
-          "notes": "FLAT BACK. 20-30 lbs per hand. Hinge at hips, slight knee bend.",
+          "notes": "FLAT BACK. 9-14 kg per hand. Hinge at hips, slight knee bend.",
           "primary_muscle_groups": ["hamstrings", "glutes", "lower_back"],
           "equipment": ["dumbbell"]
         },
@@ -705,7 +705,7 @@
           "sets": 3,
           "reps": "40 steps",
           "rest_seconds": 90,
-          "notes": "30-40+ lbs per hand. Stand tall, don't lean.",
+          "notes": "14-18+ kg per hand. Stand tall, don't lean.",
           "primary_muscle_groups": ["core", "traps", "grip"],
           "equipment": ["dumbbell"]
         },
@@ -746,7 +746,7 @@
           "sets": 4,
           "reps": "10",
           "rest_seconds": 60,
-          "notes": "Add 5-10 lbs from week 3",
+          "notes": "Add 2.5-5 kg from week 3",
           "primary_muscle_groups": ["front_deltoids", "triceps"],
           "equipment": ["dumbbell"]
         },
@@ -1280,7 +1280,7 @@
   },
 
   "what_comes_next": {
-    "option_1": "Repeat with 5-10 lbs added, reduced rest, optional 4th day",
+    "option_1": "Repeat with 2.5-5 kg added, reduced rest, optional 4th day",
     "option_2": "Specialize in specific goal (strength/endurance/body comp)",
     "option_3": "Maintain with Week 5-6 workouts, rotate exercises",
     "long_term_goal": "Build identity as dad who prioritizes health and strength"

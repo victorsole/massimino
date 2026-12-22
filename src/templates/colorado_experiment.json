@@ -132,7 +132,7 @@
               "tempo": "4-0-4-0",
               "instructions": "Strict form. No swinging. Lead with elbows, not hands.",
               "failure_protocol": "Raise until you cannot lift arms another degree.",
-              "progression_notes": "Very small weight increases (2.5-5 lbs)."
+              "progression_notes": "Very small weight increases (1-2.5 kg)."
             },
             {
               "order": 9,
@@ -357,9 +357,9 @@
     "nutrition_protocol": {
       "description": "The Colorado Experiment used extremely high protein intake and controlled calorie surplus to support rapid muscle growth.",
       "daily_requirements": {
-        "protein_grams_per_lb_bodyweight": 1.5,
-        "carbohydrates_grams_per_lb_bodyweight": 2.0,
-        "fats_grams_per_lb_bodyweight": 0.5,
+        "protein_grams_per_kg_bodyweight": 3.3,
+        "carbohydrates_grams_per_kg_bodyweight": 4.4,
+        "fats_grams_per_kg_bodyweight": 1.1,
         "calorie_surplus": 500,
         "meal_frequency": "5-6 meals per day",
         "hydration_liters": "4-5L minimum"
@@ -408,20 +408,20 @@
     ],
     "expected_results": {
       "realistic_natural_results": {
-        "muscle_gain_lbs": "2-4",
-        "fat_loss_lbs": "0-2",
+        "muscle_gain_kg": "1-2",
+        "fat_loss_kg": "0-1",
         "strength_increase_percentage": "10-20%"
       },
       "optimal_conditions": {
-        "muscle_gain_lbs": "4-8",
-        "fat_loss_lbs": "2-4",
+        "muscle_gain_kg": "2-4",
+        "fat_loss_kg": "1-2",
         "strength_increase_percentage": "20-30%"
       },
-      "note": "The original 63 lbs in 28 days is not realistic for natural athletes without muscle memory from significant prior development. Casey Viator was an elite bodybuilder regaining lost mass after an accident."
+      "note": "The original 28.6 kg in 28 days is not realistic for natural athletes without muscle memory from significant prior development. Casey Viator was an elite bodybuilder regaining lost mass after an accident."
     },
     "assessment_protocol": {
       "before_starting": {
-        "body_weight_lbs": null,
+        "body_weight_kg": null,
         "body_fat_percentage": null,
         "measurements": {
           "chest_inches": null,
@@ -431,10 +431,10 @@
           "calves_inches": null
         },
         "strength_tests": {
-          "squat_1rm_lbs": null,
-          "bench_press_1rm_lbs": null,
-          "deadlift_1rm_lbs": null,
-          "overhead_press_1rm_lbs": null
+          "squat_1rm_kg": null,
+          "bench_press_1rm_kg": null,
+          "deadlift_1rm_kg": null,
+          "overhead_press_1rm_kg": null
         }
       },
       "weekly_tracking": {
