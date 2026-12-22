@@ -242,7 +242,7 @@ We implement appropriate safeguards for international transfers:
 **Preference Cookies:** Remember your settings and preferences
 **Marketing Cookies:** Used for advertising and promotion
 
-If you accept marketing cookies, Google AdSense shows ads on some public pages. Google and its partners use cookies, your IP address and the page you are on to show, limit and measure ads, which may be personalised. We do not send them your workout, health or profile data. You can withdraw consent with the Cookie Settings link in the footer, and manage ad personalisation at https://myadcenter.google.com.
+If you accept marketing cookies, Google AdSense shows ads on some public pages. Google and its partners use cookies, your IP address and the page you are on to show, limit and measure ads, which may be personalised. We do not send them your workout, health or profile data. In the EEA, the UK and Switzerland, Google also asks for your ad choices in its own message before it shows ads. You can withdraw consent or change those choices with the Cookie Settings link in the footer, and manage ad personalisation at https://myadcenter.google.com.
 
 ### 11.2 Managing Cookies
 You can control cookies through:

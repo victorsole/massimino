@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Cookie, Shield, X, Settings } from 'lucide-react';
+import { checkGoogleConsentApplies, reopenGoogleConsent } from '@/lib/google_consent';
 
 const COOKIE_CONSENT_KEY = 'massimino_cookie_consent';
 const CONSENT_CHANGED_EVENT = 'massimino-consent-changed';
@@ -35,6 +36,7 @@ export function openCookieSettings() {
 export function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const [hasGoogleChoices, setHasGoogleChoices] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>({
     essential: true,
     analytics: false,
@@ -62,6 +64,10 @@ export function CookieConsent() {
     window.addEventListener(OPEN_SETTINGS_EVENT, open);
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, open);
   }, []);
+
+  useEffect(() => {
+    if (isVisible && showDetails) checkGoogleConsentApplies(setHasGoogleChoices);
+  }, [isVisible, showDetails]);
 
   const savePreferences = (prefs: CookiePreferences) => {
     const toSave = { ...prefs, timestamp: Date.now() };
@@ -247,6 +253,18 @@ export function CookieConsent() {
                 >
                   Back
                 </Button>
+                {hasGoogleChoices && (
+                  <Button
+                    onClick={() => {
+                      setIsVisible(false);
+                      reopenGoogleConsent();
+                    }}
+                    variant="outline"
+                    className="border-brand-primary text-brand-primary"
+                  >
+                    Change Google ad choices
+                  </Button>
+                )}
               </div>
 
               {/* Privacy Policy Link */}
