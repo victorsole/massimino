@@ -12,7 +12,7 @@ export const metadata = {
 const PRIVACY_MD = `# MASSIMINO PRIVACY POLICY
 
 **Effective Date:** Wednesday 18 September 2025  
-**Last Updated:** Thursday 30 October 2025
+**Last Updated:** Tuesday 22 December 2026
 
 ## 1. INTRODUCTION
 
@@ -140,6 +140,7 @@ We share information with trusted third-party service providers who help us oper
 - Analytics and performance monitoring services
 - Customer support tools
 - Professional verification services
+- Advertising services (Google AdSense), only if you accept marketing cookies
 
 ### 6.3 Safety and Legal Requirements
 We may disclose information when necessary for:
@@ -240,6 +241,8 @@ We implement appropriate safeguards for international transfers:
 **Analytics Cookies:** Help us understand Platform usage
 **Preference Cookies:** Remember your settings and preferences
 **Marketing Cookies:** Used for advertising and promotion
+
+If you accept marketing cookies, Google AdSense shows ads on some public pages. Google and its partners use cookies, your IP address and the page you are on to show, limit and measure ads, which may be personalised. We do not send them your workout, health or profile data. You can withdraw consent with the Cookie Settings link in the footer, and manage ad personalisation at https://myadcenter.google.com.
 
 ### 11.2 Managing Cookies
 You can control cookies through:

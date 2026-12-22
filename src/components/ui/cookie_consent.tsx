@@ -118,11 +118,11 @@ export function CookieConsent() {
                 </div>
                 {/* Phone: one sentence. Larger screens: the full explanation. */}
                 <p className="text-gray-600 text-sm leading-snug mb-3 sm:hidden">
-                  Essential cookies keep the site working. Optional ones help us improve it. Your choice.
+                  Essential cookies keep the site working. Optional ones help us improve it and show ads. Your choice.
                 </p>
                 <p className="hidden sm:block text-gray-600 text-sm leading-relaxed mb-4">
-                  Essential cookies keep Massimino working. Optional cookies help us improve the platform and show you
-                  relevant content. You are in control of your choices.
+                  Essential cookies keep Massimino working. Optional cookies help us improve the platform and let
+                  Google and Meta show and measure ads. You are in control of your choices.
                 </p>
 
                 {/* Buttons - Main View */}
@@ -217,7 +217,7 @@ export function CookieConsent() {
                     </div>
                     <div>
                       <h4 className="font-medium text-gray-900">Marketing Cookies</h4>
-                      <p className="text-sm text-gray-500">Allow personalized content and ads</p>
+                      <p className="text-sm text-gray-500">Let Google and Meta show and measure ads, which may be personalised</p>
                     </div>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">

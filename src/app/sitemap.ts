@@ -33,7 +33,7 @@ const STATIC_ROUTES: StaticRoute[] = [
   { path: '/contact', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/signup', priority: 0.5, changeFrequency: 'yearly' },
   // "Last Updated" dates stated on the pages themselves
-  { path: '/privacy', priority: 0.3, changeFrequency: 'yearly', lastModified: '2025-10-30' },
+  { path: '/privacy', priority: 0.3, changeFrequency: 'yearly', lastModified: '2026-12-22' },
   { path: '/terms', priority: 0.3, changeFrequency: 'yearly', lastModified: '2025-10-30' },
   { path: '/cookies', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/legal/subprocessors', priority: 0.2, changeFrequency: 'yearly' },

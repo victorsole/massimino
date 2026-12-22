@@ -1,6 +1,6 @@
 // src/components/ads/ad_slot.tsx
 // Reserves the exact space of a future ad so the page never jumps when one loads.
-// It renders nothing visible yet: no AdSense script, no publisher or slot ID.
+// It renders nothing visible yet: it needs an ad unit's slot ID from AdSense.
 // Not placed on any page; where ads go is still to be decided.
 //
 // Example (commented out on purpose; do not ship until ads are approved):
@@ -14,8 +14,7 @@
 //   <AdSlot format="rectangle" />
 //
 // When ads are enabled, the ad network's tag goes inside the reserved box and the
-// script is loaded through src/components/layout/consent_gated_scripts.tsx, never
-// straight in the layout, so it only runs after marketing consent.
+// script is already loaded by adsense_script.tsx, only after marketing consent.
 
 import { cn } from '@/core/utils/common';
 

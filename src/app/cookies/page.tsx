@@ -31,7 +31,7 @@ export default function CookiesPage() {
               <li><strong>Strictly Necessary</strong> — required for core functionality such as authentication and security. These cannot be disabled.</li>
               <li><strong>Preferences</strong> — remember choices like language or UI settings.</li>
               <li><strong>Analytics</strong> — help us understand usage and improve performance (set only with your consent in applicable regions).</li>
-              <li><strong>Marketing</strong> — measure campaign effectiveness (set only with your consent; currently limited or unused).</li>
+              <li><strong>Marketing</strong> — show ads and measure how they perform (set only with your consent).</li>
             </ul>
           </section>
 
@@ -83,6 +83,16 @@ export default function CookiesPage() {
                     <td className="p-2 border">Marketing</td>
                     <td className="p-2 border">Loaded only if you accept marketing cookies. Lets Meta measure page views and supports Facebook sharing.</td>
                     <td className="p-2 border">Up to 3 months</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2 border break-all">Google AdSense (e.g., __gads, __gpi, IDE)</td>
+                    <td className="p-2 border">Google</td>
+                    <td className="p-2 border">Marketing</td>
+                    <td className="p-2 border">
+                      Loaded only if you accept marketing cookies, on public pages. Shows ads, which may be personalised, limits how often you see them and measures them. See{' '}
+                      <a href="https://policies.google.com/technologies/partner-sites" className="text-blue-600 hover:underline">how Google uses this data</a>.
+                    </td>
+                    <td className="p-2 border">Up to 13 months</td>
                   </tr>
                   {/* Add analytics/marketing rows here if/when enabled (e.g., _ga) */}
                 </tbody>

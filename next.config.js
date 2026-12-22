@@ -16,14 +16,26 @@ const nextConfig = {
     async headers() {
       const isProd = process.env.NODE_ENV === 'production'
       // Build a shared CSP value
+      // Google AdSense. Google only supports a nonce-based CSP because these hosts can change,
+      // but nonces would make every page dynamic. If ads stop, look for CSP errors in the console.
+      const adHosts = [
+        'https://*.googlesyndication.com',
+        'https://*.doubleclick.net',
+        'https://*.googleadservices.com',
+        'https://*.googletagservices.com',
+        'https://*.adtrafficquality.google',
+        'https://fundingchoicesmessages.google.com',
+        'https://www.google.com',
+        'https://www.gstatic.com',
+      ].join(' ')
       const cspValue = [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://connect.facebook.net https://accounts.google.com https://apis.google.com",
+        "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://connect.facebook.net https://accounts.google.com https://apis.google.com " + adHosts,
         "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
         "img-src 'self' data: https: https://i.ytimg.com https://*.tile.openstreetmap.org",
         "font-src 'self' https://cdn.jsdelivr.net",
-        "connect-src 'self' https://api.openai.com https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://www.facebook.com https://graph.facebook.com https://www.linkedin.com https://api.linkedin.com https://cdn.jsdelivr.net https://*.tile.openstreetmap.org",
-        "frame-src 'self' https://accounts.google.com https://www.facebook.com https://staticxx.facebook.com https://www.linkedin.com",
+        "connect-src 'self' https://api.openai.com https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://www.facebook.com https://graph.facebook.com https://www.linkedin.com https://api.linkedin.com https://cdn.jsdelivr.net https://*.tile.openstreetmap.org " + adHosts,
+        "frame-src 'self' https://accounts.google.com https://www.facebook.com https://staticxx.facebook.com https://www.linkedin.com " + adHosts,
         "form-action 'self' https://accounts.google.com https://www.facebook.com https://www.linkedin.com",
         "worker-src 'self' blob:",
       ].join('; ')

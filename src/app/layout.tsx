@@ -7,6 +7,8 @@ import SessionProvider from '@/components/providers/SessionProvider'
 import Script from 'next/script'
 import { Inter, Inter_Tight } from 'next/font/google'
 import { ConsentGatedScripts } from '@/components/layout/consent_gated_scripts'
+import { AdSenseScript } from '@/components/ads/adsense_script'
+import { ADSENSE_CLIENT_ID } from '@/lib/adsense'
 import { NotifyHost } from '@/components/ui/notify_host'
 
 // Brand fonts are self-hosted by next/font (served from /_next/static), so no request
@@ -52,6 +54,8 @@ export const metadata: Metadata = {
     description: siteDescription,
   },
   manifest: '/manifest.json',
+  // Lets AdSense verify the site without the ad script, which waits for consent
+  other: { 'google-adsense-account': ADSENSE_CLIENT_ID },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -127,6 +131,7 @@ export default function RootLayout({
         />
         <NotifyHost />
         <ConsentGatedScripts />
+        <AdSenseScript />
       </body>
     </html>
   )
