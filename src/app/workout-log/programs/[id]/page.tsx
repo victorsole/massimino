@@ -1,5 +1,4 @@
 'use client';
-import { notify } from '@/lib/notify';
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -710,11 +709,6 @@ export default function ProgramDetailPage() {
     router.push(`/workout-log/programs/${programId}/join`);
   };
 
-  const handleSaveForLater = () => {
-    // TODO: Implement save for later functionality
-    notify('Save for later coming soon!');
-  };
-
   if (loading) {
     return <LoadingSkeleton />;
   }
@@ -778,7 +772,6 @@ export default function ProgramDetailPage() {
         athleteInfo={athleteInfo}
         isFollowing={isFollowing}
         onFollow={handleFollow}
-        onSaveForLater={handleSaveForLater}
       />
 
       {/* Share Bar */}

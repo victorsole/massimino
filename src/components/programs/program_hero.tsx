@@ -78,7 +78,6 @@ interface ProgramHeroProps {
   athleteInfo?: AthleteInfo | null;
   isFollowing?: boolean;
   onFollow?: () => void;
-  onSaveForLater?: () => void;
 }
 
 const CATEGORY_ICONS: Record<ProgramCategory, string> = {
@@ -104,7 +103,6 @@ export function ProgramHero({
   athleteInfo,
   isFollowing = false,
   onFollow,
-  onSaveForLater,
 }: ProgramHeroProps) {
   const heroImage = getProgramHeroImage(programId);
   const colors = PROGRAM_CATEGORY_COLORS[category];
@@ -226,17 +224,6 @@ export function ProgramHero({
               Start Program
             </button>
           )}
-          <button
-            onClick={onSaveForLater}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold transition-all"
-            style={{
-              background: 'rgba(255, 255, 255, 0.2)',
-              border: '1px solid rgba(255, 255, 255, 0.3)',
-            }}
-          >
-            <span className="mdi mdi-bookmark-outline" />
-            Save for Later
-          </button>
         </div>
 
         {pexelsImage && (

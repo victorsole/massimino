@@ -147,6 +147,7 @@ function WorkoutLogPageContent() {
     id: string;
     startTime: Date;
     assessmentId?: string;
+    title?: string | null;
   } | null>(null);
   const [sessionCompletedToday, setSessionCompletedToday] = useState(false); // Hide today's entries after session ends
   const [showSessionCreationModal, setShowSessionCreationModal] = useState(false);
@@ -460,7 +461,8 @@ function WorkoutLogPageContent() {
           setActiveSession({
             id: data.activeSession.id,
             startTime: data.activeSession.startTime ? new Date(data.activeSession.startTime) : new Date(),
-            assessmentId: data.activeSession.assessmentId
+            assessmentId: data.activeSession.assessmentId,
+            title: data.activeSession.title
           });
         }
       } catch (error) {
@@ -1173,6 +1175,13 @@ function WorkoutLogPageContent() {
   };
 
   // Session creation handler
+  // The form opens below the programme card, often off screen: bring it into view
+  useEffect(() => {
+    if (!isAddingEntry) return;
+    const form = document.querySelector('[data-workout-form]');
+    form?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [isAddingEntry]);
+
   const handleCreateSession = async () => {
     try {
       // Build date and time strings expected by API
@@ -1200,7 +1209,8 @@ function WorkoutLogPageContent() {
         setActiveSession({
           id: data.session.id,
           startTime: data.session.startTime ? new Date(data.session.startTime) : new Date(),
-          assessmentId: data.session.assessmentId
+          assessmentId: data.session.assessmentId,
+          title: data.session.title
         });
         setShowSessionCreationModal(false);
         setSessionTitle('');
@@ -1247,7 +1257,7 @@ function WorkoutLogPageContent() {
               `/api/achievements?ids=${data.gamification.achievements_earned.join(',')}`
             );
             const achievement_data = await achievement_response.json();
-            set_celebrating_achievements(achievement_data.achievements || []);
+            set_celebrating_achievements(achievement_data.data?.achievements || []);
           } catch (err) {
             console.error('Failed to load achievement details:', err);
           }
@@ -1858,7 +1868,7 @@ function WorkoutLogPageContent() {
             <h1 className="text-3xl font-bold text-gray-900">Workout Log</h1>
             <p className="text-gray-600 mt-2">
               {activeTab === 'today' ? (
-                <>Today &mdash; {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</>
+                <>Today &mdash; {new Date().toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</>
               ) : (
                 'Track your workouts and see coach feedback'
               )}
@@ -1921,9 +1931,9 @@ function WorkoutLogPageContent() {
               <div className="flex items-center gap-3 min-w-0">
                 <Zap className="h-6 w-6 animate-pulse flex-shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-lg">Active Workout Session</h3>
+                  <h3 className="font-semibold text-lg">{activeSession.title || 'Active Workout Session'}</h3>
                   <p className="text-sm text-green-50">
-                    Started {activeSession.startTime ? new Date(activeSession.startTime).toLocaleTimeString() : 'recently'}
+                    Started {activeSession.startTime ? new Date(activeSession.startTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'recently'}
                   </p>
                 </div>
               </div>
@@ -2317,7 +2327,7 @@ function WorkoutLogPageContent() {
             })()}
             {/* Add New Entry Form */}
             {isAddingEntry && (
-              <Card className="mb-8" data-workout-form>
+              <Card className="mb-8 scroll-mt-24" data-workout-form>
                 <CardHeader>
                   <CardTitle>Add New Workout Entry</CardTitle>
               <CardDescription>
@@ -3212,7 +3222,7 @@ function WorkoutLogPageContent() {
                 {groupedWorkoutEntries.map((entriesGroup: WorkoutEntry[]) => {
                   const firstEntry = entriesGroup[0];
                   const formattedDate = firstEntry.date
-                    ? new Date(firstEntry.date).toLocaleDateString('en-US', {
+                    ? new Date(firstEntry.date).toLocaleDateString('en-GB', {
                         weekday: 'short',
                         month: 'short',
                         day: 'numeric'
@@ -3439,7 +3449,7 @@ function WorkoutLogPageContent() {
                       className="flex-1 py-4 text-base font-semibold border-2 border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-white"
                     >
                       <span className="mdi mdi-skip-next mr-2" />
-                      Move to Next Session
+                      View My Programs
                     </Button>
                   </div>
                 )}

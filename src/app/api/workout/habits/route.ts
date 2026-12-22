@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
-import { parseISO, isValid, getISOWeek, getDay } from 'date-fns';
+import { format, parseISO, isValid, getISOWeek, getDay } from 'date-fns';
 
 export async function GET(request: NextRequest) {
   try {
@@ -61,6 +61,8 @@ export async function POST(request: NextRequest) {
     }
 
     const weekNumber = getISOWeek(date);
+    // The column is a calendar day: store midnight UTC of that day whatever the server's time zone
+    const day = new Date(`${format(date, 'yyyy-MM-dd')}T00:00:00.000Z`);
     // getDay: 0 (Sun) .. 6 (Sat). Convert to 1..7 with Monday=1, Sunday=7
     const jsDay = getDay(date); // Sun=0
     const dayOfWeek = jsDay === 0 ? 7 : jsDay; // 1..7
@@ -79,7 +81,7 @@ export async function POST(request: NextRequest) {
 
     const data = {
       userId: session.user.id,
-      date,
+      date: day,
       weekNumber,
       dayOfWeek,
       sleepRating: ratings.sleepRating ?? null,
@@ -95,7 +97,7 @@ export async function POST(request: NextRequest) {
     };
 
     const log = await prisma.habit_logs.upsert({
-      where: { userId_date: { userId: session.user.id, date } },
+      where: { userId_date: { userId: session.user.id, date: day } },
       update: data,
       create: { id: crypto.randomUUID(), ...data },
     });

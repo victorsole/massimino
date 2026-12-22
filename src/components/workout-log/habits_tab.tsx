@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { format, startOfWeek, addDays } from 'date-fns';
+import { notify } from '@/lib/notify';
 
 type Ratings = {
   sleepRating?: number;
@@ -48,12 +49,13 @@ export function HabitsTab() {
         const start = weekDates[0];
         const end = weekDates[6];
         if (!start || !end) return;
-        const res = await fetch(`/api/workout/habits?start=${start.toISOString()}&end=${end.toISOString()}`);
+        const res = await fetch(`/api/workout/habits?start=${format(start, 'yyyy-MM-dd')}&end=${format(end, 'yyyy-MM-dd')}`);
         const json = await res.json();
         const map: Record<string, Ratings> = {};
         for (const log of json.logs || []) {
           if (!log.date) continue;
-          const key = format(new Date(log.date), 'yyyy-MM-dd');
+          // A calendar day, sent as midnight UTC: take the date part, do not convert it
+          const key = String(log.date).slice(0, 10);
           map[key] = {
             sleepRating: log.sleepRating ?? undefined,
             stressRating: log.stressRating ?? undefined,
@@ -98,19 +100,23 @@ export function HabitsTab() {
     const next: Ratings = { ...existing, [field]: value };
     setData({ ...data, [key]: next });
     try {
-      await fetch('/api/workout/habits', {
+      const res = await fetch('/api/workout/habits', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ date: key, ratings: next }),
       });
-    } catch {}
+      if (!res.ok) throw new Error('Not saved');
+    } catch {
+      setData((current) => ({ ...current, [key]: existing }));
+      notify('Your rating was not saved. Please try again.');
+    }
   };
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Week of {format(weekStart, 'MMM d, yyyy')}
+          Week of {format(weekStart, 'd MMMM yyyy')}
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setAnchor(addDays(weekStart, -7))}>Prev</Button>
@@ -152,7 +158,7 @@ export function HabitsTab() {
                           row.vegetableRating,
                           row.habit8Rating,
                         ];
-                        const v = fields[i] ?? 0;
+                        const v = fields[i] ?? -1; // not rated is not the same as rated 0
                         return (
                           <td key={i} className="p-2">
                             <div className="flex gap-1">
@@ -161,7 +167,8 @@ export function HabitsTab() {
                                   key={s}
                                   onClick={() => rate(d, i, s)}
                                   className={`w-6 h-6 rounded border ${v >= s ? 'bg-yellow-400/70' : 'bg-transparent'}`}
-                                  aria-label={`Set ${habitLabels[i]} to ${s}`}
+                                  aria-label={`Set ${habitLabels[i]} to ${s}, ${format(d, 'EEEE d MMMM')}`}
+                                  aria-pressed={v === s}
                                 />
                               ))}
                             </div>

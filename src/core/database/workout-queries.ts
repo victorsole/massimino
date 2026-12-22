@@ -301,7 +301,8 @@ export async function createWorkoutLogEntry(
     userId,
     data.exerciseId,
     averageWeight,
-    data.reps
+    data.reps,
+    data.unit
   );
 
   const is_volume_pr = await check_volume_record(
@@ -3305,40 +3306,28 @@ export async function finalise_session_with_gamification(
  * @param exerciseId - Exercise ID
  * @param weight - Weight lifted (numeric value)
  * @param reps - Number of reps
+ * @param unit - 'KG' or 'LB'
  * @returns true if this is a PR, false otherwise
  */
 async function check_personal_record(
   userId: string,
   exerciseId: string,
   weight: number,
-  reps: number
+  reps: number,
+  unit: string
 ): Promise<boolean> {
-  // Find the highest weight for this exercise with the same or more reps
-  const previous_best = await prisma.workout_log_entries.findFirst({
-    where: {
-      userId,
-      exerciseId,
-      reps: { gte: reps }
-    },
-    orderBy: {
-      trainingVolume: 'desc'
-    },
-    select: {
-      weight: true,
-      trainingVolume: true
-    }
+  if (weight <= 0) return false; // bodyweight sets have no weight record
+
+  const in_kg = (value: number, from: string) => (from === 'LB' ? value * 0.45359237 : value);
+  const previous_sets = await prisma.workout_log_entries.findMany({
+    where: { userId, exerciseId, reps: { gte: reps } },
+    select: { weight: true, unit: true }
   });
 
-  if (!previous_best) {
-    // First time doing this exercise - it's a PR!
-    return true;
-  }
-
-  // Extract numeric weight from previous best (handles "135 lbs" format)
-  const previous_weight = parseFloat(previous_best.weight.replace(/[^\d.,]/g, ''));
-
-  // Is current weight higher than previous best?
-  return weight > previous_weight;
+  // Heaviest set for the same or more reps; sets may have been logged in either unit
+  return previous_sets.every(
+    (set) => in_kg(weight, unit) > in_kg(calculateAverageWeight(set.weight), set.unit)
+  );
 }
 
 /**
