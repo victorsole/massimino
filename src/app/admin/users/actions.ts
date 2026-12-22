@@ -1,5 +1,6 @@
 "use server"
 
+import { requireAdmin } from '@/lib/auth/require_admin'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core'
 import { getUserRepository } from '@/services/repository'
@@ -506,6 +507,7 @@ export async function deleteInvitationAction(formData: FormData) {
 
 // Function to handle invitation acceptance and award points
 export async function processInvitationAcceptance(invitationId: string, newUserId: string) {
+  await requireAdmin()
   try {
     // invitations model exists
 
@@ -557,6 +559,7 @@ export async function processInvitationAcceptance(invitationId: string, newUserI
 
 // Function to find invitation by email (helper for auth integration)
 export async function findPendingInvitationByEmail(email: string) {
+  await requireAdmin()
   try {
     // invitations model exists
 
@@ -575,6 +578,7 @@ export async function findPendingInvitationByEmail(email: string) {
 
 // Function to check and award retention bonuses (should be called by a cron job)
 export async function checkRetentionBonuses() {
+  await requireAdmin()
   try {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
@@ -645,6 +649,7 @@ export async function checkRetentionBonuses() {
 
 // Function to award trainer verification bonus
 export async function awardTrainerVerificationBonus(trainerId: string) {
+  await requireAdmin()
   try {
     // Check if this trainer was invited by another trainer
     const invitation = await prisma.invitations.findFirst({
@@ -697,6 +702,7 @@ export async function awardTrainerVerificationBonus(trainerId: string) {
 // ============================================================================
 
 export async function updateRedemptionStatusAction(formData: FormData) {
+  await requireAdmin()
   try {
     const redemptionId = formData.get('redemptionId') as string;
     const status = formData.get('status') as 'PENDING' | 'APPROVED' | 'FULFILLED' | 'REJECTED';
@@ -766,6 +772,7 @@ export async function updateRedemptionStatusAction(formData: FormData) {
 // ============================================================================
 
 export async function adjustUserPointsAction(formData: FormData) {
+  await requireAdmin()
   try {
     const userId = formData.get('userId') as string;
     const pointsAmount = parseInt(formData.get('pointsAmount') as string || '0');
@@ -837,6 +844,7 @@ export async function adjustUserPointsAction(formData: FormData) {
 // ============================================================================
 
 export async function bulkAwardPointsAction(formData: FormData) {
+  await requireAdmin()
   try {
     const pointsAmount = parseInt(formData.get('pointsAmount') as string || '0');
     const targetGroup = formData.get('targetGroup') as 'ALL_TRAINERS' | 'VERIFIED_TRAINERS' | 'TOP_PERFORMERS';
@@ -923,6 +931,7 @@ export async function bulkAwardPointsAction(formData: FormData) {
 }
 
 export async function quickPointsAwardAction(formData: FormData) {
+  await requireAdmin()
   try {
     const trainerEmail = formData.get('trainerEmail') as string;
     const pointsAmount = parseInt(formData.get('pointsAmount') as string || '0');

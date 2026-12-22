@@ -1,9 +1,11 @@
 "use server";
+import { requireAdmin } from '@/lib/auth/require_admin';
 import { prisma } from '@/core/database';
 import { revalidatePath } from 'next/cache';
 import PartnershipsService from '@/services/partnerships_service';
 
 export async function ensureDefaults() {
+  await requireAdmin();
   const db: any = prisma as any;
   if (!db?.partners?.upsert) return;
   const defaults = [
@@ -27,6 +29,7 @@ export async function ensureDefaults() {
 }
 
 export async function createPartner(formData: FormData) {
+  await requireAdmin();
   const name = String(formData.get('name') || '');
   if (!name) return;
   const logoUrlRaw = String(formData.get('logoUrl') || '');
@@ -45,6 +48,7 @@ export async function createPartner(formData: FormData) {
 }
 
 export async function updatePartner(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   const logoUrlRaw = String(formData.get('logoUrl') || '');
@@ -64,6 +68,7 @@ export async function updatePartner(formData: FormData) {
 }
 
 export async function deletePartner(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   await prisma.partners.delete({ where: { id } }).catch(() => null);
@@ -71,6 +76,7 @@ export async function deletePartner(formData: FormData) {
 }
 
 export async function approveLead(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   try { await PartnershipsService.approveLead(id); } catch {}
@@ -78,6 +84,7 @@ export async function approveLead(formData: FormData) {
 }
 
 export async function rejectLead(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   try { await PartnershipsService.rejectLead(id); } catch {}
@@ -85,6 +92,7 @@ export async function rejectLead(formData: FormData) {
 }
 
 export async function convertLeadToPartner(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   try { await PartnershipsService.convertLeadToPartner(id); } catch {}
@@ -92,6 +100,7 @@ export async function convertLeadToPartner(formData: FormData) {
 }
 
 export async function createGymIntegration(formData: FormData) {
+  await requireAdmin();
   const partnerId = String(formData.get('partnerId') || '');
   const features = String(formData.get('features') || '').split(',').map((s) => s.trim()).filter(Boolean);
   const webhookUrl = String(formData.get('webhookUrl') || '') || null;
@@ -110,6 +119,7 @@ export async function createGymIntegration(formData: FormData) {
 }
 
 export async function createCampaign(formData: FormData) {
+  await requireAdmin();
   const partnerId = String(formData.get('partnerId') || '');
   const name = String(formData.get('name') || '');
   const objective = String(formData.get('objective') || '') || null;
@@ -141,6 +151,7 @@ export async function createCampaign(formData: FormData) {
 }
 
 export async function submitCreative(formData: FormData) {
+  await requireAdmin();
   const campaignId = String(formData.get('campaignId') || '');
   const type = String(formData.get('type') || 'IMAGE') as any;
   const assetUrl = String(formData.get('assetUrl') || '');
@@ -159,6 +170,7 @@ export async function submitCreative(formData: FormData) {
 }
 
 export async function approveCreative(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   try { await PartnershipsService.approveCreative(id); } catch {}
@@ -166,6 +178,7 @@ export async function approveCreative(formData: FormData) {
 }
 
 export async function rejectCreative(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   try { await PartnershipsService.rejectCreative(id); } catch {}
@@ -173,6 +186,7 @@ export async function rejectCreative(formData: FormData) {
 }
 
 export async function pauseCampaign(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   try { await PartnershipsService.pauseCampaign(id); } catch {}
@@ -180,6 +194,7 @@ export async function pauseCampaign(formData: FormData) {
 }
 
 export async function resumeCampaign(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get('id') || '');
   if (!id) return;
   try { await PartnershipsService.resumeCampaign(id); } catch {}

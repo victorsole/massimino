@@ -1,91 +1,70 @@
-"use server"
+'use server'
 
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/core'
+import crypto from 'crypto'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/core/database'
+import { requireAdmin } from '@/lib/auth/require_admin'
+import { sendEmail } from '@/services/email/email_service'
+import { parseCredentials } from '@/services/trainer/credentials'
 
-export async function updateUserVerificationAction(formData: FormData) {
-  const session = await getServerSession(authOptions)
-  if (!session?.user || session.user.role !== 'ADMIN') {
-    throw new Error('Unauthorized')
-  }
-
+/**
+ * Decide on the latest certificate of a person. Approving is what makes someone a
+ * trainer: it sets the role, the verified badge and the trainer profile their athletes link to.
+ */
+export async function reviewCredentialAction(formData: FormData): Promise<void> {
+  const session = await requireAdmin()
   const userId = String(formData.get('userId') || '')
-  const trainerVerified = formData.get('trainerVerified') === 'true'
-  const notes = String(formData.get('notes') || '')
+  const approved = formData.get('decision') === 'approve'
+  const notes = String(formData.get('notes') || '').trim().slice(0, 1000)
 
-  if (!userId) {
-    throw new Error('User ID is required')
-  }
+  const user = await prisma.users.findUnique({
+    where: { id: userId },
+    select: { email: true, name: true, role: true, trainerCredentials: true },
+  })
+  const credentials = parseCredentials(user?.trainerCredentials)
+  const latest = credentials.at(-1)
+  if (!user || !latest || latest.status !== 'pending') return
 
-  try {
-    // Update user verification status
-    await prisma.users.update({
+  Object.assign(latest, {
+    status: approved ? 'approved' : 'rejected',
+    verifiedAt: new Date().toISOString(),
+    verifiedBy: session.user.id,
+    verificationNotes: notes || null,
+  })
+
+  await prisma.$transaction([
+    prisma.users.update({
       where: { id: userId },
-      data: { trainerVerified }
-    })
+      data: {
+        trainerCredentials: JSON.stringify(credentials),
+        ...(approved && { trainerVerified: true, ...(user.role === 'CLIENT' && { role: 'TRAINER' as const }) }),
+      },
+      select: { id: true },
+    }),
+    ...(approved
+      ? [
+          prisma.trainer_profiles.upsert({
+            where: { userId },
+            update: { isVerified: true, updatedAt: new Date() },
+            create: { id: crypto.randomUUID(), userId, isVerified: true, currency: 'EUR', timezone: 'Europe/Brussels', updatedAt: new Date() },
+          }),
+        ]
+      : []),
+  ])
 
-    // Update credentials with verification notes
-    const user = await prisma.users.findUnique({
-      where: { id: userId },
-      select: { trainerCredentials: true }
-    })
+  const appUrl = (process.env.NEXTAUTH_URL || 'https://massimino.fitness').replace(/\/$/, '')
+  const sent = await sendEmail({
+    to: user.email,
+    subject: approved ? 'You are now a trainer on Massimino' : 'About your trainer application to Massimino',
+    text:
+      `Hello${user.name ? ` ${user.name}` : ''},\n\n` +
+      (approved
+        ? `Your certificate has been approved. You can now invite athletes, plan meetings and create teams:\n${appUrl}/my-athletes`
+        : `We could not approve the certificate you sent. You can send another one from your profile:\n${appUrl}/profile`) +
+      (notes ? `\n\nNote from the reviewer: ${notes}` : '') +
+      `\n\nMassimino`,
+  })
+  if (!sent.success) console.error('Credential decision email not sent:', sent.error)
 
-    if (user?.trainerCredentials) {
-      let credentials: any[] = []
-      try {
-        credentials = JSON.parse(user.trainerCredentials)
-        if (Array.isArray(credentials) && credentials.length > 0) {
-          // Update the latest credential with verification info
-          const latest = credentials[credentials.length - 1]
-          latest.verifiedAt = new Date().toISOString()
-          latest.verifiedBy = session.user.id
-          latest.verificationNotes = notes
-          latest.status = trainerVerified ? 'approved' : 'rejected'
-
-          await prisma.users.update({
-            where: { id: userId },
-            data: { trainerCredentials: JSON.stringify(credentials) }
-          })
-        }
-      } catch (e) {
-        console.error('Error updating credentials:', e)
-      }
-    }
-
-    revalidatePath('/admin/credentials')
-  } catch (error) {
-    console.error('Error updating verification:', error)
-    throw new Error('Failed to update verification status')
-  }
-}
-
-export async function bulkUpdateVerificationAction(formData: FormData) {
-  const session = await getServerSession(authOptions)
-  if (!session?.user || session.user.role !== 'ADMIN') {
-    throw new Error('Unauthorized')
-  }
-
-  const userIds = String(formData.get('userIds') || '').split(',').filter(Boolean)
-  const action = String(formData.get('action') || '')
-
-  if (userIds.length === 0 || !['approve', 'reject'].includes(action)) {
-    throw new Error('Invalid bulk action parameters')
-  }
-
-  const trainerVerified = action === 'approve'
-
-  try {
-    await prisma.users.updateMany({
-      where: { id: { in: userIds } },
-      data: { trainerVerified }
-    })
-
-    revalidatePath('/admin/credentials')
-    return { success: true, count: userIds.length }
-  } catch (error) {
-    console.error('Error in bulk update:', error)
-    throw new Error('Failed to perform bulk update')
-  }
+  revalidatePath('/admin/credentials')
 }

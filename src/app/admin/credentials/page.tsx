@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { updateUserVerificationAction } from './actions'
+import { parseCredentials } from '@/services/trainer/credentials'
+import { reviewCredentialAction } from './actions'
 
 type PageProps = {
   searchParams?: {
@@ -15,78 +16,42 @@ type PageProps = {
   }
 }
 
+const STATUS_LABELS: Record<string, string> = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' }
+
 export default async function CredentialsPage({ searchParams }: PageProps) {
   const q = searchParams?.q?.trim() || ''
   const page = Math.max(parseInt(searchParams?.page || '1', 10) || 1, 1)
   const pageSize = 20
   const status = searchParams?.status || 'pending'
 
-  // Build where clause for filtering
-  const where: any = {
-    trainerCredentials: {
-      not: null
-    }
-  }
+  // The status is that of the latest certificate, which is inside a JSON column: filter here
+  const applicants = (
+    await prisma.users.findMany({
+      where: {
+        trainerCredentials: { not: null },
+        ...(q && {
+          OR: [
+            { name: { contains: q, mode: 'insensitive' as const } },
+            { email: { contains: q, mode: 'insensitive' as const } },
+          ],
+        }),
+      },
+      select: { id: true, name: true, email: true, trainerCredentials: true },
+    })
+  )
+    .map((user) => {
+      const credentials = parseCredentials(user.trainerCredentials)
+      return { ...user, latestCredential: credentials.at(-1), latestIndex: credentials.length - 1 }
+    })
+    .filter((user) => user.latestCredential)
+    .sort((a, b) => (b.latestCredential!.submittedAt ?? '').localeCompare(a.latestCredential!.submittedAt ?? ''))
 
-  if (q) {
-    where.OR = [
-      { name: { contains: q, mode: 'insensitive' } },
-      { email: { contains: q, mode: 'insensitive' } }
-    ]
-  }
-
-  if (status !== 'all') {
-    if (status === 'pending') {
-      where.trainerVerified = false
-    } else if (status === 'approved') {
-      where.trainerVerified = true
-    }
-  }
-
-  // Get users with credentials
-  const [users, total] = await Promise.all([
-    prisma.users.findMany({
-      where,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        trainerVerified: true,
-        trainerCredentials: true,
-        createdAt: true,
-        updatedAt: true
-      }
-    }),
-    prisma.users.count({ where })
-  ])
-
+  const pendingCount = applicants.filter((user) => user.latestCredential!.status === 'pending').length
+  const matching = applicants.filter((user) => status === 'all' || user.latestCredential!.status === status)
+  const total = matching.length
+  const usersWithCredentials = matching.slice((page - 1) * pageSize, page * pageSize)
   const hasPrev = page > 1
   const hasNext = page * pageSize < total
-
-  // Process credentials data
-  const usersWithCredentials = users.map(user => {
-    let credentials: any[] = []
-    try {
-      if (user.trainerCredentials) {
-        credentials = JSON.parse(user.trainerCredentials)
-      }
-    } catch {}
-
-    const latestCredential = credentials.length > 0 ? credentials[credentials.length - 1] : null
-
-    return {
-      ...user,
-      credentials,
-      latestCredential
-    }
-  })
-
-  const pendingCount = await prisma.users.count({
-    where: { trainerCredentials: { not: null }, trainerVerified: false }
-  })
 
   return (
     <div className="space-y-6">
@@ -143,47 +108,30 @@ export default async function CredentialsPage({ searchParams }: PageProps) {
 
       {/* Credentials List */}
       <div className="space-y-4">
+        {usersWithCredentials.length === 0 && (
+          <p className="text-sm text-gray-600">No applications match.</p>
+        )}
         {usersWithCredentials.map((user) => (
-          <Card key={user.id} className={`${
-            user.trainerVerified
-              ? 'border-green-200 bg-green-50'
-              : 'border-orange-200 bg-orange-50'
-          }`}>
+          <Card key={user.id}>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    {user.name || 'No Name'}
-                    {user.trainerVerified ? (
-                      <Badge className="bg-green-100 text-green-800">Verified</Badge>
-                    ) : (
-                      <Badge className="bg-orange-100 text-orange-800">Pending</Badge>
-                    )}
+                    {user.name || 'No name'}
+                    <Badge variant="secondary">{STATUS_LABELS[user.latestCredential!.status] ?? 'Pending'}</Badge>
                   </CardTitle>
                   <CardDescription>
-                    {user.email} • Submitted: {new Date(user.createdAt).toLocaleDateString()}
+                    {user.email} · Submitted {new Date(user.latestCredential!.submittedAt).toLocaleDateString('en-GB')}
                   </CardDescription>
                 </div>
-                <div className="flex gap-2">
-                  {!user.trainerVerified && (
-                    <>
-                      <form action={updateUserVerificationAction}>
-                        <input type="hidden" name="userId" value={user.id} />
-                        <input type="hidden" name="trainerVerified" value="true" />
-                        <Button size="sm" variant="default">
-                          Approve
-                        </Button>
-                      </form>
-                      <form action={updateUserVerificationAction}>
-                        <input type="hidden" name="userId" value={user.id} />
-                        <input type="hidden" name="trainerVerified" value="false" />
-                        <Button size="sm" variant="destructive">
-                          Reject
-                        </Button>
-                      </form>
-                    </>
-                  )}
-                </div>
+                {user.latestCredential!.status === 'pending' && (
+                  <form action={reviewCredentialAction} className="flex flex-col sm:flex-row gap-2">
+                    <input type="hidden" name="userId" value={user.id} />
+                    <Input name="notes" aria-label="Note to the applicant" placeholder="Note to the applicant (sent by email)" maxLength={1000} />
+                    <Button size="sm" type="submit" name="decision" value="approve">Approve as trainer</Button>
+                    <Button size="sm" type="submit" name="decision" value="reject" variant="destructive">Reject</Button>
+                  </form>
+                )}
               </div>
             </CardHeader>
             <CardContent>
@@ -215,12 +163,12 @@ export default async function CredentialsPage({ searchParams }: PageProps) {
                   </div>
 
                   {/* Credential File */}
-                  {user.latestCredential.credentialPath && (
+                  {user.latestCredential.filePath && (
                     <div>
                       <h4 className="font-medium text-sm text-gray-700 mb-2">Credential Document</h4>
                       <div className="flex items-center gap-3">
                         <div className="w-16 h-20 border rounded bg-white shadow-sm flex items-center justify-center">
-                          {user.latestCredential.credentialPath.toLowerCase().includes('.pdf') ? (
+                          {user.latestCredential.filePath.includes('.pdf') ? (
                             <div className="text-center">
                               <svg className="h-6 w-6 mx-auto text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -241,7 +189,7 @@ export default async function CredentialsPage({ searchParams }: PageProps) {
                           size="sm"
                           asChild
                         >
-                          <a href={user.latestCredential.credentialPath} target="_blank" rel="noopener noreferrer">
+                          <a href={`/api/credentials/${user.id}/${user.latestIndex}`} target="_blank" rel="noopener noreferrer">
                             View Document
                           </a>
                         </Button>
@@ -254,7 +202,7 @@ export default async function CredentialsPage({ searchParams }: PageProps) {
                     <div className="bg-white rounded p-3 border">
                       <h4 className="font-medium text-sm text-gray-700">Verification Details</h4>
                       <p className="text-sm text-gray-600">
-                        Verified on: {new Date(user.latestCredential.verifiedAt).toLocaleDateString()}
+                        Verified on: {new Date(user.latestCredential.verifiedAt).toLocaleDateString('en-GB')}
                       </p>
                       {user.latestCredential.verificationNotes && (
                         <p className="text-sm text-gray-600">

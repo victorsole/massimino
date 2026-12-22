@@ -1,4 +1,5 @@
 // src/app/admin/feedback/page.tsx
+import { requireAdmin } from '@/lib/auth/require_admin'
 import { prisma } from '@/core/database'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -12,6 +13,7 @@ import { sendEmail } from '@/services/email/email_service'
 
 async function setStatus(id: string, status: 'OPEN'|'TRIAGED'|'IN_PROGRESS'|'RESOLVED'|'CLOSED') {
   'use server'
+  await requireAdmin()
   const db: any = prisma as any
   if (!db?.feedback_entries?.update) return
   await db.feedback_entries.update({ where: { id }, data: { status } }).catch(() => null)
@@ -20,6 +22,7 @@ async function setStatus(id: string, status: 'OPEN'|'TRIAGED'|'IN_PROGRESS'|'RES
 
 async function setSeverity(id: string, severity: 'P0'|'P1'|'P2'|'P3') {
   'use server'
+  await requireAdmin()
   const db: any = prisma as any
   if (!db?.feedback_entries?.update) return
   await db.feedback_entries.update({ where: { id }, data: { severity } }).catch(() => null)
@@ -28,6 +31,7 @@ async function setSeverity(id: string, severity: 'P0'|'P1'|'P2'|'P3') {
 
 async function updateEntry(formData: FormData) {
   'use server'
+  await requireAdmin()
   const db: any = prisma as any
   if (!db?.feedback_entries?.update) return
   const id = String(formData.get('id') || '')
@@ -44,7 +48,7 @@ async function updateEntry(formData: FormData) {
 
 async function addComment(formData: FormData) {
   'use server'
-  const session = await getServerSession(authOptions)
+  const session = await requireAdmin()
   const db: any = prisma as any
   if (!db?.feedback_comments?.create || !db?.feedback_entries?.findUnique) return
   const ticketId = String(formData.get('ticketId') || '')
@@ -64,6 +68,7 @@ async function addComment(formData: FormData) {
 
 async function deleteEntry(formData: FormData) {
   'use server'
+  await requireAdmin()
   const db: any = prisma as any
   if (!db?.feedback_entries?.delete) return
   const id = String(formData.get('id') || '')

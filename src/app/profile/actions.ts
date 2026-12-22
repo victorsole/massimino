@@ -4,8 +4,12 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core'
 import { prisma } from '@/core/database'
 import { revalidatePath } from 'next/cache'
-import { promises as fs } from 'fs'
-import path from 'path'
+import { z } from 'zod'
+import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { createEmailChangeToken, EMAIL_CHANGE_TTL_MINUTES } from '@/services/auth/email_change'
+import { sendEmail } from '@/services/email/email_service'
+import { deletePrivateUpload, IMAGE_TYPES, storePrivateUpload, storePublicUpload, UploadError, VIDEO_TYPES } from '@/services/storage/uploads'
+import { parseCredentials } from '@/services/trainer/credentials'
 import { moderateContent } from '@/services/moderation/openai'
 import { logModerationAction } from '@/services/moderation/loggers'
 import { ModerationAction } from '@prisma/client'
@@ -14,157 +18,102 @@ function isSignedIn(session: any) {
   return Boolean(session?.user?.id)
 }
 
-export async function updateEmailAction(formData: FormData) {
+interface ActionResult {
+  ok: boolean
+  message: string
+}
+
+const SIGN_IN_AGAIN: ActionResult = { ok: false, message: 'Please sign in again.' }
+
+/** Sends a link to the new address; the account keeps the old one until it is opened. */
+export async function updateEmailAction(formData: FormData): Promise<ActionResult> {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) return SIGN_IN_AGAIN
+  const parsed = z.string().trim().toLowerCase().email().safeParse(formData.get('email'))
+  if (!parsed.success) return { ok: false, message: 'Please enter a valid email address.' }
+  const newEmail = parsed.data
+  const currentEmail = session.user.email
+  if (newEmail === currentEmail?.toLowerCase()) return { ok: false, message: 'That is already your email address.' }
+  if (!checkRateLimit(`email-change:${session.user.id}`, RATE_LIMITS.auth).success) {
+    return { ok: false, message: 'Too many attempts. Please try again in a minute.' }
+  }
+
   try {
-    const session = await getServerSession(authOptions)
-    if (!isSignedIn(session)) return
-    const userId = String(formData.get('userId') || '')
-    const emailRaw = String(formData.get('email') || '').trim().toLowerCase()
-    if (!userId || !emailRaw) return
-    if (userId !== session!.user!.id) return
-    await prisma.users.update({ where: { id: userId }, data: { email: emailRaw } })
-    revalidatePath('/profile')
+    const token = await createEmailChangeToken(session.user.id, newEmail)
+    const appUrl = (process.env.NEXTAUTH_URL || 'https://massimino.fitness').replace(/\/$/, '')
+    const sent = await sendEmail({
+      to: newEmail,
+      subject: 'Confirm your new email address for Massimino',
+      text:
+        `Someone asked to use this address for a Massimino account. If it was you, open this link ` +
+        `within ${EMAIL_CHANGE_TTL_MINUTES} minutes:\n\n${appUrl}/api/auth/confirm-email-change?token=${token}\n\n` +
+        `If it was not you, ignore this email and nothing will change.\n\nMassimino`,
+    })
+    if (!sent.success) return { ok: false, message: 'We could not send the confirmation email. Please try again later.' }
+    if (currentEmail) {
+      await sendEmail({
+        to: currentEmail,
+        subject: 'Your Massimino email address is about to change',
+        text:
+          `Someone asked to change the email address of your Massimino account to ${newEmail}. ` +
+          `If it was not you, change your password now: ${appUrl}/forgot-password\n\nMassimino`,
+      })
+    }
+    return { ok: true, message: `We sent a link to ${newEmail}. Your address changes when you open it.` }
   } catch (e) {
     console.error('updateEmailAction error', e)
+    return { ok: false, message: 'Something went wrong. Please try again.' }
   }
 }
 
-export async function submitTrainerAccreditationAction(formData: FormData) {
+/**
+ * A certificate from someone who wants to be a trainer. It grants nothing by itself:
+ * an administrator reviews it in /admin/credentials and that makes them a trainer.
+ */
+export async function submitTrainerAccreditationAction(formData: FormData): Promise<ActionResult> {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) return SIGN_IN_AGAIN
+  const userId = session.user.id
+  const file = formData.get('credentialFile')
+  const providerId = String(formData.get('providerId') || '')
+  const issuer = String(formData.get('issuer') || '').trim().slice(0, 200)
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: 'Please choose your certificate.' }
+
   try {
-    const session = await getServerSession(authOptions)
-    if (!isSignedIn(session)) return
-    const userId = String(formData.get('userId') || '')
-    const providerId = (formData.get('providerId') as string | null) || null
-    const providerQuery = String(formData.get('providerQuery') || '').trim()
-    const file = formData.get('credentialFile') as unknown as File | null
-    if (!userId || userId !== session!.user!.id) return
-    if (!providerId && !providerQuery) return
-    if (!file) return
-    const validTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/jpg']
-    if (!validTypes.includes((file as any).type)) return
-    const bytes = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
-    if (buffer.byteLength > 100 * 1024 * 1024) return
-    let provider = null as null | { id: string; name: string; country: string; qualifications: string[] }
-    if (providerId) {
-      provider = await prisma.accredited_providers.findFirst({ where: { id: providerId, isActive: true }, select: { id: true, name: true, country: true, qualifications: true } })
-    } else if (providerQuery) {
-      provider = await prisma.accredited_providers.findFirst({ where: { name: { contains: providerQuery, mode: 'insensitive' }, isActive: true }, select: { id: true, name: true, country: true, qualifications: true } })
-    }
-    if (!provider) return
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'credentials')
-    await fs.mkdir(uploadsDir, { recursive: true })
-    const safeBase = path.basename((file as any).name || 'credential')
-    const ts = Date.now()
-    const ext = safeBase.includes('.') ? safeBase.slice(safeBase.lastIndexOf('.')) : ''
-    const fileName = `${userId}-${ts}${ext}`
-    const destPath = path.join(uploadsDir, fileName)
-    await fs.writeFile(destPath, buffer)
-    const publicUrl = `/uploads/credentials/${fileName}`
+    const provider = providerId
+      ? await prisma.accredited_providers.findFirst({
+          where: { id: providerId, isActive: true },
+          select: { id: true, name: true, country: true, qualifications: true },
+        })
+      : null
+    if (!provider && !issuer) return { ok: false, message: 'Please say who issued the certificate.' }
+
+    const filePath = await storePrivateUpload(userId, file)
     const current = await prisma.users.findUnique({ where: { id: userId }, select: { trainerCredentials: true } })
-    let creds: any[] = []
-    try { if (current?.trainerCredentials) creds = JSON.parse(current.trainerCredentials); if (!Array.isArray(creds)) creds = [] } catch { creds = [] }
-    creds.push({
-      providerId: provider.id,
-      providerName: provider.name,
-      country: provider.country,
-      qualifications: provider.qualifications,
-      credentialPath: publicUrl,
-      submittedAt: new Date().toISOString(),
-      status: 'pending',
-      verifiedAt: null,
-      verifiedBy: null,
-      verificationNotes: null
-    })
-    // Don't auto-verify - set to pending for admin review
-    await prisma.users.update({
-      where: { id: userId },
-      data: {
-        role: 'TRAINER',
-        trainerVerified: false, // Changed: Require admin approval
-        trainerCredentials: JSON.stringify(creds),
-        status: 'ACTIVE'
-      }
-    })
-    revalidatePath('/profile')
-  } catch (e) {
-    console.error('submitTrainerAccreditationAction error', e)
-  }
-}
-
-export async function uploadTrainerCertificateAction(formData: FormData): Promise<void> {
-  try {
-    const session = await getServerSession(authOptions)
-    if (!isSignedIn(session)) return
-    const userId = String(formData.get('userId') || '')
-    if (!userId || userId !== session!.user!.id) return
-
-    const issuer = String(formData.get('issuer') || '').trim()
-    const file = formData.get('certificateFile') as unknown as File | null
-    if (!file) return
-
-    // Accept DOC, PDF, PNG, JPG
-    const validTypes = [
-      'application/pdf',
-      'application/msword',
-      // Common image types
-      'image/png',
-      'image/jpeg',
-      'image/jpg',
-    ]
-
-    const fileType = (file as any).type
-    if (!validTypes.includes(fileType)) return
-
-    const bytes = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
-    if (buffer.byteLength > 100 * 1024 * 1024) return
-
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'credentials')
-    await fs.mkdir(uploadsDir, { recursive: true })
-    const safeBase = path.basename((file as any).name || 'certificate')
-    const ts = Date.now()
-    const ext = safeBase.includes('.') ? safeBase.slice(safeBase.lastIndexOf('.')) : ''
-    const fileName = `${userId}-${ts}${ext}`
-    const destPath = path.join(uploadsDir, fileName)
-    await fs.writeFile(destPath, buffer)
-    const publicUrl = `/uploads/credentials/${fileName}`
-
-    const current = await prisma.users.findUnique({ where: { id: userId }, select: { trainerCredentials: true } })
-    let creds: any[] = []
-    try {
-      if (current?.trainerCredentials) creds = JSON.parse(current.trainerCredentials)
-      if (!Array.isArray(creds)) creds = []
-    } catch {
-      creds = []
-    }
-
-    creds.push({
-      providerId: null,
-      providerName: issuer || null,
-      country: null,
-      qualifications: [],
-      credentialPath: publicUrl,
+    const credentials = parseCredentials(current?.trainerCredentials)
+    credentials.push({
+      providerId: provider?.id ?? null,
+      providerName: provider?.name ?? issuer,
+      country: provider?.country ?? null,
+      qualifications: provider?.qualifications ?? [],
+      filePath,
       submittedAt: new Date().toISOString(),
       status: 'pending',
       verifiedAt: null,
       verifiedBy: null,
       verificationNotes: null,
     })
-
     await prisma.users.update({
       where: { id: userId },
-      data: {
-        role: 'TRAINER',
-        trainerVerified: false,
-        trainerCredentials: JSON.stringify(creds),
-        status: 'ACTIVE',
-      }
+      data: { trainerCredentials: JSON.stringify(credentials) },
+      select: { id: true },
     })
-
     revalidatePath('/profile')
+    return { ok: true, message: 'Certificate sent. We will email you once it has been reviewed.' }
   } catch (e) {
-    console.error('uploadTrainerCertificateAction error', e)
+    if (e instanceof UploadError) return { ok: false, message: e.message }
+    console.error('submitTrainerAccreditationAction error', e)
+    return { ok: false, message: 'Something went wrong. Please try again.' }
   }
 }
 
@@ -252,30 +201,20 @@ function normalizeUsernameFromFullName(firstName: string, lastName: string): str
   return base
 }
 
-export async function uploadAvatarAction(formData: FormData): Promise<void> {
+export async function uploadAvatarAction(formData: FormData): Promise<ActionResult> {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) return SIGN_IN_AGAIN
+  const file = formData.get('avatar')
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: 'Please choose a photo.' }
   try {
-    const session = await getServerSession(authOptions)
-    if (!isSignedIn(session)) return
-    const userId = String(formData.get('userId') || '')
-    if (!userId || userId !== session!.user!.id) return
-    const file = formData.get('avatar') as unknown as File | null
-    if (!file) return
-    const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp']
-    if (!validTypes.includes((file as any).type)) return
-    const buf = Buffer.from(await file.arrayBuffer())
-    if (buf.byteLength > 5 * 1024 * 1024) return
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'avatars')
-    await fs.mkdir(uploadsDir, { recursive: true })
-    const base = path.basename((file as any).name || 'avatar')
-    const ext = base.includes('.') ? base.slice(base.lastIndexOf('.')) : ''
-    const fileName = `${userId}-${Date.now()}${ext}`
-    const dest = path.join(uploadsDir, fileName)
-    await fs.writeFile(dest, buf)
-    const publicUrl = `/uploads/avatars/${fileName}`
-    await prisma.users.update({ where: { id: userId }, data: { image: publicUrl } })
+    const image = await storePublicUpload(`avatars/${session.user.id}`, file)
+    await prisma.users.update({ where: { id: session.user.id }, data: { image }, select: { id: true } })
     revalidatePath('/profile')
+    return { ok: true, message: 'Photo updated.' }
   } catch (e) {
+    if (e instanceof UploadError) return { ok: false, message: e.message }
     console.error('uploadAvatarAction error', e)
+    return { ok: false, message: 'Something went wrong. Please try again.' }
   }
 }
 
@@ -522,16 +461,8 @@ export async function deleteTrainerCredentialAction(formData: FormData): Promise
 
     if (index >= creds.length) return
 
-    // Try to delete stored file if it exists and is under uploads/credentials
-    const cred = creds[index] || {}
-    const fileUrl: string | null = cred.credentialPath || cred.fileUrl || null
-    if (fileUrl && typeof fileUrl === 'string' && fileUrl.startsWith('/uploads/credentials/')) {
-      try {
-        const uploadsDir = path.join(process.cwd(), 'public')
-        const fullPath = path.join(uploadsDir, fileUrl.replace(/^\/+/, ''))
-        await fs.unlink(fullPath).catch(() => {})
-      } catch {}
-    }
+    const filePath = creds[index]?.filePath
+    if (filePath) await deletePrivateUpload(filePath).catch((e) => console.error('Certificate file not deleted', e))
 
     // Remove the credential
     creds.splice(index, 1)
@@ -557,22 +488,6 @@ export async function uploadMediaAction(formData: FormData): Promise<{ success: 
 
     if (!file) return { success: false, error: 'No file provided' }
 
-    // Validate file type and size
-    const validImageTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp']
-    const validVideoTypes = ['video/mp4', 'video/webm', 'video/mov', 'video/avi']
-    const validTypes = mediaType === 'video' ? validVideoTypes : validImageTypes
-
-    if (!validTypes.includes((file as any).type)) {
-      return { success: false, error: 'Invalid file type' }
-    }
-
-    const buf = Buffer.from(await file.arrayBuffer())
-    const maxSize = mediaType === 'video' ? 50 * 1024 * 1024 : 10 * 1024 * 1024 // 50MB for video, 10MB for images
-
-    if (buf.byteLength > maxSize) {
-      return { success: false, error: 'File too large' }
-    }
-
     // Content moderation for caption if provided
     let moderationResult: any = null
     if (caption) {
@@ -592,19 +507,7 @@ export async function uploadMediaAction(formData: FormData): Promise<{ success: 
       }
     }
 
-    // Create upload directory
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'media')
-    await fs.mkdir(uploadsDir, { recursive: true })
-
-    // Generate filename
-    const base = path.basename((file as any).name || `media.${mediaType === 'video' ? 'mp4' : 'jpg'}`)
-    const ext = base.includes('.') ? base.slice(base.lastIndexOf('.')) : (mediaType === 'video' ? '.mp4' : '.jpg')
-    const fileName = `${userId}-${Date.now()}${ext}`
-    const dest = path.join(uploadsDir, fileName)
-
-    // Save file
-    await fs.writeFile(dest, buf)
-    const publicUrl = `/uploads/media/${fileName}`
+    const publicUrl = await storePublicUpload(`media/${userId}`, file, mediaType === 'video' ? VIDEO_TYPES : IMAGE_TYPES)
 
     // Log moderation action if caption was flagged
     if (moderationResult && moderationResult.flagged) {
@@ -624,6 +527,7 @@ export async function uploadMediaAction(formData: FormData): Promise<{ success: 
       needsReview: moderationResult?.requiresHumanReview || false
     }
   } catch (e) {
+    if (e instanceof UploadError) return { success: false, error: e.message }
     console.error('uploadMediaAction error', e)
     return { success: false, error: 'Upload failed' }
   }

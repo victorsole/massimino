@@ -3,10 +3,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { prisma } from '@/core/database'
 import { getMigrationStatus, migrateTeamWorkoutsToUnified } from '@/services/teams/team_service'
+import { requireAdmin } from '@/lib/auth/require_admin'
 import { revalidatePath } from 'next/cache'
 
 async function runTeamWorkoutMigration() {
   'use server'
+  await requireAdmin()
   await migrateTeamWorkoutsToUnified()
   revalidatePath('/admin')
 }

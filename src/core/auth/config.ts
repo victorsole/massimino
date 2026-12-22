@@ -111,6 +111,13 @@ const ADMIN_EMAILS: string[] = (process.env.ADMIN_EMAILS || '')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
+// Registering with an address does not prove it is yours; a verified email or an OAuth sign-in does
+async function ownsEmail(email: string, provider?: string): Promise<boolean> {
+  if (provider && provider !== 'credentials') return true;
+  const user = await prisma.users.findUnique({ where: { email }, select: { emailVerified: true } });
+  return Boolean(user?.emailVerified);
+}
+
 // Build providers array dynamically
 const providers: any[] = [
   // Email/Password authentication
@@ -128,7 +135,7 @@ const providers: any[] = [
       try {
         // Find user by email
         const user = await prisma.users.findUnique({
-          where: { email: credentials.email },
+          where: { email: credentials.email.trim().toLowerCase() },
           select: {
             id: true,
             email: true,
@@ -368,7 +375,7 @@ export const authOptions: NextAuthOptions = {
           });
 
           // Promote to ADMIN if email is defined in ADMIN_EMAILS list
-          if (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase())) {
+          if (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()) && (await ownsEmail(user.email, account?.provider))) {
             try {
               await prisma.users.update({
                 where: { email: user.email },

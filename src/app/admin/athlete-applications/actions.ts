@@ -1,15 +1,11 @@
 'use server';
 
 import { prisma } from '@/core/database';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/core';
+import { requireAdmin } from '@/lib/auth/require_admin';
 import { revalidatePath } from 'next/cache';
 
 export async function approveApplication(formData: FormData) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    throw new Error('Unauthorized');
-  }
+  const session = await requireAdmin();
 
   const id = formData.get('id') as string;
   if (!id) throw new Error('Application ID required');
@@ -27,10 +23,7 @@ export async function approveApplication(formData: FormData) {
 }
 
 export async function rejectApplication(formData: FormData) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    throw new Error('Unauthorized');
-  }
+  const session = await requireAdmin();
 
   const id = formData.get('id') as string;
   if (!id) throw new Error('Application ID required');
@@ -48,10 +41,7 @@ export async function rejectApplication(formData: FormData) {
 }
 
 export async function addAdminNotes(formData: FormData) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    throw new Error('Unauthorized');
-  }
+  const session = await requireAdmin();
 
   const id = formData.get('id') as string;
   const notes = formData.get('notes') as string;

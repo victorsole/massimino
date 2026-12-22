@@ -104,9 +104,9 @@ export default function PersonaliseBackground({ onUpdate }: PersonaliseBackgroun
       return;
     }
 
-    // Validate file size (20MB)
-    if (file.size > 20 * 1024 * 1024) {
-      setMessage({ type: 'error', text: 'File too large. Maximum size is 20MB' });
+    // Validate file size
+    if (file.size > 4 * 1024 * 1024) {
+      setMessage({ type: 'error', text: 'File too large. The limit is 4 MB' });
       return;
     }
 
@@ -122,11 +122,11 @@ export default function PersonaliseBackground({ onUpdate }: PersonaliseBackgroun
         body: formData,
       });
 
-      if (!uploadResponse.ok) {
-        throw new Error('Upload failed');
-      }
-
       const uploadData = await uploadResponse.json();
+      if (!uploadResponse.ok) {
+        setMessage({ type: 'error', text: uploadData.error?.message || 'Failed to upload custom background' });
+        return;
+      }
       const customUrl = uploadData.url;
 
       // Update user's background preference
@@ -197,7 +197,7 @@ export default function PersonaliseBackground({ onUpdate }: PersonaliseBackgroun
             {isUploading && <Loader2 className="h-5 w-5 animate-spin text-brand-primary" />}
           </div>
           <p className="text-xs text-gray-500">
-            Supported formats: JPG, PNG, MP4 (max 20MB)
+            Supported formats: JPG, PNG, MP4 (max 4 MB)
           </p>
         </div>
 

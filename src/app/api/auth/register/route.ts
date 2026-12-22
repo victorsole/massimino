@@ -95,8 +95,6 @@ export async function POST(request: NextRequest) {
     });
 
     // Send verification email
-    const verificationUrl = `${process.env.NEXTAUTH_URL}/api/auth/verify-email?token=${verificationToken}`;
-    console.log('🔗 Verification link:', verificationUrl);
 
     // Import and use the email service
     const { sendVerificationEmail } = await import('@/services/email/email_service');

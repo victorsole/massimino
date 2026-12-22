@@ -4,12 +4,20 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
+import { checkRateLimit, getClientIdentifier, getRateLimitHeaders, RATE_LIMITS } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
+    const rl = checkRateLimit(`athlete-apply:${getClientIdentifier(request)}`, RATE_LIMITS.auth);
+    if (!rl.success) {
+      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429, headers: getRateLimitHeaders(rl) });
+    }
+
     const body = await request.json();
     const { name, email, discipline, achievements, instagram, website, message } = body;
 
@@ -69,8 +77,14 @@ export async function POST(request: NextRequest) {
   }
 }
 
+// Applications hold names, emails and messages: administrators only
 export async function GET(request: NextRequest) {
   try {
+    const session = await getServerSession(authOptions);
+    if (session?.user?.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: session ? 403 : 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
 
