@@ -127,6 +127,8 @@ export function MessagesDropdown({ userId }: MessagesDropdownProps) {
         variant="ghost"
         size="sm"
         className="relative"
+        aria-label={totalUnread > 0 ? `Messages, ${totalUnread} unread` : 'Messages'}
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
       >
         <MessageCircle className="h-5 w-5" />
@@ -145,6 +147,7 @@ export function MessagesDropdown({ userId }: MessagesDropdownProps) {
               variant="ghost"
               size="sm"
               onClick={() => setIsOpen(false)}
+              aria-label="Close messages"
               className="p-1"
             >
               <X className="h-4 w-4" />

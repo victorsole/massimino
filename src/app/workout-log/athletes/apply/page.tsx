@@ -302,10 +302,11 @@ export default function AthleteApplyPage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="apply-name" className="block text-sm font-medium text-gray-700 mb-2">
                         Full Name *
                       </label>
                       <input
+                        id="apply-name"
                         type="text"
                         name="name"
                         required
@@ -316,10 +317,11 @@ export default function AthleteApplyPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="apply-email" className="block text-sm font-medium text-gray-700 mb-2">
                         Email Address *
                       </label>
                       <input
+                        id="apply-email"
                         type="email"
                         name="email"
                         required
@@ -332,10 +334,11 @@ export default function AthleteApplyPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="apply-discipline" className="block text-sm font-medium text-gray-700 mb-2">
                       Primary Discipline *
                     </label>
                     <select
+                      id="apply-discipline"
                       name="discipline"
                       required
                       value={formData.discipline}
@@ -355,10 +358,11 @@ export default function AthleteApplyPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="apply-achievements" className="block text-sm font-medium text-gray-700 mb-2">
                       Notable Achievements *
                     </label>
                     <textarea
+                      id="apply-achievements"
                       name="achievements"
                       required
                       value={formData.achievements}
@@ -371,10 +375,11 @@ export default function AthleteApplyPage() {
 
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="apply-instagram" className="block text-sm font-medium text-gray-700 mb-2">
                         Instagram Handle
                       </label>
                       <input
+                        id="apply-instagram"
                         type="text"
                         name="instagram"
                         value={formData.instagram}
@@ -384,10 +389,11 @@ export default function AthleteApplyPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="apply-website" className="block text-sm font-medium text-gray-700 mb-2">
                         Website / Portfolio
                       </label>
                       <input
+                        id="apply-website"
                         type="url"
                         name="website"
                         value={formData.website}
@@ -399,10 +405,11 @@ export default function AthleteApplyPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="apply-message" className="block text-sm font-medium text-gray-700 mb-2">
                       Tell Us About Your Training Philosophy
                     </label>
                     <textarea
+                      id="apply-message"
                       name="message"
                       value={formData.message}
                       onChange={handleChange}

@@ -87,7 +87,7 @@ export function ProgressTab() {
             <Input inputMode="numeric" value={calc.reps} onChange={(e) => setCalc({ ...calc, reps: e.target.value })} />
           </div>
           <div className="flex items-end">
-            <Button type="button" variant="outline">Estimated 1RM: {oneRM ? oneRM.toFixed(1) : '—'} kg</Button>
+            <output className="py-2 text-sm font-medium">Estimated 1RM: {oneRM ? `${oneRM.toFixed(1)} kg` : 'enter weight and reps'}</output>
           </div>
         </CardContent>
       </Card>

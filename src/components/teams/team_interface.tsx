@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 
@@ -216,7 +216,7 @@ export function TeamInterface({
           {/* Search input */}
           <div className="relative">
             <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-            <Input
+            <Input aria-label="Search teams by name, trainer, or type"
               placeholder="Search teams by name, trainer, or type..."
               value={filters.searchQuery || ''}
               onChange={(e) => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
@@ -454,7 +454,7 @@ export function TeamInterface({
                               </div>
 
                               <div className="flex justify-end gap-2">
-                                <Button variant="outline">Cancel</Button>
+                                <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
                                 <Button onClick={() => applyToTeam(team)} className="bg-[#2b5069] hover:bg-[#1e3d52] text-white">
                                   Submit Application
                                 </Button>

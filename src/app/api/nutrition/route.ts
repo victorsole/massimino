@@ -121,11 +121,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const day = new Date(date || new Date().toISOString().split('T')[0]);
+    if (Number.isNaN(day.getTime())) {
+      return NextResponse.json({ error: 'The date is not valid' }, { status: 400 });
+    }
+    const amounts = [quantity ?? 1, calories, protein, carbs, fat, fiber, sodium, sugar].filter((n) => n !== undefined && n !== null);
+    if (amounts.some((n) => typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 100_000)) {
+      return NextResponse.json({ error: 'Amounts must be numbers from 0 up' }, { status: 400 });
+    }
+
     const log = await prisma.nutrition_logs.create({
       data: {
         id: randomUUID(),
         userId: session.user.id,
-        date: new Date(date || new Date().toISOString().split('T')[0]),
+        date: day,
         mealType,
         foodName,
         quantity: quantity || 1,

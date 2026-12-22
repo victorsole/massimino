@@ -474,15 +474,15 @@ export default function ProfilePage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <Label className="mb-1 block">Name</Label>
-                    <Input name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name" />
+                    <Input aria-label="First name" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="First name" />
                   </div>
                   <div>
                     <Label className="mb-1 block">Surname</Label>
-                    <Input name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last name" />
+                    <Input aria-label="Last name" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Last name" />
                   </div>
                   <div>
                     <Label className="mb-1 block">Nickname</Label>
-                    <Input name="nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="johnny" />
+                    <Input aria-label="johnny" name="nickname" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="johnny" />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -637,7 +637,7 @@ export default function ProfilePage() {
                 }}>
                   <input type="hidden" name="userId" value={user?.id || ''} />
                   <div className="space-y-2">
-                    <Input
+                    <Input aria-label="you@example.com"
                       name="email"
                       type="email"
                       required
@@ -2177,7 +2177,7 @@ function AccreditedProvidersBrowser({ onSelect }: { onSelect: (p: { id: string; 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="space-y-1">
             <Label className="text-sm font-medium">Search Provider</Label>
-            <Input
+            <Input aria-label="Provider name"
               value={q}
               onChange={(e) => { setPage(1); setQ(e.target.value) }}
               placeholder="Provider name..."
@@ -2186,7 +2186,7 @@ function AccreditedProvidersBrowser({ onSelect }: { onSelect: (p: { id: string; 
           </div>
           <div className="space-y-1">
             <Label className="text-sm font-medium">Country</Label>
-            <Input
+            <Input aria-label="Country"
               value={country}
               onChange={(e) => { setPage(1); setCountry(e.target.value) }}
               placeholder="Country..."
@@ -2195,7 +2195,7 @@ function AccreditedProvidersBrowser({ onSelect }: { onSelect: (p: { id: string; 
           </div>
           <div className="space-y-1">
             <Label className="text-sm font-medium">Qualification</Label>
-            <Input
+            <Input aria-label="Qualification"
               value={qualification}
               onChange={(e) => { setPage(1); setQualification(e.target.value) }}
               placeholder="Qualification..."

@@ -3,6 +3,7 @@
  * POST: Subscribe to a program template
  */
 
+import { canSeeTemplate } from '@/services/workout/template_access';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
@@ -48,6 +49,14 @@ export async function POST(request: NextRequest) {
         { error: 'Program not found' },
         { status: 404 }
       );
+    }
+
+    if (!(await canSeeTemplate(program, session))) {
+      return NextResponse.json({ error: 'Program not found' }, { status: 404 });
+    }
+
+    if (Number(program.price ?? 0) > 0 && program.createdBy !== session.user.id && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Paid programs cannot be joined yet' }, { status: 402 });
     }
 
     // Check if user already subscribed

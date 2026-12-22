@@ -50,7 +50,7 @@ export function ProfileHeader({
       <header className="bg-white border-b border-gray-200 sticky top-0 z-40 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <a href="/" className="text-gray-500 hover:text-gray-700">
+            <a href="/" aria-label="Back to the home page" className="text-gray-500 hover:text-gray-700">
               <span className="mdi mdi-chevron-left text-xl" />
             </a>
             <div>

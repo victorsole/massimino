@@ -351,6 +351,8 @@ export default function Header({ user, sessionLoading = false }: HeaderProps) {
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
+                    aria-label="Your account"
+                    aria-expanded={isProfileOpen}
                     className="flex items-center space-x-2"
                   >
                     {user.image && !avatarError ? (

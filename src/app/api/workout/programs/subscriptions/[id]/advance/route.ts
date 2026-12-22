@@ -23,9 +23,9 @@ export async function PATCH(
     const body = await request.json();
     const { targetDay } = body;
 
-    if (!targetDay || typeof targetDay !== 'number') {
+    if (!Number.isInteger(targetDay) || targetDay < 1 || targetDay > 31) {
       return NextResponse.json(
-        { error: 'targetDay is required and must be a number' },
+        { error: 'targetDay is required and must be a day of the programme, from 1' },
         { status: 400 }
       );
     }

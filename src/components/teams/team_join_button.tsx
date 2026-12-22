@@ -167,7 +167,7 @@ export function TeamJoinButton({
               <label className="text-sm font-medium text-gray-700">
                 Message (Optional)
               </label>
-              <textarea
+              <textarea aria-label="Tell the trainer why you'd like to join"
                 value={applicationMessage}
                 onChange={(e) => setApplicationMessage(e.target.value)}
                 placeholder="Tell the trainer why you'd like to join..."

@@ -111,7 +111,7 @@ export function CreateSessionModal({
         <CardContent className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-2">Athlete</label>
-            <select
+            <select aria-label="Athlete"
               value={selectedClientId}
               onChange={(e) => setSelectedClientId(e.target.value)}
               className="w-full border rounded-md p-2"
@@ -127,7 +127,7 @@ export function CreateSessionModal({
           </div>
           <div>
             <label className="block text-sm font-medium mb-2">Session Title (Optional)</label>
-            <input
+            <input aria-label="e.g. Upper Body Strength"
               type="text"
               value={sessionTitle}
               onChange={(e) => setSessionTitle(e.target.value)}

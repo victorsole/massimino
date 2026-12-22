@@ -48,7 +48,7 @@ export function TeamMembersLogs({ team_id, accent_colour }: { team_id: string; a
       ) : (
         <>
           <div className="mt-3">
-            <select className="border rounded-md p-2 text-sm" value={selected} onChange={(e) => set_selected(e.target.value)}>
+            <select aria-label="Member" className="border rounded-md p-2 text-sm" value={selected} onChange={(e) => set_selected(e.target.value)}>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>{m.name || m.email || m.id}</option>
               ))}

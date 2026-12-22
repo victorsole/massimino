@@ -5,6 +5,7 @@
  */
 
 'use client';
+import { save } from '@/lib/save'
 import { notify, confirmAction } from '@/lib/notify';
 
 import React, { useState, useEffect } from 'react';
@@ -334,16 +335,16 @@ export function WorkoutLogTable({
                       <Button variant="outline" onClick={() => setAttachTarget(null)}>Cancel</Button>
                       <Button onClick={async () => {
                         if (!attachTarget) return;
-                        const mediaRes = await fetch(`/api/workout/exercises/${attachTarget.exerciseId}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(attachForm) });
-                        if (mediaRes.ok) {
-                          const data = await mediaRes.json();
-                          const mediaId = data.media?.id;
-                          if (mediaId) {
-                            await fetch(`/api/workout/entries/${attachTarget.entryId}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mediaId }) });
-                          }
-                          setAttachTarget(null);
-                          onRefresh();
+                        const mediaRes = await fetch(`/api/workout/exercises/${attachTarget.exerciseId}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(attachForm) }).catch(() => null);
+                        const data = await mediaRes?.json().catch(() => null);
+                        const mediaId = mediaRes?.ok ? data?.media?.id : null;
+                        if (!mediaId) {
+                          notify(typeof data?.error === 'string' ? data.error : 'The media could not be saved. Check the link and try again.');
+                          return;
                         }
+                        if (!(await save(`/api/workout/entries/${attachTarget.entryId}/media`, 'POST', { mediaId }))) return;
+                        setAttachTarget(null);
+                        onRefresh();
                       }}>Save</Button>
                     </div>
                   </div>

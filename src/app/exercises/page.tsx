@@ -2,6 +2,8 @@
 
 'use client';
 
+import { save } from '@/lib/save'
+import { notify } from '@/lib/notify'
 import { exerciseImageUrl } from '@/lib/exercise-image';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -428,7 +430,7 @@ export default function ExercisesPage() {
           </div>
           <Button asChild className="bg-gradient-to-r from-brand-primary to-brand-primary-dark hover:from-brand-primary-dark hover:to-blue-900 self-start flex-shrink-0">
             <a href="/exercises/contribute">
-              🏋️ Fill the Gym
+              Fill the Gym
             </a>
           </Button>
         </div>
@@ -518,7 +520,7 @@ export default function ExercisesPage() {
               <label className="text-sm font-medium text-gray-700 mb-2 block">Search</label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
+                <Input aria-label="Search exercises"
                   placeholder="Search exercises..."
                   value={filters.search}
                   onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
@@ -791,7 +793,8 @@ export default function ExercisesPage() {
                           </Button>
                           {activeTab === 'all' && (
                             <Button size="sm" onClick={async () => {
-                              await fetch('/api/workout/my_exercises', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ baseExerciseId: (exercise as any).id, name: exercise.name, category: exercise.category, muscleGroups: exercise.muscleGroups, equipment: exercise.equipment, difficulty: exercise.difficulty }) })
+                              if (!(await save('/api/workout/my_exercises', 'POST', { baseExerciseId: (exercise as any).id, name: exercise.name, category: exercise.category, muscleGroups: exercise.muscleGroups, equipment: exercise.equipment, difficulty: exercise.difficulty }))) return
+                              notify('Added to your exercises.')
                               const res = await fetch('/api/workout/my_exercises');
                               if (res.ok) setMyExercises(await res.json())
                             }}>Add</Button>
@@ -1050,13 +1053,14 @@ export default function ExercisesPage() {
               </div>
               <div>
                 <label className="text-sm block mb-1">URL</label>
-                <Input placeholder="https://..." value={mediaForm.url} onChange={(e) => setMediaForm(prev => ({ ...prev, url: e.target.value }))} />
+                <Input aria-label="https://" placeholder="https://..." value={mediaForm.url} onChange={(e) => setMediaForm(prev => ({ ...prev, url: e.target.value }))} />
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => setShowMediaModal(false)}>Cancel</Button>
                 <Button onClick={async () => {
                   const endpoint = targetRef.type === 'global' ? `/api/workout/exercises/${targetRef.id}/media` : `/api/workout/my_exercises/${targetRef.id}/media`
-                  await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(mediaForm) })
+                  if (!(await save(endpoint, 'POST', mediaForm))) return
+                  notify('Thank you. Your media was sent.')
                   setShowMediaModal(false)
                 }}>Save</Button>
               </div>
@@ -1076,7 +1080,7 @@ export default function ExercisesPage() {
             <CardContent className="space-y-3">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input className="pl-10" placeholder="Search global exercises..." value={linkSearch} onChange={async (e)=>{
+                <Input aria-label="Search global exercises" className="pl-10" placeholder="Search global exercises..." value={linkSearch} onChange={async (e)=>{
                   const v = e.target.value; setLinkSearch(v);
                   if (v.trim().length >= 2) {
                     const r = await fetch(`/api/workout/exercises?search=${encodeURIComponent(v)}&limit=10`);
@@ -1092,7 +1096,7 @@ export default function ExercisesPage() {
                   <div className="p-3 text-sm text-gray-500">No results. Try another search.</div>
                 ) : linkResults.map((ex: any) => (
                   <div key={ex.id} className="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-0" onClick={async ()=>{
-                    await fetch(`/api/workout/my_exercises/${linkModal.userExerciseId}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ baseExerciseId: ex.id }) });
+                    if (!(await save(`/api/workout/my_exercises/${linkModal.userExerciseId}`, 'PUT', { baseExerciseId: ex.id }))) return;
                     const res = await fetch('/api/workout/my_exercises'); if (res.ok) setMyExercises(await res.json());
                     setLinkModal(null);
                   }}>
@@ -1121,19 +1125,19 @@ export default function ExercisesPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm">Name</label>
-                  <Input value={createForm.name} onChange={(e)=>setCreateForm({...createForm, name: e.target.value})} />
+                  <Input aria-label="Name" value={createForm.name} onChange={(e)=>setCreateForm({...createForm, name: e.target.value})} />
                 </div>
                 <div>
                   <label className="text-sm">Category</label>
-                  <Input value={createForm.category} onChange={(e)=>setCreateForm({...createForm, category: e.target.value})} />
+                  <Input aria-label="Category" value={createForm.category} onChange={(e)=>setCreateForm({...createForm, category: e.target.value})} />
                 </div>
                 <div>
                   <label className="text-sm">Muscle Groups (comma)</label>
-                  <Input value={createForm.muscleGroups} onChange={(e)=>setCreateForm({...createForm, muscleGroups: e.target.value})} />
+                  <Input aria-label="Muscle Groups (comma)" value={createForm.muscleGroups} onChange={(e)=>setCreateForm({...createForm, muscleGroups: e.target.value})} />
                 </div>
                 <div>
                   <label className="text-sm">Equipment (comma)</label>
-                  <Input value={createForm.equipment} onChange={(e)=>setCreateForm({...createForm, equipment: e.target.value})} />
+                  <Input aria-label="Equipment (comma)" value={createForm.equipment} onChange={(e)=>setCreateForm({...createForm, equipment: e.target.value})} />
                 </div>
                 <div>
                   <label className="text-sm">Difficulty</label>
@@ -1160,11 +1164,11 @@ export default function ExercisesPage() {
                 </div>
                 <div className="md:col-span-2">
                   <label className="text-sm">Instructions</label>
-                  <Input value={createForm.instructions} onChange={(e)=>setCreateForm({...createForm, instructions: e.target.value})} />
+                  <Input aria-label="Instructions" value={createForm.instructions} onChange={(e)=>setCreateForm({...createForm, instructions: e.target.value})} />
                 </div>
                 <div className="md:col-span-2">
                   <label className="text-sm">Safety Notes</label>
-                  <Input value={createForm.safetyNotes} onChange={(e)=>setCreateForm({...createForm, safetyNotes: e.target.value})} />
+                  <Input aria-label="Safety Notes" value={createForm.safetyNotes} onChange={(e)=>setCreateForm({...createForm, safetyNotes: e.target.value})} />
                 </div>
               </div>
               <div className="flex justify-end gap-2">

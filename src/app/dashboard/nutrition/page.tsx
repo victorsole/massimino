@@ -1,5 +1,6 @@
 'use client';
 
+import { save } from '@/lib/save';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Coffee,
@@ -204,36 +205,18 @@ export default function NutritionPage() {
     if (!formData.foodName.trim()) return;
     setSubmitting(true);
     try {
-      const res = await fetch('/api/nutrition', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          date: selectedDate,
-          mealType,
-          ...formData,
-        }),
-      });
-      if (res.ok) {
+      if (await save('/api/nutrition', 'POST', { date: selectedDate, mealType, ...formData })) {
         resetForm();
         setAddingMeal(null);
         await fetchNutrition();
       }
-    } catch (err) {
-      console.error('Failed to add food:', err);
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDeleteLog = async (logId: string) => {
-    try {
-      const res = await fetch(`/api/nutrition?id=${logId}`, { method: 'DELETE' });
-      if (res.ok) {
-        await fetchNutrition();
-      }
-    } catch (err) {
-      console.error('Failed to delete log:', err);
-    }
+    if (await save(`/api/nutrition?id=${logId}`, 'DELETE')) await fetchNutrition();
   };
 
   const totals = data?.totals || { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
@@ -263,6 +246,7 @@ export default function NutritionPage() {
         </div>
         <input
           type="date"
+          aria-label="Day"
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
           className="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20 w-fit"
@@ -374,7 +358,7 @@ export default function NutritionPage() {
                     <div className="p-4 bg-gray-50/50 border-t border-gray-100">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="sm:col-span-2">
-                          <input
+                          <input aria-label="Food name (e.g., Grilled chicken breast)"
                             type="text"
                             placeholder="Food name (e.g., Grilled chicken breast)"
                             value={formData.foodName}
@@ -384,7 +368,7 @@ export default function NutritionPage() {
                           />
                         </div>
                         <div className="flex gap-2">
-                          <input
+                          <input aria-label="Qty"
                             type="number"
                             placeholder="Qty"
                             value={formData.quantity || ''}
@@ -408,7 +392,7 @@ export default function NutritionPage() {
                             <option value="scoop">scoop</option>
                           </select>
                         </div>
-                        <input
+                        <input aria-label="Calories"
                           type="number"
                           placeholder="Calories"
                           value={formData.calories || ''}
@@ -416,7 +400,7 @@ export default function NutritionPage() {
                           className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
                           min={0}
                         />
-                        <input
+                        <input aria-label="Protein (g)"
                           type="number"
                           placeholder="Protein (g)"
                           value={formData.protein || ''}
@@ -424,7 +408,7 @@ export default function NutritionPage() {
                           className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
                           min={0}
                         />
-                        <input
+                        <input aria-label="Carbs (g)"
                           type="number"
                           placeholder="Carbs (g)"
                           value={formData.carbs || ''}
@@ -432,7 +416,7 @@ export default function NutritionPage() {
                           className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
                           min={0}
                         />
-                        <input
+                        <input aria-label="Fat (g)"
                           type="number"
                           placeholder="Fat (g)"
                           value={formData.fat || ''}
@@ -441,7 +425,7 @@ export default function NutritionPage() {
                           min={0}
                         />
                         <div className="sm:col-span-2">
-                          <input
+                          <input aria-label="Notes (optional)"
                             type="text"
                             placeholder="Notes (optional)"
                             value={formData.notes}

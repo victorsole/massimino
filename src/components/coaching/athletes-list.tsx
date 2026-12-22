@@ -96,7 +96,7 @@ export function AthletesList({ athletes, onViewProgress, onCreateSession, onMess
   return (
     <div className="space-y-4">
       <div className="mb-4">
-        <input
+        <input aria-label="Search by name, email, or username"
           type="text"
           placeholder="Search by name, email, or username..."
           value={searchTerm}
@@ -192,6 +192,7 @@ export function AthletesList({ athletes, onViewProgress, onCreateSession, onMess
                   Program
                 </Button>
                 <Button
+                  aria-label="Message this athlete"
                   variant="ghost"
                   size="sm"
                   onClick={() => onMessage(athlete.clientId)}

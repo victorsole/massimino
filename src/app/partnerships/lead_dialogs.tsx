@@ -98,33 +98,3 @@ export function LeadDialog(props: { variant: Variant; className?: string; size?:
     </Dialog>
   );
 }
-
-export function KitDownloadButton(props: { className?: string; size?: 'sm'|'default'|'lg'; variant?: 'default'|'outline' }) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  async function onClick() {
-    setLoading(true);
-    setError(null);
-    try {
-      await fetch('/api/partnerships', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'kit_download' }),
-      });
-      // Open kit link (static)
-      window.open('https://massimino.fitness/partners/kit.pdf', '_blank');
-    } catch (err: any) {
-      setError(err?.message || 'Failed to download');
-    } finally {
-      setLoading(false);
-    }
-  }
-  return (
-    <div className={props.className}>
-      <Button size={props.size} variant={props.variant || 'default'} onClick={onClick} disabled={loading}>
-        {loading ? 'Preparing…' : 'Download Partnership Kit'}
-      </Button>
-      {error && <div className="text-xs text-red-600 mt-1">{error}</div>}
-    </div>
-  );
-}

@@ -7,8 +7,6 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
-import { toNumber } from '@/lib/decimal';
-import { createPayment } from '@/core/integrations/stripe';
 import { ParticipantStatus } from '@prisma/client';
 import crypto from 'crypto';
 
@@ -44,7 +42,8 @@ export async function GET(
     }
 
     // Check access for private challenges
-    if (!challenge.isPublic && session?.user?.id) {
+    if (!challenge.isPublic) {
+      if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
       const userParticipation = await prisma.challenge_participants.findUnique({
         where: {
           challengeId_userId: {
@@ -173,28 +172,12 @@ export async function POST(
       return NextResponse.json({ error: 'Challenge is full' }, { status: 400 });
     }
 
-    // If challenge has entry fee, create payment
-    let paymentId: string | undefined;
-    let participantStatus: ParticipantStatus = 'REGISTERED';
-
-    // Number() handles both legacy Float and new Decimal column types.
-    const entryFeeNum = Number(challenge.entryFee ?? 0);
-    if (entryFeeNum > 0) {
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || process.env.BASE_URL || 'https://massimino.fitness';
-      const payment = await createPayment({
-        amount: { value: String(entryFeeNum / 100), currency: challenge.currency },
-        description: `Challenge entry: ${challenge.title}`,
-        redirectUrl: `${baseUrl}/payments/return`,
-        webhookUrl: `${baseUrl}/api/payments/webhook`,
-        metadata: {
-          type: 'CHALLENGE_ENTRY',
-          challengeId,
-          userId: session.user.id
-        }
-      });
-
-      paymentId = payment.id;
+    // Payment for a challenge was never confirmed, so people joined without paying
+    if (Number(challenge.entryFee ?? 0) > 0) {
+      return NextResponse.json({ error: 'Challenges with an entry fee cannot be joined yet' }, { status: 402 });
     }
+
+    const participantStatus: ParticipantStatus = 'REGISTERED';
 
     // Create participation record
     const participation = await prisma.challenge_participants.create({
@@ -204,7 +187,6 @@ export async function POST(
         userId: session.user.id,
         status: participantStatus,
         notes,
-        paymentId: paymentId ?? null,
         currentProgress: {},
         updatedAt: new Date()
       },
@@ -241,20 +223,7 @@ export async function POST(
       entryFee: challenge.entryFee ?? 0
     });
 
-    const response: any = {
-      success: true,
-      data: participation,
-      message: participantStatus === 'REGISTERED'
-        ? 'Successfully joined challenge'
-        : 'Payment required to join challenge'
-    };
-
-    // Include payment details if payment is required
-    if (paymentId) {
-      // Note: In real implementation, you'd return payment URL from Mollie
-      response.paymentRequired = true;
-      response.paymentId = paymentId;
-    }
+    const response = { success: true, data: participation, message: 'Successfully joined challenge' };
 
     return NextResponse.json(response);
 
@@ -330,15 +299,6 @@ export async function DELETE(
       await prisma.challenges.update({
         where: { id: challengeId },
         data: { currentParticipants: { decrement: 1 } }
-      });
-    }
-
-    // TODO: Handle refund if user paid entry fee and challenge hasn't started
-    if (participation.paymentId && toNumber(participation.challenges.entryFee) > 0) {
-      console.log('TODO: Process refund for challenge exit:', {
-        participationId: participation.id,
-        paymentId: participation.paymentId,
-        entryFee: toNumber(participation.challenges.entryFee)
       });
     }
 

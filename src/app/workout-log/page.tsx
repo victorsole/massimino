@@ -1,5 +1,6 @@
 // src/app/workout-log/page.tsx
 'use client';
+import { save } from '@/lib/save'
 import { exerciseImageUrl, hideBrokenImage } from '@/lib/exercise-image';
 import { notify, confirmAction } from '@/lib/notify';
 
@@ -3657,7 +3658,7 @@ function WorkoutLogPageContent() {
               ) : linkResults.map((ex)=> (
                 <div key={ex.id} className="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-0" onClick={async ()=>{
                   // Update my exercise to link to this global id
-                  await fetch(`/api/workout/my_exercises/${linkMyExercise.id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ baseExerciseId: ex.id }) });
+                  if (!(await save(`/api/workout/my_exercises/${linkMyExercise.id}`, 'PUT', { baseExerciseId: ex.id }))) return;
                   // Proceed with selection
                   setSelectedExercise(ex);
                   setNewEntry({ ...newEntry, exercise: ex.name, exerciseId: ex.id, setType:'STRAIGHT', sets:'1' });

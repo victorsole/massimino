@@ -277,7 +277,7 @@ export default function SettingsPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Display Name</label>
-                    <input
+                    <input aria-label="Your name"
                       type="text"
                       value={profile.name}
                       onChange={(e) => setProfile({ ...profile, name: e.target.value })}
@@ -287,7 +287,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input
+                    <input aria-label="your@email.com"
                       type="email"
                       value={profile.email}
                       disabled
@@ -298,7 +298,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
-                    <textarea
+                    <textarea aria-label="Tell us about yourself"
                       rows={3}
                       value={profile.trainerBio}
                       onChange={(e) => setProfile({ ...profile, trainerBio: e.target.value })}
@@ -384,7 +384,7 @@ export default function SettingsPage() {
                   {/* Profile visibility dropdown */}
                   <div className="mb-4 pb-4 border-b border-gray-100">
                     <label className="block text-sm font-medium text-gray-700 mb-1">Profile Visibility</label>
-                    <select
+                    <select aria-label="Profile Visibility"
                       value={settings?.profileVisibility ?? 'PUBLIC'}
                       onChange={(e) => updateSetting('profileVisibility', e.target.value)}
                       className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069]"
@@ -427,7 +427,7 @@ export default function SettingsPage() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Weight Unit</label>
-                  <select
+                  <select aria-label="Weight Unit"
                     value={weightUnit}
                     onChange={(e) => setWeightUnit(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069]"
@@ -438,7 +438,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Distance Unit</label>
-                  <select
+                  <select aria-label="Distance Unit"
                     value={distanceUnit}
                     onChange={(e) => setDistanceUnit(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069]"
@@ -449,7 +449,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Date Format</label>
-                  <select
+                  <select aria-label="Date Format"
                     value={dateFormat}
                     onChange={(e) => setDateFormat(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069]"
