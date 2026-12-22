@@ -289,7 +289,7 @@ export async function replyToMeeting(id: string, userId: string, joining: boolea
         type: 'SESSION_INVITE',
         title: joining ? 'Someone is joining your meeting' : 'Someone cannot join your meeting',
         body: `${guest?.name || 'A guest'} ${joining ? 'will join' : 'cannot join'} "${row.name}".`,
-        data: { meetingId: id },
+        data: { meetingId: id, aboutUserId: userId },
       },
     })
   }

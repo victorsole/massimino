@@ -8,6 +8,7 @@ import { listMeetings } from '@/services/meetings/meetings'
 
 import { deleteUserUploads } from '@/services/storage/uploads'
 import crypto from 'crypto'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/core/database'
 
 export const DELETION_GRACE_DAYS = 30
@@ -32,7 +33,7 @@ const PROFILE_FIELDS = {
 
 export async function exportAccountData(userId: string) {
   const [profile, workoutSessions, workoutSets, nutritionLogs, nutritionPlans, bodyMetrics,
-    habitLogs, programmes, aiChats, media, meetings] = await Promise.all([
+    habitLogs, programmes, aiChats, media, meetings, assessments, progressMetrics, personalRecords, messages] = await Promise.all([
     prisma.users.findUnique({ where: { id: userId }, select: PROFILE_FIELDS }),
     prisma.workout_sessions.findMany({ where: { userId } }),
     prisma.workout_log_entries.findMany({ where: { userId } }),
@@ -44,6 +45,10 @@ export async function exportAccountData(userId: string) {
     prisma.ai_chat_sessions.findMany({ where: { userId }, include: { ai_chat_messages: true } }),
     prisma.exercise_media.findMany({ where: personalMedia(userId) }),
     listMeetings(userId),
+    prisma.assessments.findMany({ where: { clientId: userId } }),
+    prisma.progress_metrics.findMany({ where: { userId } }),
+    prisma.personal_records.findMany({ where: { userId } }),
+    prisma.chat_messages.findMany({ where: { senderId: userId } }),
   ])
   return {
     exportedAt: new Date().toISOString(),
@@ -59,6 +64,10 @@ export async function exportAccountData(userId: string) {
     aiChats,
     media,
     meetings,
+    assessments,
+    progressMetrics,
+    personalRecords,
+    messages,
   }
 }
 
@@ -78,6 +87,7 @@ export async function requestAccountDeletion(userId: string): Promise<Date> {
       select: { id: true },
     }),
     prisma.sessions.deleteMany({ where: { userId } }),
+    prisma.api_keys.deleteMany({ where: { userId } }),
   ])
   return eraseAt
 }
@@ -85,7 +95,9 @@ export async function requestAccountDeletion(userId: string): Promise<Date> {
 /** Irreversibly remove personal data and anonymise the account. */
 export async function eraseAccount(userId: string): Promise<void> {
   const now = new Date()
+  const { email } = await prisma.users.findUniqueOrThrow({ where: { id: userId }, select: { email: true } })
   await deleteUserUploads(userId)
+  const rooms = await prisma.chat_room_participants.findMany({ where: { userId }, select: { roomId: true } })
   await prisma.$transaction([
     prisma.ai_chat_sessions.deleteMany({ where: { userId } }),
     prisma.health_data.deleteMany({ where: { userId } }),
@@ -94,6 +106,13 @@ export async function eraseAccount(userId: string): Promise<void> {
     prisma.habit_logs.deleteMany({ where: { userId } }),
     prisma.exercise_media.deleteMany({ where: personalMedia(userId) }),
     prisma.push_notifications.deleteMany({ where: { userId } }),
+    // Other people's notifications that quote their messages or name them
+    ...rooms.map(({ roomId }) => prisma.push_notifications.deleteMany({ where: { data: { path: ['roomId'], equals: roomId } } })),
+    prisma.push_notifications.deleteMany({ where: { data: { path: ['aboutUserId'], equals: userId } } }),
+    prisma.trainer_points.updateMany({
+      where: { metadata: { path: ['aboutUserId'], equals: userId } },
+      data: { description: 'An athlete joined Massimino through your invitation' },
+    }),
     prisma.chat_messages.deleteMany({ where: { senderId: userId } }),
     prisma.email_verification_tokens.deleteMany({ where: { userId } }),
     prisma.accounts.deleteMany({ where: { userId } }),
@@ -101,6 +120,54 @@ export async function eraseAccount(userId: string): Promise<void> {
     prisma.verificationtokens.deleteMany({
       where: { OR: [{ identifier: { endsWith: `:${userId}` } }, { identifier: { startsWith: `email-change:${userId}:` } }] },
     }),
+    // Health notes and photos, also those a coach made about this person
+    prisma.workout_sessions.updateMany({ where: { userId }, data: { assessmentId: null, notes: null, sessionNotes: null, location: null, athleteInvitationEmail: null } }),
+    prisma.assessments.deleteMany({ where: { clientId: userId } }),
+    prisma.progress_metrics.deleteMany({ where: { userId } }),
+    prisma.progress_reports.deleteMany({ where: { clientId: userId } }),
+    prisma.trainer_clients.updateMany({
+      where: { clientId: userId },
+      data: { status: 'INACTIVE', endDate: now, notes: null, goals: [], emergencyContact: Prisma.DbNull, medicalConditions: [], preferences: Prisma.DbNull },
+    }),
+    prisma.appointments.updateMany({
+      where: { clientId: userId },
+      data: { description: null, trainerNotes: null, clientNotes: null, feedback: null, location: null, meetingLink: null },
+    }),
+    // The training history stays, without anything they or their coach wrote
+    prisma.workout_log_entries.updateMany({
+      where: { userId },
+      data: { userComments: null, coachFeedback: null, instructionalVideoUrl: null, instagramUrl: null, tiktokUrl: null },
+    }),
+    prisma.personal_records.updateMany({ where: { userId }, data: { notes: null } }),
+    // Everything they wrote to others
+    prisma.workout_entry_comments.deleteMany({ where: { userId } }),
+    prisma.workout_session_comments.deleteMany({ where: { userId } }),
+    prisma.comments.deleteMany({ where: { authorId: userId } }),
+    prisma.team_workout_comments.deleteMany({ where: { userId } }),
+    prisma.team_message_replies.deleteMany({ where: { userId } }),
+    prisma.team_messages.deleteMany({ where: { userId } }),
+    prisma.team_applications.deleteMany({ where: { userId } }),
+    prisma.coaching_requests.deleteMany({ where: { athleteId: userId } }),
+    prisma.team_members.deleteMany({ where: { userId } }),
+    // Their address in invitations, applications and feedback
+    prisma.athlete_invitations.updateMany({
+      where: { athleteEmail: { equals: email, mode: 'insensitive' } },
+      data: { athleteEmail: `deleted-${userId}@deleted.invalid`, athleteName: null, message: null },
+    }),
+    prisma.team_invites.deleteMany({ where: { email: { equals: email, mode: 'insensitive' } } }),
+    prisma.invitations.deleteMany({ where: { email: { equals: email, mode: 'insensitive' } } }),
+    prisma.athlete_applications.deleteMany({ where: { email: { equals: email, mode: 'insensitive' } } }),
+    prisma.feedback_entries.updateMany({
+      where: { OR: [{ userId }, { email: { equals: email, mode: 'insensitive' } }] },
+      data: { email: null, userAgent: null, context: Prisma.DbNull },
+    }),
+    prisma.trainer_profiles.updateMany({
+      where: { userId },
+      data: { businessName: null, businessDescription: null, taxId: null, businessAddress: Prisma.DbNull },
+    }),
+    // Keys and devices must stop working
+    prisma.api_keys.deleteMany({ where: { userId } }),
+    prisma.device_tokens.deleteMany({ where: { userId } }),
     prisma.live_session_participants.deleteMany({ where: { userId } }),
     prisma.live_workout_sessions.deleteMany({ where: { trainerId: userId } }),
     prisma.users.update({

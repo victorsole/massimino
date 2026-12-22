@@ -47,6 +47,7 @@ export async function joinCoach(
         pointType: 'INVITATION_ACCEPTED',
         points: 100,
         description: `${who} joined Massimino through your invitation`,
+        metadata: { aboutUserId: athlete.id },
       },
     })
   }
@@ -57,6 +58,7 @@ export async function joinCoach(
       type: 'ACHIEVEMENT',
       title: 'Athlete joined',
       body: `${who} accepted your invitation${existing ? '.' : '. You earned 100 points!'}`,
+      data: { aboutUserId: athlete.id },
     },
   })
 }
