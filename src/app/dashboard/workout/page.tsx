@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Dumbbell, HeartPulse, Footprints, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -48,12 +49,11 @@ const defaultConfig = {
   progressColour: 'bg-[#2b5069]',
 };
 
-function parseTotalWeeks(duration: string, programWeeks?: { weekNumber: number }[]): number {
-  if (programWeeks && programWeeks.length > 0) {
-    return programWeeks.length;
-  }
-  const match = duration.match(/(\d+)/);
-  return match ? parseInt(match[1], 10) : 8;
+/** Number of weeks, or null for programmes measured in another unit ("8 days per cycle"). */
+function parseTotalWeeks(duration: string, programWeeks?: { weekNumber: number }[]): number | null {
+  if (programWeeks && programWeeks.length > 0) return programWeeks.length;
+  const match = duration.match(/(\d+)\s*-?\s*weeks?/i);
+  return match?.[1] ? parseInt(match[1], 10) : null;
 }
 
 function LoadingSkeleton() {
@@ -125,12 +125,14 @@ export default function WorkoutPage() {
             const config = categoryConfig[p.program_templates.category ?? ''] || defaultConfig;
             const Icon = config.icon;
             const totalWeeks = parseTotalWeeks(p.program_templates.duration, p.program_templates.program_weeks);
-            const progress = Math.min(Math.round((p.currentWeek / totalWeeks) * 100), 100);
+            // Only finished weeks count: in week 1 of 8 nothing is complete yet
+            const progress = totalWeeks ? Math.min(Math.round(((p.currentWeek - 1) / totalWeeks) * 100), 100) : null;
 
             return (
-              <div
+              <Link
                 key={p.id}
-                className="bg-white rounded-2xl overflow-hidden shadow-sm cursor-pointer transition-transform hover:-translate-y-1"
+                href={`/workout-log/programs/${p.program_templates.id}`}
+                className="block bg-white rounded-2xl overflow-hidden shadow-sm cursor-pointer transition-transform hover:-translate-y-1"
               >
                 {/* Banner */}
                 <div className={`h-[120px] flex items-center justify-center ${config.gradient}`}>
@@ -144,9 +146,10 @@ export default function WorkoutPage() {
                   )}
                   <div className="flex gap-4 text-xs text-muted-foreground mb-3">
                     <span>{p.program_templates.duration}</span>
-                    <span>Week {p.currentWeek} of {totalWeeks}</span>
+                    <span>{totalWeeks ? `Week ${p.currentWeek} of ${totalWeeks}` : `Week ${p.currentWeek}`}</span>
                   </div>
                   {/* Progress bar */}
+                  {progress !== null && (<>
                   <div className="h-1 bg-gray-100 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${config.progressColour}`}
@@ -154,8 +157,9 @@ export default function WorkoutPage() {
                     />
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1">{progress}% complete</p>
+                  </>)}
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core'
 import { prisma } from '@/core/database'
+import { getBestLifts } from '@/services/workout/best_lifts'
+import { currentStreak } from '@/lib/training_days'
 
 export async function GET() {
   const session = await getServerSession(authOptions)
@@ -41,6 +43,30 @@ export async function GET() {
   const current_level_xp = total_xp - rem
   const xp_to_next_level = xpForLevel(level) - rem
 
-  const stats = { total_xp, level, xp_to_next_level, current_level_xp }
+  // Bulk imports from ExerciseDB are filed under an admin account; they are not contributions
+  const contributed = { userId, status: 'approved', provider: { not: 'exercisedb' } }
+
+  // What the profile page shows; every number comes from the user's own records
+  const [completedSessions, programs, trainedDates, liftedSets, media, featuredMedia] = await Promise.all([
+    prisma.workout_sessions.count({ where: { userId, isComplete: true } }),
+    prisma.program_subscriptions.count({ where: { userId, isActive: true } }),
+    prisma.workout_log_entries.findMany({
+      where: { userId }, select: { date: true }, distinct: ['date'], orderBy: { date: 'desc' }
+    }),
+    getBestLifts(userId),
+    prisma.exercise_media.count({ where: contributed }),
+    prisma.exercise_media.count({ where: { ...contributed, featured: true } })
+  ])
+
+  const stats = {
+    total_xp, level, xp_to_next_level, current_level_xp,
+    completedSessions,
+    programs,
+    dayStreak: currentStreak(trainedDates.map((d) => d.date)),
+    totalVolumeKg: Math.round(totalVolume),
+    bestLifts: liftedSets.slice(0, 3).map(({ exercise, value, unit }) => ({ exercise, weight: `${value} ${unit.toLowerCase()}` })),
+    media,
+    featuredMedia
+  }
   return NextResponse.json({ success: true, stats })
 }

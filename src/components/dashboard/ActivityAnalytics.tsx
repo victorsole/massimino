@@ -55,7 +55,7 @@ export function ActivityAnalytics({ weeklyStats }: ActivityAnalyticsProps) {
       <div className="flex justify-center gap-4 mt-4">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-[#2b5069]" />
-          <span className="text-xs text-gray-500">Workouts</span>
+          <span className="text-xs text-gray-500">Days trained, by week</span>
         </div>
       </div>
     </div>

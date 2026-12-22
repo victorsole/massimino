@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { TrendingUp, TrendingDown, BarChart3 } from 'lucide-react';
+import { getWeightPreference, volumeForDisplay, type WeightPreference } from '@/lib/units';
 
 interface ThirtyDayStats {
   totalSessions: number;
-  sessionsTrend: number;
+  sessionsTrend: number | null;
   totalVolume: number;
-  volumeTrend: number;
+  volumeTrend: number | null;
   avgSessionDuration: number;
-  durationTrend: number;
+  durationTrend: number | null;
 }
 
 interface WeeklyStat {
@@ -34,73 +35,59 @@ interface StatsData {
 
 interface StatCardData {
   title: string;
+  period: string;
   value: string;
-  change: string;
-  positive: boolean;
-  bars: number[];
-}
-
-function getWeightUnit(): string {
-  if (typeof window === 'undefined') return 'kg';
-  return localStorage.getItem('pref_weightUnit') || 'kg';
-}
-
-function convertVolume(lbs: number, unit: string): number {
-  return unit === 'kg' ? Math.round(lbs * 0.453592) : lbs;
+  /** Change against the previous period; null when there is nothing to compare with. */
+  trend?: number | null;
+  note?: string;
+  bars?: WeeklyStat[];
 }
 
 function buildStatCards(
   stats: StatsData | null,
   thirtyDay: ThirtyDayStats | null,
   weeklyStats: WeeklyStat[],
-  weightUnit: string
+  weightUnit: WeightPreference
 ): StatCardData[] {
-  const weekBars = weeklyStats.length > 0
-    ? weeklyStats.map(w => w.count)
-    : [0, 0, 0, 0];
-  const maxBar = Math.max(...weekBars, 1);
-  const normalizedBars = weekBars.map(b => Math.round((b / maxBar) * 100));
+  const streak = stats?.currentStreak ?? 0;
+  const volume = (kg: number) => `${volumeForDisplay(kg, weightUnit).toLocaleString('en-GB')} ${weightUnit}`;
 
-  const cards: StatCardData[] = [];
-
-  // Total Sessions
-  cards.push({
-    title: 'Total Sessions',
-    value: stats ? stats.totalSessions.toLocaleString('en-GB') : '0',
-    change: thirtyDay ? `${thirtyDay.sessionsTrend >= 0 ? '+' : ''}${thirtyDay.sessionsTrend}%` : '0%',
-    positive: (thirtyDay?.sessionsTrend ?? 0) >= 0,
-    bars: normalizedBars,
-  });
-
-  // Volume Lifted
-  const volumeVal = stats ? convertVolume(stats.totalVolume, weightUnit) : 0;
-  cards.push({
-    title: 'Volume Lifted',
-    value: `${volumeVal.toLocaleString('en-GB')} ${weightUnit}`,
-    change: thirtyDay ? `${thirtyDay.volumeTrend >= 0 ? '+' : ''}${thirtyDay.volumeTrend}%` : '0%',
-    positive: (thirtyDay?.volumeTrend ?? 0) >= 0,
-    bars: normalizedBars,
-  });
-
-  // Avg Duration
-  cards.push({
-    title: 'Avg Duration',
-    value: thirtyDay ? `${thirtyDay.avgSessionDuration} min` : '0 min',
-    change: thirtyDay ? `${thirtyDay.durationTrend >= 0 ? '+' : ''}${thirtyDay.durationTrend}%` : '0%',
-    positive: (thirtyDay?.durationTrend ?? 0) >= 0,
-    bars: normalizedBars,
-  });
-
-  // Current Streak
-  cards.push({
-    title: 'Current Streak',
-    value: stats ? `${stats.currentStreak} days` : '0 days',
-    change: stats && stats.currentStreak > 0 ? 'Active' : 'Inactive',
-    positive: (stats?.currentStreak ?? 0) > 0,
-    bars: normalizedBars,
-  });
-
-  return cards;
+  return [
+    {
+      title: 'Completed Sessions',
+      period: 'Last 30 days',
+      value: (thirtyDay?.totalSessions ?? 0).toLocaleString('en-GB'),
+      trend: thirtyDay?.sessionsTrend ?? null,
+      note: `${(stats?.totalSessions ?? 0).toLocaleString('en-GB')} in total`,
+    },
+    {
+      title: 'Volume Lifted',
+      period: 'Last 30 days',
+      value: volume(thirtyDay?.totalVolume ?? 0),
+      trend: thirtyDay?.volumeTrend ?? null,
+      note: `${volume(stats?.totalVolume ?? 0)} in total`,
+    },
+    {
+      title: 'Average Duration',
+      period: 'Last 30 days',
+      value: thirtyDay?.avgSessionDuration ? `${thirtyDay.avgSessionDuration} min` : '—',
+      trend: thirtyDay?.durationTrend ?? null,
+      note: thirtyDay?.avgSessionDuration ? undefined : 'No timed sessions in this period',
+    },
+    {
+      title: 'Current Streak',
+      period: 'Today',
+      value: `${streak} ${streak === 1 ? 'day' : 'days'}`,
+      note: streak > 0 ? 'Keep it up' : 'Log a workout to start one',
+    },
+    {
+      title: 'Days Trained',
+      period: 'Last 4 weeks',
+      value: weeklyStats.reduce((sum, w) => sum + w.count, 0).toLocaleString('en-GB'),
+      note: 'Per week, by the Monday it starts',
+      bars: weeklyStats,
+    },
+  ];
 }
 
 function LoadingSkeleton() {
@@ -131,10 +118,10 @@ export default function StatisticsPage() {
   const [weeklyStats, setWeeklyStats] = useState<WeeklyStat[]>([]);
   const [personalRecords, setPersonalRecords] = useState<PersonalRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [weightUnit, setWeightUnit] = useState('kg');
+  const [weightUnit, setWeightUnit] = useState<WeightPreference>('kg');
 
   useEffect(() => {
-    setWeightUnit(getWeightUnit());
+    setWeightUnit(getWeightPreference());
   }, []);
 
   useEffect(() => {
@@ -202,26 +189,34 @@ export default function StatisticsPage() {
               >
                 <div className="flex items-center justify-between mb-4">
                   <h4 className="text-base font-semibold text-gray-900">{s.title}</h4>
-                  <span className="text-xs text-muted-foreground">Last 4 weeks</span>
+                  <span className="text-xs text-muted-foreground">{s.period}</span>
                 </div>
 
                 <p className="text-3xl font-bold text-gray-900 mb-2">{s.value}</p>
 
-                <div className={`flex items-center gap-1 text-sm ${s.positive ? 'text-[#4ADE80]' : 'text-[#E855A0]'}`}>
-                  {s.positive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                  <span>{s.change} vs last period</span>
-                </div>
+                {s.trend != null && (
+                  <div className={`flex items-center gap-1 text-sm ${s.trend >= 0 ? 'text-green-700' : 'text-pink-700'}`}>
+                    {s.trend >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                    <span>{s.trend >= 0 ? '+' : ''}{s.trend}% vs previous 30 days</span>
+                  </div>
+                )}
+                {s.note && <p className="text-sm text-gray-500">{s.note}</p>}
 
-                {/* Mini bar chart */}
-                <div className="flex items-end gap-1 h-[80px] mt-4 bg-gray-50 rounded-lg p-2">
-                  {s.bars.map((b, j) => (
-                    <div
-                      key={j}
-                      className="flex-1 bg-[#2b5069] rounded-sm min-w-0"
-                      style={{ height: `${Math.max(b, 4)}%` }}
-                    />
-                  ))}
-                </div>
+                {s.bars && (
+                  <div className="flex items-end gap-2 mt-4 bg-gray-50 rounded-lg p-2">
+                    {s.bars.map((w) => (
+                      <div key={w.week} className="flex-1 min-w-0 text-center">
+                        <div className="flex items-end h-[60px]">
+                          <div
+                            className="w-full bg-[#2b5069] rounded-sm"
+                            style={{ height: `${Math.max((w.count / 7) * 100, 4)}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] text-gray-500">{w.week}: {w.count}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>

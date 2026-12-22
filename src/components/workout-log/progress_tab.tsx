@@ -44,7 +44,7 @@ export function ProgressTab() {
         <CardContent>
           {bestByExercise.length === 0 ? (
             <p className="text-sm text-muted-foreground py-4">
-              No personal records yet. Log a few sets and your best lift for each exercise will show here.
+              No lifts yet. Log a set with a weight and your best lift for each exercise will show here.
             </p>
           ) : (
           <div className="overflow-x-auto">
@@ -63,7 +63,7 @@ export function ProgressTab() {
                     <td className="p-2">{r.exercises?.name || r.exerciseId}</td>
                     <td className="p-2">{r.value} {r.unit}</td>
                     <td className="p-2">{r.reps ?? '—'}</td>
-                    <td className="p-2">{r.achievedAt ? new Date(r.achievedAt).toLocaleDateString() : '—'}</td>
+                    <td className="p-2">{r.achievedAt ? new Date(r.achievedAt).toLocaleDateString('en-GB') : '—'}</td>
                   </tr>
                 ))}
               </tbody>

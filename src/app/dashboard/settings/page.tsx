@@ -38,13 +38,19 @@ function Toggle({
   on,
   onChange,
   disabled,
+  label,
 }: {
+  label: string;
   on: boolean;
   onChange: (val: boolean) => void;
   disabled?: boolean;
 }) {
   return (
     <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
       onClick={() => !disabled && onChange(!on)}
       disabled={disabled}
       className={`
@@ -206,8 +212,8 @@ export default function SettingsPage() {
   }
 
   const notificationItems = [
-    { key: 'safetyAlerts' as const, label: 'Workout Reminders', desc: 'Get reminders to log your workouts' },
-    { key: 'moderationNotifications' as const, label: 'Progress Updates', desc: 'Get updates about your fitness milestones' },
+    { key: 'safetyAlerts' as const, label: 'Safety Alerts', desc: 'Get told about safety issues that affect your account' },
+    { key: 'moderationNotifications' as const, label: 'Moderation Updates', desc: 'Get told when content you posted or reported is reviewed' },
     { key: 'allowTrainerMessages' as const, label: 'Trainer Messages', desc: 'Allow trainers to send you messages' },
     { key: 'allowGroupMessages' as const, label: 'Group Messages', desc: 'Allow messages from group chats' },
     { key: 'allowDirectMessages' as const, label: 'Direct Messages', desc: 'Allow direct messages from anyone' },
@@ -237,6 +243,7 @@ export default function SettingsPage() {
                 <button
                   key={t.id}
                   onClick={() => setActiveTab(t.id)}
+                  aria-label={t.label}
                   className={`
                     flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors w-full text-left
                     ${activeTab === t.id
@@ -343,6 +350,7 @@ export default function SettingsPage() {
                       <div className="flex items-center gap-2">
                         <SaveFeedback show={settingSaved === n.key} />
                         <Toggle
+                          label={n.label}
                           on={settings?.[n.key] as boolean ?? false}
                           onChange={(val) => updateSetting(n.key, val)}
                         />
@@ -397,6 +405,7 @@ export default function SettingsPage() {
                         <div className="flex items-center gap-2">
                           <SaveFeedback show={settingSaved === n.key} />
                           <Toggle
+                            label={n.label}
                             on={settings?.[n.key] as boolean ?? false}
                             onChange={(val) => updateSetting(n.key, val)}
                           />

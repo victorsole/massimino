@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { Dumbbell } from 'lucide-react';
+import { getWeightPreference, volumeForDisplay, weightForDisplay, type WeightPreference } from '@/lib/units';
 
 interface Workout {
   id: string;
   date: string;
   exercise: string;
   category: string;
-  sets: number;
-  reps: number;
-  weight: number;
+  volumeKg: number;
+  sets: Array<{ reps: number; weight: string; unit: string }>;
   userComments: string | null;
 }
 
@@ -22,13 +22,10 @@ const categoryColors: Record<string, string> = {
   Plyometric: 'bg-[#E8C547]',
 };
 
-function getWeightUnit(): string {
-  if (typeof window === 'undefined') return 'kg';
-  return localStorage.getItem('pref_weightUnit') || 'kg';
-}
-
-function convertWeight(lbs: number, unit: string): number {
-  return unit === 'kg' ? Math.round(lbs * 0.453592) : lbs;
+/** "8 × 62.5 kg", or just "12 reps" for bodyweight sets. */
+function describeSet(set: Workout['sets'][number], unit: WeightPreference): string {
+  const weight = weightForDisplay(parseFloat(set.weight) || 0, set.unit, unit);
+  return weight > 0 ? `${set.reps} × ${weight} ${unit}` : `${set.reps} reps`;
 }
 
 function formatRelativeDate(dateStr: string): string {
@@ -42,7 +39,11 @@ function formatRelativeDate(dateStr: string): string {
   if (days === 0) return 'Today';
   if (days === 1) return 'Yesterday';
   if (days < 7) return `${days} days ago`;
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' as const }),
+  });
 }
 
 function LoadingSkeleton() {
@@ -65,10 +66,10 @@ function LoadingSkeleton() {
 export default function ActivityPage() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState(true);
-  const [weightUnit, setWeightUnit] = useState('kg');
+  const [weightUnit, setWeightUnit] = useState<WeightPreference>('kg');
 
   useEffect(() => {
-    setWeightUnit(getWeightUnit());
+    setWeightUnit(getWeightPreference());
   }, []);
 
   useEffect(() => {
@@ -107,7 +108,7 @@ export default function ActivityPage() {
             Start logging your workouts to see your activity here.
           </p>
           <a
-            href="/dashboard/workout"
+            href="/workout-log"
             className="mt-4 px-4 py-2 bg-[#2b5069] text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
           >
             Log a Workout
@@ -117,11 +118,9 @@ export default function ActivityPage() {
         <div className="flex flex-col gap-3">
           {workouts.map((w) => {
             const colour = categoryColors[w.category] || 'bg-[#2b5069]';
-            const displayWeight = convertWeight(w.weight, weightUnit);
-            const volume = w.sets * w.reps * displayWeight;
+            const volume = volumeForDisplay(w.volumeKg, weightUnit);
             const details = [
-              `${w.sets} sets x ${w.reps} reps`,
-              displayWeight > 0 ? `${displayWeight} ${weightUnit}` : null,
+              `${w.sets.length} ${w.sets.length === 1 ? 'set' : 'sets'}: ${w.sets.map((set) => describeSet(set, weightUnit)).join(', ')}`,
               volume > 0 ? `${volume.toLocaleString('en-GB')} ${weightUnit} volume` : null,
             ].filter(Boolean).join(' · ');
 

@@ -20,8 +20,6 @@ import PersonaliseBackground from '@/components/profile/personalise_background';
 import { XPLevelProgress } from '@/components/profile/XPLevelProgress';
 import { FillTheGymSection } from '@/components/profile/FillTheGymSection';
 import { TrainingStats } from '@/components/profile/TrainingStats';
-import { TrainerPointsRewards } from '@/components/profile/TrainerPointsRewards';
-import { InvitationsReferrals } from '@/components/profile/InvitationsReferrals';
 import { ProfileHeader, ProfileTab } from '@/components/profile/ProfileHeader';
 import { ProfilePreviewDialog } from '@/components/profile/ProfilePreviewDialog';
 import { Confetti, createConfettiBurst } from '@/components/animations';
@@ -66,10 +64,16 @@ export default function ProfilePage() {
   });
 
   // Gamification state
-  const [userXP, setUserXP] = useState(0);
-  const [mediaContributions, setMediaContributions] = useState(0);
-  const [featuredContributions, setFeaturedContributions] = useState(0);
-  const [achievements, setAchievements] = useState<any[]>([]);
+  const [trainingStats, setTrainingStats] = useState<{
+    total_xp: number;
+    programs: number;
+    completedSessions: number;
+    dayStreak: number;
+    totalVolumeKg: number;
+    bestLifts: Array<{ exercise: string; weight: string }>;
+    media: number;
+    featuredMedia: number;
+  } | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
 
   // Tab navigation state
@@ -133,37 +137,13 @@ export default function ProfilePage() {
     const loadGamificationData = async () => {
       if (!user?.id) return;
 
-      let xpLoaded = false;
-      let mediaLoaded = false;
-
       try {
-        // Fetch user points/XP from profile stats
-        const pointsRes = await fetch(`/api/profile/stats?userId=${user.id}`);
-        if (pointsRes.ok) {
-          const pointsData = await pointsRes.json();
-          setUserXP(pointsData.totalXP || 0);
-          setAchievements(pointsData.achievements || []);
-          xpLoaded = true;
-        }
+        const res = await fetch('/api/profile/stats');
+        if (!res.ok) return;
+        const { stats } = await res.json();
+        setTrainingStats(stats);
       } catch {
-        // XP fetch failed
-      }
-
-      // Use demo data for now (TODO: create proper API endpoint)
-      // The media stats endpoint doesn't exist yet
-      if (!mediaLoaded) {
-        // Demo data - will be replaced when API is ready
-        setMediaContributions(12);
-        setFeaturedContributions(3);
-      }
-
-      if (!xpLoaded) {
-        // Demo XP data
-        setUserXP(2450);
-        setAchievements([
-          { id: '1', code: 'MEDIA_PIONEER', name: 'Media Pioneer', tier: 'BRONZE', iconColour: '#6B7280' },
-          { id: '2', code: 'VIDEO_CURATOR_10', name: 'Video Curator', tier: 'SILVER', iconColour: '#64748B' },
-        ]);
+        // The sections below stay hidden rather than show numbers we do not have
       }
     };
     loadGamificationData();
@@ -701,59 +681,32 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
 
-          {/* XP & Level Progress Section */}
-          <XPLevelProgress
-            totalXP={userXP}
-            achievements={achievements}
-            showAchievements={true}
-            onLevelClick={() => {
-              setShowConfetti(true);
-              setTimeout(() => setShowConfetti(false), 3000);
-            }}
-          />
+          {/* Every number here comes from the user's own records (/api/profile/stats) */}
+          {trainingStats && (
+            <>
+              <XPLevelProgress
+                totalXP={trainingStats.total_xp}
+                showAchievements={false}
+                onLevelClick={() => {
+                  setShowConfetti(true);
+                  setTimeout(() => setShowConfetti(false), 3000);
+                }}
+              />
 
-          {/* Fill The Gym Contributions Section */}
-          <FillTheGymSection
-            contributions={mediaContributions}
-            featuredCount={featuredContributions}
-          />
+              <FillTheGymSection
+                contributions={trainingStats.media}
+                featuredCount={trainingStats.featuredMedia}
+              />
 
-          {/* Training Stats Section */}
-          <TrainingStats
-            programs={3}
-            workouts={48}
-            dayStreak={7}
-            totalVolume={24500}
-            volumeUnit="kg"
-            personalRecords={[
-              { exercise: 'Bench Press', weight: '80kg' },
-              { exercise: 'Squat', weight: '100kg' },
-              { exercise: 'Deadlift', weight: '120kg' },
-            ]}
-          />
-
-          {/* Trainer Points & Rewards - Only for trainers */}
-          {isTrainer && (
-            <TrainerPointsRewards
-              currentPoints={1250}
-              totalEarned={3500}
-              redeemed={2250}
-              badgesEarned={5}
-            />
-          )}
-
-          {/* Invitations & Referrals - Only for trainers */}
-          {isTrainer && (
-            <InvitationsReferrals
-              sent={15}
-              accepted={8}
-              pending={3}
-              pointsEarned={800}
-              onInvite={() => {
-                // TODO: Open invite modal
-                console.log('Open invite modal');
-              }}
-            />
+              <TrainingStats
+                programs={trainingStats.programs}
+                workouts={trainingStats.completedSessions}
+                dayStreak={trainingStats.dayStreak}
+                totalVolume={trainingStats.totalVolumeKg}
+                volumeUnit="kg"
+                personalRecords={trainingStats.bestLifts}
+              />
+            </>
           )}
 
           {/* Admin Panel Access - Only for specific users */}

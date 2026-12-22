@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
+import { getBestLifts } from '@/services/workout/best_lifts';
 
 export async function GET(_request: NextRequest) {
   try {
@@ -22,7 +23,19 @@ export async function GET(_request: NextRequest) {
       orderBy: { achievedAt: 'desc' },
       take: 200,
     });
-    return NextResponse.json({ records: prs });
+    // Records can be added by hand, but most come from what the user logged
+    const lifts = await getBestLifts(session.user.id);
+    const fromLog = lifts.map((lift) => ({
+      id: lift.id,
+      exerciseId: lift.exerciseId,
+      recordType: 'MAX_WEIGHT',
+      value: lift.value,
+      unit: lift.unit.toLowerCase(),
+      reps: lift.reps,
+      achievedAt: lift.achievedAt,
+      exercises: { id: lift.exerciseId, name: lift.exercise },
+    }));
+    return NextResponse.json({ records: [...prs, ...fromLog] });
   } catch (error) {
     console.error('PRs GET error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

@@ -3,13 +3,13 @@
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Dumbbell, Clock, TrendingUp, Flame, Footprints, Bike, HeartPulse, Search, Users } from 'lucide-react';
+import { Dumbbell, Clock, TrendingUp, Flame, Search, Users } from 'lucide-react';
+import { getWeightPreference, volumeForDisplay, type WeightPreference } from '@/lib/units';
 import { useOnboardingTour } from '@/hooks/useOnboardingTour';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { ActivityAnalytics } from '@/components/dashboard/ActivityAnalytics';
 import { NutritionDonut } from '@/components/dashboard/NutritionDonut';
 import { CaloriesChart, type MealCalories } from '@/components/dashboard/CaloriesChart';
-import { ExerciseCard } from '@/components/dashboard/ExerciseCard';
 import { MyAthletesDashboardSection } from '@/components/coaching/my-athletes-dashboard-section';
 
 interface WeeklyStat {
@@ -25,11 +25,11 @@ interface DashboardData {
   weeklyStats: WeeklyStat[];
   thirtyDayStats: {
     totalSessions: number;
-    sessionsTrend: number;
+    sessionsTrend: number | null;
     totalVolume: number;
-    volumeTrend: number;
+    volumeTrend: number | null;
     avgSessionDuration: number;
-    durationTrend: number;
+    durationTrend: number | null;
   } | null;
 }
 
@@ -56,15 +56,15 @@ const EMPTY_NUTRITION: TodayNutrition = {
   targetCalories: null,
 };
 
-function getWeightUnit(): string {
-  if (typeof window === 'undefined') return 'kg';
-  return localStorage.getItem('pref_weightUnit') || 'kg';
-}
-
-function formatVolume(volume: number, unit: string): string {
-  const converted = unit === 'kg' ? Math.round(volume * 0.453592) : volume;
+function formatVolume(volumeKg: number, unit: WeightPreference): string {
+  const converted = volumeForDisplay(volumeKg, unit);
   if (converted >= 1000) return `${(converted / 1000).toFixed(1)}k`;
   return String(converted);
+}
+
+/** "+12% vs previous 30 days", or the fallback when there is nothing to compare with. */
+function trendLabel(trend: number | null | undefined, fallback: string): string {
+  return trend == null ? fallback : `${trend >= 0 ? '+' : ''}${trend}% vs previous 30 days`;
 }
 
 export default function DashboardPage() {
@@ -74,12 +74,12 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [nutrition, setNutrition] = useState<TodayNutrition>(EMPTY_NUTRITION);
   const [nutritionLoading, setNutritionLoading] = useState(true);
-  const [weightUnit, setWeightUnit] = useState('kg');
+  const [weightUnit, setWeightUnit] = useState<WeightPreference>('kg');
   const forceReplay = searchParams.get('tour') === 'replay';
   useOnboardingTour(forceReplay);
 
   useEffect(() => {
-    setWeightUnit(getWeightUnit());
+    setWeightUnit(getWeightPreference());
   }, []);
 
   useEffect(() => {
@@ -161,17 +161,17 @@ export default function DashboardPage() {
         <StatCard
           icon={Dumbbell}
           value={loading ? '...' : stats.workoutsThisWeek}
-          label="Workouts This Week"
+          label="Days Trained This Week"
           color="yellow"
-          meta={`${stats.totalSessions} total sessions`}
+          meta={`${stats.totalSessions} completed sessions in total`}
         />
         <StatCard
           icon={Clock}
-          value={loading ? '...' : (stats.thirtyDayStats?.avgSessionDuration ?? '-')}
-          unit={stats.thirtyDayStats ? 'min' : undefined}
+          value={loading ? '...' : (stats.thirtyDayStats?.avgSessionDuration || '—')}
+          unit={stats.thirtyDayStats?.avgSessionDuration ? 'min' : undefined}
           label="Avg Session"
           color="green"
-          meta={stats.thirtyDayStats ? `${stats.thirtyDayStats.durationTrend >= 0 ? '+' : ''}${stats.thirtyDayStats.durationTrend}% vs last month` : 'Log a workout to see this'}
+          meta={trendLabel(stats.thirtyDayStats?.durationTrend, 'Last 30 days')}
         />
         <StatCard
           icon={TrendingUp}
@@ -179,12 +179,12 @@ export default function DashboardPage() {
           unit={weightUnit}
           label="Total Volume"
           color="pink"
-          meta={stats.thirtyDayStats ? `${stats.thirtyDayStats.volumeTrend >= 0 ? '+' : ''}${stats.thirtyDayStats.volumeTrend}% vs last month` : undefined}
+          meta={`${formatVolume(stats.thirtyDayStats?.totalVolume ?? 0, weightUnit)} ${weightUnit} in the last 30 days`}
         />
         <StatCard
           icon={Flame}
           value={loading ? '...' : stats.currentStreak}
-          unit="days"
+          unit={stats.currentStreak === 1 ? 'day' : 'days'}
           label="Current Streak"
           color="cyan"
           meta={stats.currentStreak > 0 ? 'Keep it up!' : 'Start your streak today!'}
@@ -242,50 +242,6 @@ export default function DashboardPage() {
             <p className="text-xs text-gray-500">Discover teams, connect with trainers, and join groups</p>
           </div>
         </a>
-      </div>
-
-      {/* Exercises section */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Popular Exercises</h3>
-          <a href="/exercises" className="text-sm font-medium text-[#2b5069] hover:opacity-80 transition-opacity">
-            View all &rarr;
-          </a>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <ExerciseCard
-            title="Barbell Squat"
-            description="Compound lower body strength movement"
-            duration="45 min"
-            icon={Dumbbell}
-            gradient="bg-gradient-to-br from-[#2b5069] to-[#3a6d8e]"
-            badgeColor="bg-[#E8C547]"
-          />
-          <ExerciseCard
-            title="HIIT Cardio"
-            description="High intensity interval training session"
-            duration="30 min"
-            icon={HeartPulse}
-            gradient="bg-gradient-to-br from-[#E855A0] to-[#f472b6]"
-            badgeColor="bg-[#E855A0]"
-          />
-          <ExerciseCard
-            title="Yoga Flow"
-            description="Full body flexibility and mobility"
-            duration="60 min"
-            icon={Footprints}
-            gradient="bg-gradient-to-br from-[#4ADE80] to-[#86efac]"
-            badgeColor="bg-[#4ADE80]"
-          />
-          <ExerciseCard
-            title="Cycling"
-            description="Endurance cardio bike session"
-            duration="40 min"
-            icon={Bike}
-            gradient="bg-gradient-to-br from-[#22D3EE] to-[#67e8f9]"
-            badgeColor="bg-[#22D3EE]"
-          />
-        </div>
       </div>
     </div>
   );
