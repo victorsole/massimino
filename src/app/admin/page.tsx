@@ -618,9 +618,6 @@ export default async function AdminHomePage() {
                 <CardDescription>Manage fitness communities</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" className="w-full border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white" asChild>
-                  <a href="/admin/communities">Manage Communities</a>
-                </Button>
                 <p className="text-xs text-gray-500 mt-2">{totalCommunities.toLocaleString()} active</p>
               </CardContent>
             </Card>
@@ -633,9 +630,6 @@ export default async function AdminHomePage() {
                 <CardDescription>Team management & challenges</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" className="w-full border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white" asChild>
-                  <a href="/admin/teams">Manage Teams</a>
-                </Button>
                 <p className="text-xs text-gray-500 mt-2">{totalTeams.toLocaleString()} teams</p>
               </CardContent>
             </Card>
@@ -648,9 +642,6 @@ export default async function AdminHomePage() {
                 <CardDescription>Fitness challenges & competitions</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" className="w-full border-indigo-600 text-indigo-600 hover:bg-indigo-600 hover:text-white" asChild>
-                  <a href="/admin/challenges">Manage Challenges</a>
-                </Button>
                 <p className="text-xs text-gray-500 mt-2">{activeChallenges.toLocaleString()} active</p>
               </CardContent>
             </Card>
@@ -663,9 +654,6 @@ export default async function AdminHomePage() {
                 <CardDescription>Live workout sessions</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" className="w-full border-teal-600 text-teal-600 hover:bg-teal-600 hover:text-white" asChild>
-                  <a href="/admin/live-sessions">Manage Sessions</a>
-                </Button>
                 <p className="text-xs text-gray-500 mt-2">{totalLiveSessions.toLocaleString()} total</p>
               </CardContent>
             </Card>

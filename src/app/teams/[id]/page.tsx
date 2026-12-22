@@ -1,5 +1,6 @@
 // src/app/teams/[id]/page.tsx
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import fs from 'fs';
@@ -54,6 +55,13 @@ function loadTeamProgram(programId: string): any | null {
     }
   } catch { /* ignore */ }
   return null;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const team = await get_team_details((await params).id);
+  // A private team's name stays out of link previews and search engines
+  if (!team || team.visibility !== 'PUBLIC') return { title: 'Team', robots: { index: false } };
+  return { title: team.name };
 }
 
 export default async function TeamPage({ params }: { params: Promise<{ id: string }> }) {

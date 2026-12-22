@@ -137,29 +137,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </div>
             </div>
 
-            {/* Community & Engagement */}
-            <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-brand-primary uppercase tracking-wide mb-3">Community</h3>
-              <div className="space-y-1">
-                <Link
-                  href="/admin/teams"
-                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:text-brand-primary hover:bg-brand-secondary/20 rounded-md transition-colors"
-                >
-                  <span className="w-2 h-2 bg-purple-400 rounded-full"></span>
-                  Teams
-                </Link>
-                {/* TODO: Create Challenges page
-                <Link
-                  href="/admin/challenges"
-                  className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:text-brand-primary hover:bg-brand-secondary/20 rounded-md transition-colors"
-                >
-                  <span className="w-2 h-2 bg-indigo-400 rounded-full"></span>
-                  Challenges
-                </Link>
-                */}
-              </div>
-            </div>
-
             {/* Business Intelligence */}
             <div className="space-y-2">
               <h3 className="text-xs font-semibold text-brand-primary uppercase tracking-wide mb-3">Business</h3>

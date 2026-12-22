@@ -5,6 +5,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { JoinLink } from './join_link';
 import {
   ArrowRight,
   BarChart3,
@@ -161,12 +162,10 @@ export default function CommunityPage() {
             Find trainers, join teams and reach your goals together, in a safe and supportive environment.
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <Link
-              href="/signup"
+            <JoinLink
+              label="Create a free account"
               className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold uppercase tracking-wider text-brand-primary transition-colors hover:bg-brand-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-primary-dark"
-            >
-              Create a free account
-            </Link>
+            />
             <Link
               href="/teams/discover"
               className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-white underline-offset-4 hover:underline"
@@ -271,12 +270,10 @@ export default function CommunityPage() {
             </p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Link
-              href="/signup"
+            <JoinLink
+              label="Sign up"
               className="inline-flex items-center justify-center rounded-full bg-brand-primary px-8 py-4 text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:bg-brand-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2"
-            >
-              Sign up
-            </Link>
+            />
             <Link
               href="/teams/discover"
               className="inline-flex items-center justify-center rounded-full border border-brand-primary px-8 py-4 text-sm font-semibold uppercase tracking-wider text-brand-primary transition-colors hover:bg-brand-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2"
