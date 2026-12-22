@@ -116,7 +116,7 @@ async function main() {
   console.log(`   Added: ${added} new athletes`);
   console.log(`   Skipped: ${skipped} existing athletes`);
   console.log(`   Total athletes: ${added + skipped}`);
-  console.log(`\n👉 Visit https://dev.massimino.fitness/my-athletes to see your athletes!\n`);
+  console.log(`\n👉 Visit https://massimino.fitness/my-athletes to see your athletes!\n`);
 }
 
 main()

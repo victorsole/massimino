@@ -6,6 +6,7 @@ import { nanoid } from 'nanoid';
 import { canMessage } from '@/services/messaging/can_message';
 import { isBlocked } from '@/services/safety/blocks';
 import { sendEmail } from '@/services/email/email_service';
+import { appUrl } from '@/lib/app-url';
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -187,7 +188,7 @@ export async function POST(
         await sendEmail({
           to: otherParticipant.users.email,
           subject: `New message from ${senderName} on Massimino`,
-          text: `You have a new message from ${senderName}:\n\n"${content}"\n\nLog in to Massimino to reply: ${process.env.NEXTAUTH_URL}/messages`,
+          text: `You have a new message from ${senderName}:\n\n"${content}"\n\nLog in to Massimino to reply: ${appUrl()}/messages`,
         }).catch((err) => console.error('Failed to send message email:', err));
       }
     }

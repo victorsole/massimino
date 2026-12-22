@@ -1,3 +1,10 @@
+// The live site's address comes from Vercel's own record of its domain, so that a forgotten
+// setting cannot put a dead address in emails. Everywhere else it is NEXTAUTH_URL.
+const siteUrl =
+  process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.NEXTAUTH_URL
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     experimental: {
@@ -108,7 +115,7 @@ const nextConfig = {
     // Environment variables validation
     env: {
       CUSTOM_KEY: process.env.NODE_ENV,
-      NEXTAUTH_URL: process.env.NEXTAUTH_URL,
+      NEXTAUTH_URL: siteUrl,
     },
   
     // Redirects for safety

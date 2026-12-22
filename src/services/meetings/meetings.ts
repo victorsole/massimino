@@ -5,6 +5,7 @@ import { prisma } from '@/core/database'
 import { sendEmail } from '@/services/email/email_service'
 import { canMessage } from '@/services/messaging/can_message'
 import type { InviteOptions, MeetingReply, MeetingView } from './types'
+import { appUrl } from '@/lib/app-url'
 
 /**
  * Meetings between coaches and athletes, or with a whole team. Anyone can host one.
@@ -318,7 +319,7 @@ async function tell(row: Row, userIds: string[], what: string): Promise<void> {
     })),
   })
 
-  const appUrl = (process.env.NEXTAUTH_URL || 'https://massimino.fitness').replace(/\/$/, '')
+  const site = appUrl()
   const users = await prisma.users.findMany({
     where: { id: { in: userIds }, status: 'ACTIVE' },
     select: { email: true, name: true },
@@ -338,7 +339,7 @@ async function tell(row: Row, userIds: string[], what: string): Promise<void> {
           data.online ? 'Online. You will see the link once you say you will join.' : `Place: ${data.place}`,
         ].join('\n'),
         ...(row.description ? [row.description] : []),
-        data.cancelledAt ? `Your meetings: ${appUrl}/meetings` : `Answer here: ${appUrl}/meetings`,
+        data.cancelledAt ? `Your meetings: ${site}/meetings` : `Answer here: ${site}/meetings`,
         'Massimino',
       ].join('\n\n'),
     }).catch((error) => ({ success: false, error: String(error) }))

@@ -8,6 +8,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { createCheckoutSession, formatAmount } from '@/core/integrations/stripe';
+import { appUrl } from '@/lib/app-url';
 
 // ============================================================================
 // GET - Fetch trainer payment analytics
@@ -116,7 +117,7 @@ export async function POST(request: Request) {
 
     const client = await prisma.users.findUnique({ where: { id: clientId } });
     const amountInCents = Math.round(amount * 100);
-    const webhookUrl = `${process.env.NEXTAUTH_URL}/api/payments/webhook`;
+    const webhookUrl = `${appUrl()}/api/payments/webhook`;
 
     // Create Stripe Checkout Session
     const checkoutSession = await createCheckoutSession({

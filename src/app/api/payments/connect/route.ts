@@ -15,6 +15,7 @@ import {
   isAccountReady,
 } from '@/core/integrations/stripe';
 import { StripeConnectService } from '@/services/payments/trainer_payment_service';
+import { appUrl } from '@/lib/app-url';
 
 // ============================================================================
 // GET - Get trainer's Stripe Connect status
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { action } = body;
-    const baseUrl = process.env.NEXTAUTH_URL || 'https://massimino.fitness';
+    const baseUrl = appUrl();
 
     switch (action) {
       case 'create-account': {

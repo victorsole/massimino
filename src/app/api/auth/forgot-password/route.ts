@@ -8,6 +8,7 @@ import { ok, fail } from '@/lib/api'
 import { checkRateLimit, getClientIdentifier, getRateLimitHeaders, RATE_LIMITS } from '@/lib/rate-limit'
 import { createPasswordResetToken, RESET_TOKEN_TTL_MINUTES } from '@/services/auth/password_reset'
 import { sendEmail } from '@/services/email/email_service'
+import { appUrl } from '@/lib/app-url'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,10 +16,6 @@ const BodySchema = z.object({ email: z.string().trim().toLowerCase().email() })
 
 const GENERIC_MESSAGE =
   'If an account exists for that email, we have sent instructions to reset the password. Check your inbox and spam folder.'
-
-function appUrl(): string {
-  return (process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://massimino.fitness').replace(/\/$/, '')
-}
 
 export async function POST(request: NextRequest) {
   const rl = checkRateLimit(`forgot:${getClientIdentifier(request)}`, RATE_LIMITS.auth)

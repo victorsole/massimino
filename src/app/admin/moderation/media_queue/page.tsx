@@ -1,4 +1,5 @@
 // src/app/admin/moderation/media_queue/page.tsx
+import { appUrl } from '@/lib/app-url'
 import Link from 'next/link'
 import { prisma } from '@/core/database'
 import { getServerSession } from 'next-auth'
@@ -10,7 +11,7 @@ async function moderate(mediaId: string, action: string, payload: any = {}) {
   'use server'
   const session = await getServerSession(authOptions)
   if (!session?.user || session.user.role !== 'ADMIN') throw new Error('Unauthorized')
-  const res = await fetch(`${process.env.NEXTAUTH_URL || ''}/api/workout/media/${mediaId}/moderate`, {
+  const res = await fetch(`${appUrl()}/api/workout/media/${mediaId}/moderate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, ...payload }),

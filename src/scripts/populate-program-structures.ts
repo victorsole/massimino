@@ -595,7 +595,7 @@ async function main() {
     console.log('✅ ALL PROGRAM STRUCTURES COMPLETE');
     console.log('=================================================\n');
 
-    console.log('🎯 Next: Test at https://dev.massimino.fitness/workout-log?tab=programs');
+    console.log('🎯 Next: Test at https://massimino.fitness/workout-log?tab=programs');
 
   } catch (error) {
     console.error('\n❌ Error during structure building:', error);

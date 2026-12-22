@@ -6,6 +6,7 @@ import { authOptions } from '@/core/auth/config';
 import { prisma } from '@/core/database/client';
 import { UserRole } from '@prisma/client';
 import { bioProfileUrl } from '@/lib/bio-url'
+import { appUrl } from '@/lib/app-url'
 
 export async function GET(request: NextRequest) {
   try {
@@ -74,7 +75,7 @@ export async function GET(request: NextRequest) {
         }, { status: 404 });
       }
 
-      const baseUrl = process.env.NEXTAUTH_URL || 'https://massimino.fitness';
+      const baseUrl = appUrl();
       const trainerUrl = `${baseUrl}/trainer/${username}`;
       const bioUrl = bioProfileUrl(username);
 

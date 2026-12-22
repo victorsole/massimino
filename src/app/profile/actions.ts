@@ -13,6 +13,7 @@ import { parseCredentials } from '@/services/trainer/credentials'
 import { moderateContent } from '@/services/moderation/openai'
 import { logModerationAction } from '@/services/moderation/loggers'
 import { ModerationAction } from '@prisma/client'
+import { appUrl } from '@/lib/app-url'
 
 function isSignedIn(session: any) {
   return Boolean(session?.user?.id)
@@ -40,13 +41,13 @@ export async function updateEmailAction(formData: FormData): Promise<ActionResul
 
   try {
     const token = await createEmailChangeToken(session.user.id, newEmail)
-    const appUrl = (process.env.NEXTAUTH_URL || 'https://massimino.fitness').replace(/\/$/, '')
+    const site = appUrl()
     const sent = await sendEmail({
       to: newEmail,
       subject: 'Confirm your new email address for Massimino',
       text:
         `Someone asked to use this address for a Massimino account. If it was you, open this link ` +
-        `within ${EMAIL_CHANGE_TTL_MINUTES} minutes:\n\n${appUrl}/api/auth/confirm-email-change?token=${token}\n\n` +
+        `within ${EMAIL_CHANGE_TTL_MINUTES} minutes:\n\n${site}/api/auth/confirm-email-change?token=${token}\n\n` +
         `If it was not you, ignore this email and nothing will change.\n\nMassimino`,
     })
     if (!sent.success) return { ok: false, message: 'We could not send the confirmation email. Please try again later.' }
@@ -56,7 +57,7 @@ export async function updateEmailAction(formData: FormData): Promise<ActionResul
         subject: 'Your Massimino email address is about to change',
         text:
           `Someone asked to change the email address of your Massimino account to ${newEmail}. ` +
-          `If it was not you, change your password now: ${appUrl}/forgot-password\n\nMassimino`,
+          `If it was not you, change your password now: ${site}/forgot-password\n\nMassimino`,
       })
     }
     return { ok: true, message: `We sent a link to ${newEmail}. Your address changes when you open it.` }

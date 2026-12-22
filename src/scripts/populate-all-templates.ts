@@ -467,7 +467,7 @@ async function main() {
     console.log('  2. Create microcycles within phases');
     console.log('  3. Create workouts within microcycles');
     console.log('  4. Populate workout exercises using the mappings');
-    console.log('  5. Test at https://dev.massimino.fitness/workout-log?tab=programs');
+    console.log('  5. Test at https://massimino.fitness/workout-log?tab=programs');
 
   } catch (error) {
     console.error('\n❌ Error during population:', error);

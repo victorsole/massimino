@@ -6,6 +6,7 @@ import { prisma } from '@/core/database'
 import { requireAdmin } from '@/lib/auth/require_admin'
 import { sendEmail } from '@/services/email/email_service'
 import { parseCredentials } from '@/services/trainer/credentials'
+import { appUrl } from '@/lib/app-url'
 
 /**
  * Decide on the latest certificate of a person. Approving gives the verified badge, and makes
@@ -52,15 +53,15 @@ export async function reviewCredentialAction(formData: FormData): Promise<void> 
       : []),
   ])
 
-  const appUrl = (process.env.NEXTAUTH_URL || 'https://massimino.fitness').replace(/\/$/, '')
+  const site = appUrl()
   const sent = await sendEmail({
     to: user.email,
     subject: approved ? 'You are now a verified trainer on Massimino' : 'About your trainer certificate on Massimino',
     text:
       `Hello${user.name ? ` ${user.name}` : ''},\n\n` +
       (approved
-        ? `Your certificate has been approved. You can now invite athletes, plan meetings and create teams:\n${appUrl}/my-athletes`
-        : `We could not approve the certificate you sent. You can send another one from your profile:\n${appUrl}/profile`) +
+        ? `Your certificate has been approved. You can now invite athletes, plan meetings and create teams:\n${site}/my-athletes`
+        : `We could not approve the certificate you sent. You can send another one from your profile:\n${site}/profile`) +
       (notes ? `\n\nNote from the reviewer: ${notes}` : '') +
       `\n\nMassimino`,
   })

@@ -11,6 +11,7 @@ import { moderateContent } from '@/services/moderation/openai';
 import { createPayment } from '@/core/integrations/stripe';
 import { ParticipantStatus } from '@prisma/client';
 import crypto from 'crypto';
+import { appUrl } from '@/lib/app-url';
 
 // ============================================================================
 // GET - Fetch challenge data based on resource type
@@ -649,7 +650,7 @@ async function handleJoinChallenge(challengeId: string, body: any, session: any)
   // Number() handles both legacy Float and new Decimal column types.
   const entryFeeNum = Number(challenge.entryFee ?? 0);
   if (entryFeeNum > 0) {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://massimino.fitness';
+    const baseUrl = appUrl();
     const payment = await createPayment({
       amount: { value: String(entryFeeNum / 100), currency: challenge.currency },
       description: `Challenge entry: ${challenge.title}`,

@@ -8,6 +8,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core'
 import { generateAuthUrl, exchangeCodeForToken, isPlatformConfigured } from '@/core/integrations/social_media'
 import { prisma } from '@/core/database'
+import { appUrl } from '@/lib/app-url'
 
 interface RouteContext {
   params: { platform: string }
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
     if (action === 'auth') {
       // Generate OAuth URL for authorization
-      const redirectUri = `${process.env.NEXTAUTH_URL}/api/social/auth/${platform}/callback`
+      const redirectUri = `${appUrl()}/api/social/auth/${platform}/callback`
       const state = `${session.user.id}-${Date.now()}` // Include user ID and timestamp
 
       try {

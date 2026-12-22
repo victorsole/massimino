@@ -22,6 +22,7 @@ import { moderateContent } from '@/services/moderation/openai';
 import { logModerationAction } from '@/services/moderation/loggers';
 import { z } from 'zod';
 import crypto from 'crypto';
+import { appUrl } from '@/lib/app-url';
 
 // Validation schemas
 const authActionSchema = z.object({
@@ -202,7 +203,7 @@ async function handleAuthAction(userId: string, body: any) {
     );
   }
 
-  const redirectUri = `${process.env.NEXTAUTH_URL}/api/social/auth/${platform}/callback`;
+  const redirectUri = `${appUrl()}/api/social/auth/${platform}/callback`;
   const state = `${userId}-${Date.now()}`;
 
   try {
@@ -237,7 +238,7 @@ async function handleAuthCallback(userId: string, body: any) {
   }
 
   // Exchange code for access token
-  const finalRedirectUri = redirectUri || `${process.env.NEXTAUTH_URL}/api/social/auth/${platform}/callback`;
+  const finalRedirectUri = redirectUri || `${appUrl()}/api/social/auth/${platform}/callback`;
   const tokenResult = await exchangeCodeForToken(platform, code, finalRedirectUri);
 
   if (!tokenResult.success) {
