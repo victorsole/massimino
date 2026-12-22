@@ -256,7 +256,7 @@ export default function NutritionPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 font-display">Nutrition</h2>
+          <h1 className="text-2xl font-bold text-gray-900 font-display">Nutrition</h1>
           <p className="text-sm text-gray-500 mt-1">
             Track your daily meals and macros — with evidence-based guidelines.
           </p>

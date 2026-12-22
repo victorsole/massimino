@@ -367,7 +367,7 @@ export default function ProfilePage() {
   };
 
   // Check if user has admin access
-  const isAdmin = user?.email === 'hello@beresol.eu' || user?.email === 'vsoleferioli@gmail.com';
+  const isAdmin = user?.role === 'ADMIN';
 
   // Show loading state while fetching profile
   if (profileLoading) {

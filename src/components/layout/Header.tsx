@@ -431,6 +431,8 @@ export default function Header({ user, sessionLoading = false }: HeaderProps) {
               size="sm"
               className={`md:hidden px-2 ${overHero ? 'text-white hover:bg-white/15 hover:text-white' : ''}`}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>

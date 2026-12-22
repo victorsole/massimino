@@ -1,3 +1,4 @@
+import { listMeetings } from '@/services/meetings/meetings'
 // src/services/account/account_data.ts
 // GDPR: data export (Art. 20) and account erasure (Art. 17).
 //
@@ -5,6 +6,7 @@
 // relations point at users, and anonymous training data (sets, sessions) is
 // no longer personal data once nothing identifies its owner.
 
+import { deleteUserUploads } from '@/services/storage/uploads'
 import crypto from 'crypto'
 import { prisma } from '@/core/database'
 
@@ -30,7 +32,7 @@ const PROFILE_FIELDS = {
 
 export async function exportAccountData(userId: string) {
   const [profile, workoutSessions, workoutSets, nutritionLogs, nutritionPlans, bodyMetrics,
-    habitLogs, programmes, aiChats, media] = await Promise.all([
+    habitLogs, programmes, aiChats, media, meetings] = await Promise.all([
     prisma.users.findUnique({ where: { id: userId }, select: PROFILE_FIELDS }),
     prisma.workout_sessions.findMany({ where: { userId } }),
     prisma.workout_log_entries.findMany({ where: { userId } }),
@@ -41,6 +43,7 @@ export async function exportAccountData(userId: string) {
     prisma.program_subscriptions.findMany({ where: { userId } }),
     prisma.ai_chat_sessions.findMany({ where: { userId }, include: { ai_chat_messages: true } }),
     prisma.exercise_media.findMany({ where: personalMedia(userId) }),
+    listMeetings(userId),
   ])
   return {
     exportedAt: new Date().toISOString(),
@@ -55,6 +58,7 @@ export async function exportAccountData(userId: string) {
     programmes,
     aiChats,
     media,
+    meetings,
   }
 }
 
@@ -81,6 +85,7 @@ export async function requestAccountDeletion(userId: string): Promise<Date> {
 /** Irreversibly remove personal data and anonymise the account. */
 export async function eraseAccount(userId: string): Promise<void> {
   const now = new Date()
+  await deleteUserUploads(userId)
   await prisma.$transaction([
     prisma.ai_chat_sessions.deleteMany({ where: { userId } }),
     prisma.health_data.deleteMany({ where: { userId } }),
@@ -93,7 +98,11 @@ export async function eraseAccount(userId: string): Promise<void> {
     prisma.email_verification_tokens.deleteMany({ where: { userId } }),
     prisma.accounts.deleteMany({ where: { userId } }),
     prisma.sessions.deleteMany({ where: { userId } }),
-    prisma.verificationtokens.deleteMany({ where: { identifier: { endsWith: `:${userId}` } } }),
+    prisma.verificationtokens.deleteMany({
+      where: { OR: [{ identifier: { endsWith: `:${userId}` } }, { identifier: { startsWith: `email-change:${userId}:` } }] },
+    }),
+    prisma.live_session_participants.deleteMany({ where: { userId } }),
+    prisma.live_workout_sessions.deleteMany({ where: { trainerId: userId } }),
     prisma.users.update({
       where: { id: userId },
       data: {

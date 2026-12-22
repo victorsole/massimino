@@ -454,7 +454,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
         </div>
 
         <form className="flex gap-2" action="/admin/users" method="get">
-          <Input name="q" placeholder="Search email or name" defaultValue={q} className="w-64 border-brand-primary/20 focus:border-brand-primary" />
+          <Input aria-label="Q" name="q" placeholder="Search email or name" defaultValue={q} className="w-64 border-brand-primary/20 focus:border-brand-primary" />
           <Button type="submit" className="bg-brand-primary hover:bg-brand-primary-dark text-white">Search</Button>
         </form>
       </div>
@@ -628,11 +628,11 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
             <form action={bulkAwardPointsAction} className="flex flex-wrap items-end gap-3">
               <div className="flex flex-col">
                 <label className="text-sm text-indigo-700">Points Amount</label>
-                <Input type="number" name="pointsAmount" placeholder="100" required className="w-20" min="1" max="1000" />
+                <Input aria-label="Points amount" type="number" name="pointsAmount" placeholder="100" required className="w-20" min="1" max="1000" />
               </div>
               <div className="flex flex-col">
                 <label className="text-sm text-indigo-700">Award To</label>
-                <select name="targetGroup" className="border rounded px-2 py-2 bg-white" required>
+                <select aria-label="Target group" name="targetGroup" className="border rounded px-2 py-2 bg-white" required>
                   <option value="ALL_TRAINERS">All Active Trainers</option>
                   <option value="VERIFIED_TRAINERS">Verified Trainers Only</option>
                   <option value="TOP_PERFORMERS">Top 10 Performers</option>
@@ -640,7 +640,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
               </div>
               <div className="flex flex-col flex-1">
                 <label className="text-sm text-indigo-700">Reason</label>
-                <Input name="description" placeholder="Holiday bonus, system appreciation..." required className="min-w-48" />
+                <Input aria-label="Description" name="description" placeholder="Holiday bonus, system appreciation..." required className="min-w-48" />
               </div>
               <Button type="submit" className="bg-brand-primary hover:bg-brand-primary-dark">Bulk Award</Button>
             </form>
@@ -654,15 +654,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
             <form action={quickPointsAwardAction} className="flex flex-wrap items-end gap-3">
               <div className="flex flex-col">
                 <label className="text-sm text-green-700">Trainer Email</label>
-                <Input type="email" name="trainerEmail" placeholder="trainer@example.com" required className="w-48" />
+                <Input aria-label="Trainer email" type="email" name="trainerEmail" placeholder="trainer@example.com" required className="w-48" />
               </div>
               <div className="flex flex-col">
                 <label className="text-sm text-green-700">Points</label>
-                <Input type="number" name="pointsAmount" placeholder="±50" required className="w-20" min="-999" max="999" />
+                <Input aria-label="Points amount" type="number" name="pointsAmount" placeholder="±50" required className="w-20" min="-999" max="999" />
               </div>
               <div className="flex flex-col flex-1">
                 <label className="text-sm text-green-700">Reason</label>
-                <Input name="description" placeholder="Manual adjustment reason..." required />
+                <Input aria-label="Description" name="description" placeholder="Manual adjustment reason..." required />
               </div>
               <Button type="submit" variant="outline" className="border-green-600 text-green-700 hover:bg-green-100">
                 Quick Adjust
@@ -681,13 +681,13 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="flex flex-col">
               <label className="text-sm font-medium text-gray-700">Emails (one per line)</label>
-              <Textarea name="emails" placeholder={`user1@example.com\nuser2@example.com` } required rows={5} />
+              <Textarea aria-label="Emails" name="emails" placeholder={`user1@example.com\nuser2@example.com` } required rows={5} />
               <div className="text-xs text-gray-500 mt-1">Tip: use plus aliases to test (e.g. you+test1@gmail.com)</div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700">Role</label>
-                <select name="role" defaultValue={'CLIENT'} className="border rounded px-2 py-2 bg-white">
+                <select aria-label="Role" name="role" defaultValue={'CLIENT'} className="border rounded px-2 py-2 bg-white">
                   {ROLES.map(r => (
                     <option key={r} value={r}>{r}</option>
                   ))}
@@ -695,11 +695,11 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
               </div>
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-700">Expires (days)</label>
-                <Input type="number" name="expiresInDays" defaultValue={7} min={1} max={90} className="w-28" />
+                <Input aria-label="Expires in days" type="number" name="expiresInDays" defaultValue={7} min={1} max={90} className="w-28" />
               </div>
               <div className="col-span-2 flex flex-col">
                 <label className="text-sm font-medium text-gray-700">Message (optional)</label>
-                <Textarea name="message" placeholder="Add a short note..." rows={3} />
+                <Textarea aria-label="Message" name="message" placeholder="Add a short note..." rows={3} />
                 <div className="text-xs text-gray-500 mt-1">• Existing users will receive a sign-in prompt email. • Emails with an already pending invite are skipped.</div>
               </div>
             </div>
@@ -816,15 +816,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
         <form action={createUserAction} className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col">
             <label className="text-sm text-gray-600">Email</label>
-            <Input name="email" placeholder="email@example.com" required className="w-64" />
+            <Input aria-label="Email" name="email" placeholder="email@example.com" required className="w-64" />
           </div>
           <div className="flex flex-col">
             <label className="text-sm text-gray-600">Name</label>
-            <Input name="name" placeholder="Full name" className="w-56" />
+            <Input aria-label="Name" name="name" placeholder="Full name" className="w-56" />
           </div>
           <div className="flex flex-col">
             <label className="text-sm text-gray-600">Role</label>
-            <select name="role" defaultValue={'CLIENT'} className="border rounded px-2 py-2">
+            <select aria-label="Role" name="role" defaultValue={'CLIENT'} className="border rounded px-2 py-2">
               {ROLES.map(r => (
                 <option key={r} value={r}>{r}</option>
               ))}
@@ -832,22 +832,22 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
           </div>
           <div className="flex flex-col">
             <label className="text-sm text-gray-600">Status</label>
-            <select name="status" defaultValue={'ACTIVE'} className="border rounded px-2 py-2">
+            <select aria-label="Status" name="status" defaultValue={'ACTIVE'} className="border rounded px-2 py-2">
               {STATUSES.map(s => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" name="trainerVerified" /> Trainer verified
+            <input aria-label="Trainer verified" type="checkbox" name="trainerVerified" /> Trainer verified
           </label>
           <div className="flex flex-col">
             <label className="text-sm text-gray-600">Reputation</label>
-            <Input type="number" name="reputationScore" placeholder="100" className="w-24" />
+            <Input aria-label="Reputation score" type="number" name="reputationScore" placeholder="100" className="w-24" />
           </div>
           <div className="flex flex-col">
             <label className="text-sm text-gray-600">Warnings</label>
-            <Input type="number" name="warningCount" placeholder="0" className="w-20" />
+            <Input aria-label="Warning count" type="number" name="warningCount" placeholder="0" className="w-20" />
           </div>
           <Button type="submit" className="bg-brand-primary hover:bg-brand-primary-dark">Create User</Button>
         </form>
@@ -941,29 +941,29 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                 <td className="px-4 py-2 space-y-2">
                   <form action={updateUserAction} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="id" value={u.id} />
-                    <select name="role" defaultValue={u.role} className="border rounded px-2 py-1">
+                    <select aria-label="Role" name="role" defaultValue={u.role} className="border rounded px-2 py-1">
                       {ROLES.map(r => (
                         <option key={r} value={r}>{r}</option>
                       ))}
                     </select>
-                    <select name="status" defaultValue={u.status} className="border rounded px-2 py-1">
+                    <select aria-label="Status" name="status" defaultValue={u.status} className="border rounded px-2 py-1">
                       {STATUSES.map(s => (
                         <option key={s} value={s}>{s}</option>
                       ))}
                     </select>
                     <label className="flex items-center gap-1 text-xs">
-                      <input type="checkbox" name="trainerVerified" defaultChecked={u.trainerVerified} />
+                      <input aria-label="Trainer verified" type="checkbox" name="trainerVerified" defaultChecked={u.trainerVerified} />
                       Trainer verified
                     </label>
-                    <input
+                    <input aria-label="Massimino username"
                       type="text"
                       name="massiminoUsername"
                       defaultValue={u.massiminoUsername || ''}
                       placeholder="public-username"
                       className="border rounded px-2 py-1 text-xs"
                     />
-                    <input type="number" name="reputationScore" defaultValue={u.reputationScore} min={0} max={100} className="w-20 border rounded px-2 py-1" />
-                    <input type="number" name="warningCount" defaultValue={u.warningCount} min={0} className="w-16 border rounded px-2 py-1" />
+                    <input aria-label="Reputation score" type="number" name="reputationScore" defaultValue={u.reputationScore} min={0} max={100} className="w-20 border rounded px-2 py-1" />
+                    <input aria-label="Warning count" type="number" name="warningCount" defaultValue={u.warningCount} min={0} className="w-16 border rounded px-2 py-1" />
                     <Button type="submit" size="sm" className="bg-brand-primary hover:bg-brand-primary-dark">Save</Button>
                   </form>
 
@@ -978,7 +978,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                     <form action={adjustUserPointsAction} className="flex items-center gap-2 border-t pt-2">
                       <input type="hidden" name="userId" value={u.id} />
                       <div className="flex items-center gap-1">
-                        <input
+                        <input aria-label="Points amount"
                           type="number"
                           name="pointsAmount"
                           placeholder="±Points"
@@ -987,14 +987,14 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                           max="9999"
                           step="1"
                         />
-                        <select name="reason" className="border rounded px-2 py-1 text-xs">
+                        <select aria-label="Reason" name="reason" className="border rounded px-2 py-1 text-xs">
                           <option value="MANUAL_ADJUSTMENT">Manual Adjustment</option>
                           <option value="BONUS_ACHIEVEMENT">Bonus Award</option>
                           <option value="PENALTY">Penalty</option>
                           <option value="CORRECTION">Correction</option>
                         </select>
                       </div>
-                      <input
+                      <input aria-label="Description"
                         type="text"
                         name="description"
                         placeholder="Reason..."

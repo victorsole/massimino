@@ -31,14 +31,14 @@ export default async function CampaignsSection() {
         </CardHeader>
         <CardContent>
           <form action={createCampaign} className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <Input name="partnerId" placeholder="Partner ID" required />
-            <Input name="name" placeholder="Campaign Name" required />
-            <Input name="objective" placeholder="Objective (optional)" />
-            <Input name="budgetCents" placeholder="Budget (cents)" />
-            <Input type="datetime-local" name="startAt" placeholder="Start" />
-            <Input type="datetime-local" name="endAt" placeholder="End" />
-            <Input name="placements" placeholder="placements (comma) e.g. feed,workout" />
-            <Textarea name="targeting" placeholder='Targeting JSON (e.g. {"goals":["hypertrophy"]})' className="md:col-span-3" />
+            <Input aria-label="Partner id" name="partnerId" placeholder="Partner ID" required />
+            <Input aria-label="Name" name="name" placeholder="Campaign Name" required />
+            <Input aria-label="Objective" name="objective" placeholder="Objective (optional)" />
+            <Input aria-label="Budget cents" name="budgetCents" placeholder="Budget (cents)" />
+            <Input aria-label="Start at" type="datetime-local" name="startAt" placeholder="Start" />
+            <Input aria-label="End at" type="datetime-local" name="endAt" placeholder="End" />
+            <Input aria-label="Placements" name="placements" placeholder="placements (comma) e.g. feed,workout" />
+            <Textarea aria-label="Targeting" name="targeting" placeholder='Targeting JSON (e.g. {"goals":["hypertrophy"]})' className="md:col-span-3" />
             <div className="md:col-span-3"><Button variant="outline" type="submit">Create Campaign</Button></div>
           </form>
         </CardContent>
@@ -79,12 +79,12 @@ export default async function CampaignsSection() {
               )}
               <form action={submitCreative} className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
                 <input type="hidden" name="campaignId" value={c.id} />
-                <Input name="type" placeholder="IMAGE|VIDEO|NATIVE" defaultValue="IMAGE" />
-                <Input name="assetUrl" placeholder="Asset URL" />
-                <Input name="clickUrl" placeholder="Click URL" />
-                <Input name="title" placeholder="Title" />
-                <Input name="cta" placeholder="CTA" />
-                <Textarea name="body" placeholder="Body" className="md:col-span-3" />
+                <Input aria-label="Type" name="type" placeholder="IMAGE|VIDEO|NATIVE" defaultValue="IMAGE" />
+                <Input aria-label="Asset url" name="assetUrl" placeholder="Asset URL" />
+                <Input aria-label="Click url" name="clickUrl" placeholder="Click URL" />
+                <Input aria-label="Title" name="title" placeholder="Title" />
+                <Input aria-label="Cta" name="cta" placeholder="CTA" />
+                <Textarea aria-label="Body" name="body" placeholder="Body" className="md:col-span-3" />
                 <div className="md:col-span-3"><Button size="sm" variant="outline" type="submit">Add Creative</Button></div>
               </form>
               <div className="space-y-2">

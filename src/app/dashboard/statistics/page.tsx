@@ -157,7 +157,7 @@ export default function StatisticsPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 font-display">Statistics</h2>
+        <h1 className="text-2xl font-bold text-gray-900 font-display">Statistics</h1>
         <p className="text-sm text-gray-500 mt-1">Detailed analytics of your fitness journey.</p>
       </div>
 

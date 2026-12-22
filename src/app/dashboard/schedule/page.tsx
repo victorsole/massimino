@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import type { MeetingView } from '@/services/meetings/types';
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
 
 interface ProgramSubscription {
@@ -14,10 +16,14 @@ interface ProgramSubscription {
   };
 }
 
+/** YYYY-MM-DD in the reader's own time zone */
+const dayId = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const categoryBorderColours: Record<string, string> = {
-  Strength: 'border-[#2b5069]',
+  Strength: 'border-brand-primary',
   Cardio: 'border-[#E855A0]',
   Flexibility: 'border-[#22D3EE]',
   Hypertrophy: 'border-[#E8C547]',
@@ -28,40 +34,44 @@ export default function SchedulePage() {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
-  const [workoutDays, setWorkoutDays] = useState<Set<string>>(new Set());
+  const [workouts, setWorkouts] = useState<Record<string, string[]>>({});
+  const [meetings, setMeetings] = useState<MeetingView[]>([]);
+  const [selectedDay, setSelectedDay] = useState(() => dayId(new Date()));
   const [programs, setPrograms] = useState<ProgramSubscription[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  const monthId = dayId(currentMonth).slice(0, 7);
+  useEffect(() => {
+    let current = true;
+    setFailed(false);
+    fetch(`/api/schedule?month=${monthId}`)
+      .then((res) => res.json())
+      .then((body) => {
+        if (!body.success) throw new Error();
+        if (!current) return;
+        setWorkouts(body.data.workouts);
+        setMeetings(body.data.meetings);
+      })
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [monthId]);
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        const [entriesRes, programsRes] = await Promise.all([
-          fetch('/api/workout/entries?pagination=' + encodeURIComponent(JSON.stringify({ page: 1, limit: 100 }))),
-          fetch('/api/workout/programs?subscriptions=true'),
-        ]);
-
-        if (entriesRes.ok) {
-          const data = await entriesRes.json();
-          const dates = new Set<string>();
-          (data.entries ?? []).forEach((entry: { date: string }) => {
-            const d = new Date(entry.date);
-            dates.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
-          });
-          setWorkoutDays(dates);
-        }
-
-        if (programsRes.ok) {
-          const data = await programsRes.json();
-          setPrograms(Array.isArray(data) ? data : []);
-        }
-      } catch {
-        // silently fail
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchData();
+    fetch('/api/workout/programs?subscriptions=true')
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((data) => setPrograms(Array.isArray(data) ? data : []))
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
   }, []);
+
+  // Meetings are moments, shown on the reader's own day; workouts are plain days
+  const meetingsOn = (day: string) => meetings.filter((m) => dayId(new Date(m.startsAt)) === day);
 
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
@@ -96,9 +106,15 @@ export default function SchedulePage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 font-display">Schedule</h2>
-        <p className="text-sm text-gray-500 mt-1">Plan and manage your training sessions.</p>
+        <h1 className="text-2xl font-bold text-gray-900 font-display">Schedule</h1>
+        <p className="text-sm text-gray-500 mt-1">Your workouts and meetings, day by day.</p>
       </div>
+
+      {failed && (
+        <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-4 py-3">
+          We could not load everything. Please reload the page.
+        </p>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
         {/* Calendar */}
@@ -107,7 +123,8 @@ export default function SchedulePage() {
             <div className="flex items-center gap-3">
               <button
                 onClick={prevMonthNav}
-                className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center hover:bg-[#2b5069] hover:text-white transition-colors text-gray-500"
+                aria-label="Previous month"
+                className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center hover:bg-brand-primary hover:text-white transition-colors text-gray-500"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -116,7 +133,8 @@ export default function SchedulePage() {
               </h3>
               <button
                 onClick={nextMonthNav}
-                className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center hover:bg-[#2b5069] hover:text-white transition-colors text-gray-500"
+                aria-label="Next month"
+                className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center hover:bg-brand-primary hover:text-white transition-colors text-gray-500"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -131,29 +149,44 @@ export default function SchedulePage() {
             ))}
             {cells.map((cell, i) => {
               const isToday = isCurrentMonth && cell.current && cell.day === today.getDate();
-              const key = `${year}-${month}-${cell.day}`;
-              const hasWorkout = cell.current && workoutDays.has(key);
+              if (!cell.current) {
+                return (
+                  <div key={i} aria-hidden="true" className="aspect-square flex items-center justify-center text-sm text-gray-300">
+                    {cell.day}
+                  </div>
+                );
+              }
+              const day = dayId(new Date(year, month, cell.day));
+              const trained = Boolean(workouts[day]);
+              const meets = meetingsOn(day).length > 0;
+              const label = new Date(year, month, cell.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
               return (
-                <div
+                <button
                   key={i}
-                  className={`
-                    aspect-square flex items-center justify-center text-sm rounded-lg cursor-pointer relative
-                    transition-colors
-                    ${!cell.current ? 'text-gray-300' : 'text-gray-700 hover:bg-gray-100'}
-                    ${isToday ? 'bg-[#2b5069] text-white font-semibold hover:bg-[#2b5069]' : ''}
-                  `}
+                  type="button"
+                  onClick={() => setSelectedDay(day)}
+                  aria-pressed={selectedDay === day}
+                  aria-label={`${label}${trained ? ', workout' : ''}${meets ? ', meeting' : ''}`}
+                  className={`aspect-square flex items-center justify-center text-sm rounded-lg relative transition-colors
+                    ${isToday ? 'bg-brand-primary text-white font-semibold' : 'text-gray-700 hover:bg-gray-100'}
+                    ${selectedDay === day ? 'ring-2 ring-brand-primary ring-offset-1' : ''}`}
                 >
                   {cell.day}
-                  {hasWorkout && !isToday && (
-                    <span className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-[#4ADE80]" />
-                  )}
-                  {hasWorkout && isToday && (
-                    <span className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-white" />
-                  )}
-                </div>
+                  <span className="absolute bottom-1 flex gap-1">
+                    {trained && <span className={`w-1.5 h-1.5 rounded-full ${isToday ? 'bg-white' : 'bg-green-600'}`} />}
+                    {meets && <span className={`w-1.5 h-1.5 rounded-full ${isToday ? 'bg-white' : 'bg-amber-500'}`} />}
+                  </span>
+                </button>
               );
             })}
           </div>
+
+          <div className="flex gap-4 mt-3 text-xs text-gray-600">
+            <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-600" /> Workout</span>
+            <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Meeting</span>
+          </div>
+
+          <DayDetails day={selectedDay} exercises={workouts[selectedDay] ?? []} meetings={meetingsOn(selectedDay)} />
         </div>
 
         {/* Programmes sidebar */}
@@ -172,15 +205,15 @@ export default function SchedulePage() {
               <CalendarDays className="w-8 h-8 text-gray-300 mb-2" />
               <p className="text-sm text-gray-500">No active programmes</p>
               <a
-                href="/workout-log"
-                className="mt-2 text-xs font-medium text-[#2b5069] hover:opacity-80 transition-opacity"
+                href="/workout-log?tab=programs"
+                className="mt-2 text-xs font-medium text-brand-primary hover:opacity-80 transition-opacity"
               >
                 Browse programmes &rarr;
               </a>
             </div>
           ) : (
             programs.map((p) => {
-              const borderColour = categoryBorderColours[p.program_templates.category ?? ''] || 'border-[#2b5069]';
+              const borderColour = categoryBorderColours[p.program_templates.category ?? ''] || 'border-brand-primary';
               return (
                 <div
                   key={p.id}
@@ -199,6 +232,24 @@ export default function SchedulePage() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function DayDetails({ day, exercises, meetings }: { day: string; exercises: string[]; meetings: MeetingView[] }) {
+  const title = new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  return (
+    <div className="mt-4 pt-4 border-t border-gray-100 space-y-2 text-sm text-gray-700" aria-live="polite">
+      <h4 className="font-semibold text-gray-900">{title}</h4>
+      {meetings.map((meeting) => (
+        <p key={meeting.id}>
+          {new Date(meeting.startsAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}{' '}
+          <Link href="/meetings" className="font-medium text-brand-primary underline underline-offset-2">{meeting.title}</Link>
+          {meeting.myReply === 'pending' && ' (waiting for your answer)'}
+        </p>
+      ))}
+      {exercises.length > 0 && <p>Trained: {exercises.join(', ')}</p>}
+      {meetings.length === 0 && exercises.length === 0 && <p className="text-gray-600">Nothing on this day.</p>}
     </div>
   );
 }

@@ -40,10 +40,10 @@ export default function CreateGymIntegrationForm({ action }: { action: ServerAct
   return (
     <>
       <form action={formAction} className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <Input name="partnerId" placeholder="Partner ID" required />
-        <Input name="features" placeholder="features (comma) e.g. sdk,api,white_label" />
-        <Input name="webhookUrl" placeholder="Webhook URL (optional)" />
-        <Textarea name="branding" placeholder='Branding JSON (e.g. {"primaryColor":"#000"})' className="md:col-span-3" />
+        <Input aria-label="Partner id" name="partnerId" placeholder="Partner ID" required />
+        <Input aria-label="Features" name="features" placeholder="features (comma) e.g. sdk,api,white_label" />
+        <Input aria-label="Webhook url" name="webhookUrl" placeholder="Webhook URL (optional)" />
+        <Textarea aria-label="Branding" name="branding" placeholder='Branding JSON (e.g. {"primaryColor":"#000"})' className="md:col-span-3" />
         <div className="md:col-span-3 flex items-center gap-3">
           <Submit />
           {state?.error && <span className="text-sm text-red-600">{state.error}</span>}

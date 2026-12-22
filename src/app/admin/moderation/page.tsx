@@ -45,12 +45,12 @@ export default async function ModerationPage() {
                 <td className="px-4 py-2">
                   <form action={updateReportStatusAction} className="flex flex-col gap-2">
                     <input type="hidden" name="reportId" value={r.id} />
-                    <select name="status" defaultValue={r.status} className="border rounded px-2 py-1">
+                    <select aria-label="Status" name="status" defaultValue={r.status} className="border rounded px-2 py-1">
                       {['PENDING','INVESTIGATING','RESOLVED','DISMISSED'].map(s => (
                         <option key={s} value={s}>{s}</option>
                       ))}
                     </select>
-                    <textarea name="resolution" placeholder="Resolution notes" className="border rounded px-2 py-1 min-w-[16rem]" />
+                    <textarea aria-label="Resolution" name="resolution" placeholder="Resolution notes" className="border rounded px-2 py-1 min-w-[16rem]" />
                     <Button type="submit" size="sm">Update</Button>
                   </form>
                 </td>

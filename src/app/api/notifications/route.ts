@@ -180,7 +180,8 @@ export async function GET(request: NextRequest) {
         const limit = parseInt(searchParams.get('limit') || '20');
         const skip = (page - 1) * limit;
 
-        const [notifications, total] = await Promise.all([
+        const [unreadCount, notifications, total] = await Promise.all([
+          prisma.push_notifications.count({ where: { userId: session.user.id, readAt: null } }),
           prisma.push_notifications.findMany({
             where: { userId: session.user.id },
             orderBy: { createdAt: 'desc' },
@@ -194,6 +195,8 @@ export async function GET(request: NextRequest) {
               status: true,
               createdAt: true,
               scheduledAt: true,
+              readAt: true,
+              data: true,
             },
           }),
           prisma.push_notifications.count({
@@ -204,6 +207,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({
           success: true,
           notifications,
+          unreadCount,
           pagination: {
             page,
             limit,
@@ -352,6 +356,7 @@ export async function POST(request: NextRequest) {
 
           // Create notification record
           const createData: any = {
+            id: crypto.randomUUID(),
             userId: user.id,
             title,
             body: messageBody,

@@ -59,6 +59,7 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   '/fitness-intelligence': { title: 'Fitness Intelligence', subtitle: 'Data-driven insights for your training.' },
   '/teams/discover': { title: 'Teams', subtitle: 'Discover and join training teams.' },
   '/massiminos': { title: 'Discover', subtitle: 'Find trainers and athletes in the community.' },
+  '/meetings': { title: 'Meetings', subtitle: 'Sessions and calls with your coach, athletes or team.' },
   '/messages': { title: 'Messages', subtitle: 'Your conversations and direct messages.' },
   '/community': { title: 'Community', subtitle: 'Connect with the Massimino community.' },
   '/partnerships': { title: 'Partnerships', subtitle: 'Gym partnerships and integrations.' },

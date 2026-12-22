@@ -150,9 +150,9 @@ export default function DashboardPage() {
     <div className="space-y-6 animate-fade-in">
       {/* Greeting */}
       <div data-tour="welcome">
-        <h2 className="text-2xl font-bold text-gray-900 font-display">
+        <h1 className="text-2xl font-bold text-gray-900 font-display">
           Welcome back, {firstName}!
-        </h2>
+        </h1>
         <p className="text-sm text-gray-500 mt-1">Here&apos;s your fitness overview for this week.</p>
       </div>
 

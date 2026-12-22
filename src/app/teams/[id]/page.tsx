@@ -463,12 +463,12 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
                 Open team management <span>→</span>
               </Link>
             </div>
-            <TeamMembersLogs team_id={team.id} accent_colour={primary} />
+            {(isMember || isTrainer) && <TeamMembersLogs team_id={team.id} accent_colour={primary} />}
           </div>
         )}
 
         {/* Members log (always shown when program exists) */}
-        {teamProgram?.training_days && teamProgram.training_days.length > 0 && (
+        {(isMember || isTrainer) && teamProgram?.training_days && teamProgram.training_days.length > 0 && (
           <TeamMembersLogs team_id={team.id} accent_colour={primary} />
         )}
       </div>

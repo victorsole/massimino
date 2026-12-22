@@ -62,7 +62,7 @@ export default function ExercisesTableClient({ items, q, page, isActive, sort, d
         <tbody>
           {items.map(ex => (
             <tr key={ex.id} className="border-t align-top">
-              <td className="px-3 py-2"><input type="checkbox" name="ids" value={ex.id} checked={!!selected[ex.id]} onChange={(e) => toggleOne(ex.id, e.currentTarget.checked)} /></td>
+              <td className="px-3 py-2"><input aria-label="Ids" type="checkbox" name="ids" value={ex.id} checked={!!selected[ex.id]} onChange={(e) => toggleOne(ex.id, e.currentTarget.checked)} /></td>
               <td className="px-3 py-2 font-medium">{ex.name}</td>
               <td className="px-3 py-2">{ex.category}</td>
               <td className="px-3 py-2">{ex.difficulty}</td>
@@ -74,18 +74,18 @@ export default function ExercisesTableClient({ items, q, page, isActive, sort, d
               <td className="px-3 py-2 space-y-2">
                 <form action={updateExerciseAction} className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <input type="hidden" name="id" value={ex.id} />
-                  <Input name="name" defaultValue={ex.name} />
-                  <Input name="category" defaultValue={ex.category} />
-                  <select name="difficulty" defaultValue={ex.difficulty} className="border rounded px-2 py-2">
+                  <Input aria-label="Name" name="name" defaultValue={ex.name} />
+                  <Input aria-label="Category" name="category" defaultValue={ex.category} />
+                  <select aria-label="Difficulty" name="difficulty" defaultValue={ex.difficulty} className="border rounded px-2 py-2">
                     {['BEGINNER','INTERMEDIATE','ADVANCED'].map(d => (<option key={d} value={d}>{d}</option>))}
                   </select>
-                  <Input name="muscleGroups" defaultValue={ex.muscleGroups.join(', ')} />
-                  <Input name="equipment" defaultValue={ex.equipment.join(', ')} />
-                  <label className="flex items-center gap-2"><input type="checkbox" name="isActive" defaultChecked={ex.isActive} /> Active</label>
-                  <Input name="imageUrl" defaultValue={ex.imageUrl ?? ''} placeholder="Image URL" />
-                  <Input name="videoUrl" defaultValue={ex.videoUrl ?? ''} placeholder="Video URL" />
-                  <textarea name="instructions" defaultValue={ex.instructions ?? ''} className="border rounded px-2 py-2 min-h-[60px]" />
-                  <textarea name="safetyNotes" defaultValue={ex.safetyNotes ?? ''} className="border rounded px-2 py-2 min-h-[60px]" />
+                  <Input aria-label="Muscle groups" name="muscleGroups" defaultValue={ex.muscleGroups.join(', ')} />
+                  <Input aria-label="Equipment" name="equipment" defaultValue={ex.equipment.join(', ')} />
+                  <label className="flex items-center gap-2"><input aria-label="Is active" type="checkbox" name="isActive" defaultChecked={ex.isActive} /> Active</label>
+                  <Input aria-label="Image url" name="imageUrl" defaultValue={ex.imageUrl ?? ''} placeholder="Image URL" />
+                  <Input aria-label="Video url" name="videoUrl" defaultValue={ex.videoUrl ?? ''} placeholder="Video URL" />
+                  <textarea aria-label="Instructions" name="instructions" defaultValue={ex.instructions ?? ''} className="border rounded px-2 py-2 min-h-[60px]" />
+                  <textarea aria-label="Safety notes" name="safetyNotes" defaultValue={ex.safetyNotes ?? ''} className="border rounded px-2 py-2 min-h-[60px]" />
                   <div className="col-span-full"><Button type="submit" size="sm">Save</Button></div>
                 </form>
                 <form action={syncExerciseFromFirestoreAction} className="inline-flex">
@@ -102,13 +102,13 @@ export default function ExercisesTableClient({ items, q, page, isActive, sort, d
         </tbody>
       </table>
       <div className="flex items-center gap-2 p-3 border-t">
-        <select name="bulkAction" className="border rounded px-2 py-1">
+        <select aria-label="Bulk action" name="bulkAction" className="border rounded px-2 py-1">
           <option value="">Bulk action</option>
           <option value="setActive">Activate</option>
           <option value="deactivate">Deactivate</option>
           <option value="setDifficulty">Set difficulty</option>
         </select>
-        <select name="difficulty" className="border rounded px-2 py-1">
+        <select aria-label="Difficulty" name="difficulty" className="border rounded px-2 py-1">
           <option value="">Select difficulty</option>
           {['BEGINNER','INTERMEDIATE','ADVANCED'].map(d => (<option key={d} value={d}>{d}</option>))}
         </select>

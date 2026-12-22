@@ -72,14 +72,14 @@ export default async function MediaQueuePage({ searchParams }: { searchParams?: 
     <div className="p-6 space-y-4">
       <h1 className="text-2xl font-semibold">Exercise Media Queue</h1>
       <form className="flex flex-wrap gap-2 items-center" action="/admin/moderation/media_queue" method="get">
-        <input type="text" name="q" defaultValue={q} placeholder="Search (url, provider, user, exercise)" className="border rounded px-3 py-2 w-64" />
-        <select name="status" defaultValue={status} className="border rounded px-3 py-2">
+        <input aria-label="Q" type="text" name="q" defaultValue={q} placeholder="Search (url, provider, user, exercise)" className="border rounded px-3 py-2 w-64" />
+        <select aria-label="Status" name="status" defaultValue={status} className="border rounded px-3 py-2">
           <option value="all">All</option>
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
           <option value="rejected">Rejected</option>
         </select>
-        <select name="pageSize" defaultValue={String(pageSize)} className="border rounded px-3 py-2">
+        <select aria-label="Page size" name="pageSize" defaultValue={String(pageSize)} className="border rounded px-3 py-2">
           {[24,48,96].map(n => <option key={n} value={n}>{n} / page</option>)}
         </select>
         <button type="submit" className="px-3 py-2 bg-gray-800 text-white rounded">Apply</button>

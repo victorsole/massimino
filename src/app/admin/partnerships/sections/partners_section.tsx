@@ -25,12 +25,12 @@ export default async function PartnersSection() {
         </CardHeader>
         <CardContent>
           <form action={createPartner} className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <Input name="name" placeholder="Name" required />
-            <Input name="country" placeholder="Country" />
-            <Input name="url" placeholder="https://example.com" required />
-            <Input name="logoUrl" placeholder="/images/logo.png" />
-            <Input name="tags" placeholder="tags (comma separated)" />
-            <Textarea name="description" placeholder="Short description" className="md:col-span-3" />
+            <Input aria-label="Name" name="name" placeholder="Name" required />
+            <Input aria-label="Country" name="country" placeholder="Country" />
+            <Input aria-label="Url" name="url" placeholder="https://example.com" required />
+            <Input aria-label="Logo url" name="logoUrl" placeholder="/images/logo.png" />
+            <Input aria-label="Tags" name="tags" placeholder="tags (comma separated)" />
+            <Textarea aria-label="Description" name="description" placeholder="Short description" className="md:col-span-3" />
             <div className="md:col-span-3">
               <Button type="submit" variant="outline">Create</Button>
             </div>
@@ -54,14 +54,14 @@ export default async function PartnersSection() {
               </div>
               <form action={updatePartner} className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <input type="hidden" name="id" value={p.id} />
-                <Input name="name" defaultValue={p.name} />
-                <Input name="country" defaultValue={p.country || ''} />
-                <Input name="url" defaultValue={p.url} />
-                <Input name="logoUrl" defaultValue={p.logoUrl || ''} />
-                <Input name="tags" defaultValue={(p.tags || []).join(', ')} />
-                <Textarea name="description" defaultValue={p.description || ''} className="md:col-span-3" />
+                <Input aria-label="Name" name="name" defaultValue={p.name} />
+                <Input aria-label="Country" name="country" defaultValue={p.country || ''} />
+                <Input aria-label="Url" name="url" defaultValue={p.url} />
+                <Input aria-label="Logo url" name="logoUrl" defaultValue={p.logoUrl || ''} />
+                <Input aria-label="Tags" name="tags" defaultValue={(p.tags || []).join(', ')} />
+                <Textarea aria-label="Description" name="description" defaultValue={p.description || ''} className="md:col-span-3" />
                 <label className="inline-flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="isActive" defaultChecked={p.isActive} /> Active
+                  <input aria-label="Is active" type="checkbox" name="isActive" defaultChecked={p.isActive} /> Active
                 </label>
                 <div className="flex items-center gap-2 md:col-span-3">
                   <Button type="submit" variant="outline">Save</Button>

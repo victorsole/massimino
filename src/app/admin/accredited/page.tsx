@@ -28,16 +28,16 @@ export default async function AccreditedPage({ searchParams }: PageProps) {
           <p className="text-gray-600">Total: {total}</p>
         </div>
         <form className="flex items-center gap-2 flex-wrap" action="/admin/accredited" method="get">
-          <Input name="q" placeholder="Search name" defaultValue={q} className="w-64" />
-          <select name="country" defaultValue={searchParams?.country || ''} className="border rounded px-2 py-2">
+          <Input aria-label="Q" name="q" placeholder="Search name" defaultValue={q} className="w-64" />
+          <select aria-label="Country" name="country" defaultValue={searchParams?.country || ''} className="border rounded px-2 py-2">
             <option value="">All countries</option>
             {countries.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
-          <select name="qualification" defaultValue={searchParams?.qualification || ''} className="border rounded px-2 py-2">
+          <select aria-label="Qualification" name="qualification" defaultValue={searchParams?.qualification || ''} className="border rounded px-2 py-2">
             <option value="">All qualifications</option>
             {quals.map(q => <option key={q} value={q}>{q}</option>)}
           </select>
-          <select name="active" defaultValue={isActive === undefined ? '' : String(isActive)} className="border rounded px-2 py-2">
+          <select aria-label="Active" name="active" defaultValue={isActive === undefined ? '' : String(isActive)} className="border rounded px-2 py-2">
             <option value="">All statuses</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
@@ -49,11 +49,11 @@ export default async function AccreditedPage({ searchParams }: PageProps) {
       <div className="rounded-md border border-gray-200 bg-white p-4">
         <h2 className="text-lg font-semibold mb-3">Create Provider</h2>
         <form action={createProviderAction} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <Input name="name" placeholder="Name" required />
-          <Input name="country" placeholder="Country" required />
-          <Input name="qualifications" placeholder="Qualifications (comma-separated)" />
-          <Input name="profileUrl" placeholder="Profile URL (optional)" />
-          <Input name="profilePath" placeholder="Profile Path (optional)" />
+          <Input aria-label="Name" name="name" placeholder="Name" required />
+          <Input aria-label="Country" name="country" placeholder="Country" required />
+          <Input aria-label="Qualifications" name="qualifications" placeholder="Qualifications (comma-separated)" />
+          <Input aria-label="Profile url" name="profileUrl" placeholder="Profile URL (optional)" />
+          <Input aria-label="Profile path" name="profilePath" placeholder="Profile Path (optional)" />
           <div className="col-span-full">
             <Button type="submit">Create</Button>
           </div>
@@ -64,7 +64,7 @@ export default async function AccreditedPage({ searchParams }: PageProps) {
         <h2 className="text-lg font-semibold mb-3">Import from EREPS &lt;tbody&gt; HTML</h2>
         <form action={importFromTbodyHtmlAction} className="space-y-3">
           <div className="text-sm text-gray-600">Paste the &lt;tbody&gt; HTML from the EREPS provider directory page here to import rows.</div>
-          <textarea name="tbodyHtml" className="w-full min-h-[180px] border rounded px-2 py-2" placeholder="&lt;tbody&gt;...&lt;/tbody&gt;"></textarea>
+          <textarea aria-label="Tbody html" name="tbodyHtml" className="w-full min-h-[180px] border rounded px-2 py-2" placeholder="&lt;tbody&gt;...&lt;/tbody&gt;"></textarea>
           <Button type="submit">Import</Button>
         </form>
       </div>
@@ -94,11 +94,11 @@ export default async function AccreditedPage({ searchParams }: PageProps) {
                 <td className="px-3 py-2">
                   <form action={updateProviderAction} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="id" value={p.id} />
-                    <Input name="name" defaultValue={p.name} className="w-56" />
-                    <Input name="country" defaultValue={p.country} className="w-40" />
-                    <Input name="qualifications" defaultValue={p.qualifications.join(', ')} className="w-80" />
-                    <Input name="profileUrl" defaultValue={p.profileUrl ?? ''} className="w-80" />
-                    <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="isActive" defaultChecked={p.isActive} /> Active</label>
+                    <Input aria-label="Name" name="name" defaultValue={p.name} className="w-56" />
+                    <Input aria-label="Country" name="country" defaultValue={p.country} className="w-40" />
+                    <Input aria-label="Qualifications" name="qualifications" defaultValue={p.qualifications.join(', ')} className="w-80" />
+                    <Input aria-label="Profile url" name="profileUrl" defaultValue={p.profileUrl ?? ''} className="w-80" />
+                    <label className="flex items-center gap-1 text-xs"><input aria-label="Is active" type="checkbox" name="isActive" defaultChecked={p.isActive} /> Active</label>
                     <Button type="submit" size="sm">Save</Button>
                   </form>
                 </td>

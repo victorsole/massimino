@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { formatRole } from '@/core/utils'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import {
-  CheckCircle, MapPin, MessageCircle, Award,
+  CheckCircle, MapPin, CalendarPlus, MessageCircle, Award,
   Instagram, Music, Youtube, Facebook, Linkedin
 } from 'lucide-react'
 import Link from 'next/link'
@@ -498,6 +498,14 @@ export function UserPublicProfile({
                   <Link href={`/messages?userId=${profile.id}`}>
                     <MessageCircle size={16} className="mr-2" />
                     Message
+                  </Link>
+                </Button>
+              )}
+              {profile.canMessage && (
+                <Button size="sm" variant="outline" asChild>
+                  <Link href={`/meetings?with=${profile.id}`}>
+                    <CalendarPlus size={16} className="mr-2" />
+                    Plan a meeting
                   </Link>
                 </Button>
               )}

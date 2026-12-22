@@ -223,24 +223,24 @@ export default async function AdminFeedbackPage() {
                       <input type="hidden" name="id" value={r.id} />
                       <div>
                         <label className="text-xs text-gray-500">Title</label>
-                        <Input name="title" defaultValue={r.title || ''} />
+                        <Input aria-label="Title" name="title" defaultValue={r.title || ''} />
                       </div>
                       <div>
                         <label className="text-xs text-gray-500">Message</label>
-                        <Textarea name="message" defaultValue={r.message || ''} rows={3} />
+                        <Textarea aria-label="Message" name="message" defaultValue={r.message || ''} rows={3} />
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         <div>
                           <label className="text-xs text-gray-500">Status</label>
-                          <Input name="status" defaultValue={r.status} placeholder="OPEN|TRIAGED|IN_PROGRESS|RESOLVED|CLOSED" />
+                          <Input aria-label="Status" name="status" defaultValue={r.status} placeholder="OPEN|TRIAGED|IN_PROGRESS|RESOLVED|CLOSED" />
                         </div>
                         <div>
                           <label className="text-xs text-gray-500">Severity</label>
-                          <Input name="severity" defaultValue={r.severity || ''} placeholder="P0|P1|P2|P3" />
+                          <Input aria-label="Severity" name="severity" defaultValue={r.severity || ''} placeholder="P0|P1|P2|P3" />
                         </div>
                         <div>
                           <label className="text-xs text-gray-500">Labels (comma separated)</label>
-                          <Input name="labels" defaultValue={(r.labels || []).join(', ')} />
+                          <Input aria-label="Labels" name="labels" defaultValue={(r.labels || []).join(', ')} />
                         </div>
                       </div>
                       <Button size="sm" variant="outline">Save</Button>
@@ -261,16 +261,16 @@ export default async function AdminFeedbackPage() {
                       </div>
                       <form action={addComment} className="space-y-2">
                         <input type="hidden" name="ticketId" value={r.id} />
-                        <Textarea name="content" placeholder="Add a note or a reply..." rows={3} />
+                        <Textarea aria-label="Content" name="content" placeholder="Add a note or a reply..." rows={3} />
                         <div className="flex items-center gap-3">
                           <label className="text-xs text-gray-500">Visibility:</label>
-                          <select name="visibility" className="text-xs border rounded px-2 py-1">
+                          <select aria-label="Visibility" name="visibility" className="text-xs border rounded px-2 py-1">
                             <option value="INTERNAL">INTERNAL</option>
                             <option value="PUBLIC">PUBLIC</option>
                           </select>
                           {r.email && (
                             <label className="text-xs text-gray-700 inline-flex items-center gap-1">
-                              <input type="checkbox" name="sendEmail" /> Send email to user
+                              <input aria-label="Send email" type="checkbox" name="sendEmail" /> Send email to user
                             </label>
                           )}
                           <Button size="sm" variant="outline">Post</Button>

@@ -99,3 +99,20 @@ export async function privateUploadUrl(filePath: string): Promise<string | null>
 export async function deletePrivateUpload(filePath: string): Promise<void> {
   await getSupabaseAdmin().storage.from(PRIVATE_BUCKET).remove([filePath])
 }
+
+/** Remove every file a person uploaded for themselves: certificates, avatars, backgrounds, media. */
+export async function deleteUserUploads(userId: string): Promise<void> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return // nothing can have been stored
+  const storage = getSupabaseAdmin().storage
+  const folders: [string, string][] = [
+    [PRIVATE_BUCKET, userId],
+    ...['avatars', 'backgrounds', 'media'].map((kind): [string, string] => [PUBLIC_BUCKET, `${kind}/${userId}`]),
+  ]
+  for (const [bucket, folder] of folders) {
+    const { data, error } = await storage.from(bucket).list(folder, { limit: 1000 })
+    if (error && !/not found/i.test(error.message)) throw new Error(`Could not list uploads: ${error.message}`)
+    if (!data?.length) continue
+    const removed = await storage.from(bucket).remove(data.map((file) => `${folder}/${file.name}`))
+    if (removed.error) throw new Error(`Could not delete uploads: ${removed.error.message}`)
+  }
+}

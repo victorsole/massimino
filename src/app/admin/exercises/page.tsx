@@ -54,65 +54,65 @@ export default async function AdminExercisesPage({ searchParams }: PageProps) {
         </div>
         <form className="flex items-center gap-2 flex-wrap" action="/admin/exercises" method="get">
           <div>
-            <Input name="q" placeholder="Search name" defaultValue={q} className="w-64" />
+            <Input aria-label="Q" name="q" placeholder="Search name" defaultValue={q} className="w-64" />
           </div>
           <div>
-            <select name="category" defaultValue={urlParams?.category || ''} className="border rounded px-2 py-2">
+            <select aria-label="Category" name="category" defaultValue={urlParams?.category || ''} className="border rounded px-2 py-2">
               <option value="">All categories</option>
               {categories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <div>
-            <select name="muscle" defaultValue={urlParams?.muscle || ''} className="border rounded px-2 py-2">
+            <select aria-label="Muscle" name="muscle" defaultValue={urlParams?.muscle || ''} className="border rounded px-2 py-2">
               <option value="">All muscles</option>
               {muscles.map(m => <option key={m} value={m}>{m}</option>)}
             </select>
           </div>
           <div>
-            <select name="equipment" defaultValue={urlParams?.equipment || ''} className="border rounded px-2 py-2">
+            <select aria-label="Equipment" name="equipment" defaultValue={urlParams?.equipment || ''} className="border rounded px-2 py-2">
               <option value="">All equipment</option>
               {equipmentList.map(e => <option key={e} value={e}>{e}</option>)}
             </select>
           </div>
           <div>
-            <select name="difficulty" defaultValue={urlParams?.difficulty || ''} className="border rounded px-2 py-2">
+            <select aria-label="Difficulty" name="difficulty" defaultValue={urlParams?.difficulty || ''} className="border rounded px-2 py-2">
               <option value="">All difficulties</option>
               {DIFFICULTIES.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
           </div>
           <div>
-            <select name="active" defaultValue={isActive === undefined ? '' : String(isActive)} className="border rounded px-2 py-2">
+            <select aria-label="Active" name="active" defaultValue={isActive === undefined ? '' : String(isActive)} className="border rounded px-2 py-2">
               <option value="">All statuses</option>
               <option value="true">Active</option>
               <option value="false">Inactive</option>
             </select>
           </div>
           <div>
-            <select name="bodyPart" defaultValue={urlParams?.bodyPart || ''} className="border rounded px-2 py-2">
+            <select aria-label="Body part" name="bodyPart" defaultValue={urlParams?.bodyPart || ''} className="border rounded px-2 py-2">
               <option value="">All body parts</option>
               {bodyParts.map(bp => <option key={bp} value={bp}>{bp}</option>)}
             </select>
           </div>
           <div>
-            <select name="movementPattern" defaultValue={urlParams?.movementPattern || ''} className="border rounded px-2 py-2">
+            <select aria-label="Movement pattern" name="movementPattern" defaultValue={urlParams?.movementPattern || ''} className="border rounded px-2 py-2">
               <option value="">All movement patterns</option>
               {movementPatterns.map(mp => <option key={mp} value={mp}>{mp}</option>)}
             </select>
           </div>
           <div>
-            <select name="type" defaultValue={urlParams?.type || ''} className="border rounded px-2 py-2">
+            <select aria-label="Type" name="type" defaultValue={urlParams?.type || ''} className="border rounded px-2 py-2">
               <option value="">All types</option>
               {types.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div>
-            <select name="tag" defaultValue={urlParams?.tag || ''} className="border rounded px-2 py-2">
+            <select aria-label="Tag" name="tag" defaultValue={urlParams?.tag || ''} className="border rounded px-2 py-2">
               <option value="">All tags</option>
               {tags.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div>
-            <select name="curated" defaultValue={urlParams?.curated || ''} className="border rounded px-2 py-2">
+            <select aria-label="Curated" name="curated" defaultValue={urlParams?.curated || ''} className="border rounded px-2 py-2">
               <option value="">Curated: Any</option>
               <option value="true">Curated only</option>
               <option value="false">Not curated</option>
@@ -125,23 +125,23 @@ export default async function AdminExercisesPage({ searchParams }: PageProps) {
       <div className="rounded-md border border-gray-200 bg-white p-4">
         <h2 className="text-lg font-semibold mb-3">Create Exercise</h2>
         <form action={createExerciseAction} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          <Input name="name" placeholder="Name" required />
-          <Input name="category" placeholder="Category (e.g. Compound)" required />
-          <select name="difficulty" className="border rounded px-2 py-2">
+          <Input aria-label="Name" name="name" placeholder="Name" required />
+          <Input aria-label="Category" name="category" placeholder="Category (e.g. Compound)" required />
+          <select aria-label="Difficulty" name="difficulty" className="border rounded px-2 py-2">
             {DIFFICULTIES.map(d => (<option key={d} value={d}>{d}</option>))}
           </select>
-          <Input name="muscleGroups" placeholder="Muscle groups (comma-separated)" />
-          <Input name="equipment" placeholder="Equipment (comma-separated)" />
-          <Input name="bodyPart" placeholder="Body part (e.g. Chest)" />
-          <Input name="movementPattern" placeholder="Movement pattern (e.g. Push)" />
-          <Input name="type" placeholder="Type (e.g. Resistance)" />
-          <Input name="tags" placeholder="Tags (comma-separated)" />
-          <Input name="aliasNames" placeholder="Alias names (comma-separated)" />
-          <label className="flex items-center gap-2"><input type="checkbox" name="curated" /> Curated</label>
-          <Input name="imageUrl" placeholder="Image URL" />
-          <Input name="videoUrl" placeholder="Video URL" />
-          <textarea name="instructions" placeholder="Instructions" className="border rounded px-2 py-2 min-h-[80px]" />
-          <textarea name="safetyNotes" placeholder="Safety notes" className="border rounded px-2 py-2 min-h-[80px]" />
+          <Input aria-label="Muscle groups" name="muscleGroups" placeholder="Muscle groups (comma-separated)" />
+          <Input aria-label="Equipment" name="equipment" placeholder="Equipment (comma-separated)" />
+          <Input aria-label="Body part" name="bodyPart" placeholder="Body part (e.g. Chest)" />
+          <Input aria-label="Movement pattern" name="movementPattern" placeholder="Movement pattern (e.g. Push)" />
+          <Input aria-label="Type" name="type" placeholder="Type (e.g. Resistance)" />
+          <Input aria-label="Tags" name="tags" placeholder="Tags (comma-separated)" />
+          <Input aria-label="Alias names" name="aliasNames" placeholder="Alias names (comma-separated)" />
+          <label className="flex items-center gap-2"><input aria-label="Curated" type="checkbox" name="curated" /> Curated</label>
+          <Input aria-label="Image url" name="imageUrl" placeholder="Image URL" />
+          <Input aria-label="Video url" name="videoUrl" placeholder="Video URL" />
+          <textarea aria-label="Instructions" name="instructions" placeholder="Instructions" className="border rounded px-2 py-2 min-h-[80px]" />
+          <textarea aria-label="Safety notes" name="safetyNotes" placeholder="Safety notes" className="border rounded px-2 py-2 min-h-[80px]" />
           <div className="col-span-full">
             <Button type="submit">Create</Button>
           </div>
@@ -151,7 +151,7 @@ export default async function AdminExercisesPage({ searchParams }: PageProps) {
       <div className="rounded-md border border-gray-200 bg-white p-4">
         {/* Quick Jump: filter by name via datalist */}
         <form action="/admin/exercises" method="get" className="flex items-center gap-2 flex-wrap">
-          <Input name="q" list="exercise-names" placeholder="Quick find by name" className="w-80" />
+          <Input aria-label="Q" name="q" list="exercise-names" placeholder="Quick find by name" className="w-80" />
           <datalist id="exercise-names">
             {items.slice(0,100).map((ex) => (
               <option key={ex.id} value={ex.name} />
@@ -166,11 +166,11 @@ export default async function AdminExercisesPage({ searchParams }: PageProps) {
         <form action={importExercisesCsvAction} className="space-y-3">
           <div className="text-sm text-gray-600">Upload a CSV file or paste CSV content. Accepted columns: name or Exercise; category or Primary Exercise Classification; muscleGroups or multiple muscle columns; equipment or equipment columns; instructions; Short YouTube Demonstration; Difficulty Level; Posture.</div>
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="file" name="csvFile" accept=".csv" className="border rounded px-2 py-2" />
+            <input aria-label="Csv file" type="file" name="csvFile" accept=".csv" className="border rounded px-2 py-2" />
             <Button type="submit">Upload</Button>
           </div>
           <div>
-            <textarea name="csvText" placeholder="Or paste CSV content here" className="w-full min-h-[140px] border rounded px-2 py-2"></textarea>
+            <textarea aria-label="Csv text" name="csvText" placeholder="Or paste CSV content here" className="w-full min-h-[140px] border rounded px-2 py-2"></textarea>
           </div>
           <Button type="submit" variant="outline">Import Pasted CSV</Button>
         </form>
@@ -207,7 +207,7 @@ export default async function AdminExercisesPage({ searchParams }: PageProps) {
           <tbody>
             {items.map(ex => (
               <tr key={ex.id} className="border-t align-top">
-                <td className="px-3 py-2"><input type="checkbox" name="ids" value={ex.id} /></td>
+                <td className="px-3 py-2"><input aria-label="Ids" type="checkbox" name="ids" value={ex.id} /></td>
                 <td className="px-3 py-2 font-medium">{ex.name}</td>
                 <td className="px-3 py-2">{ex.category}</td>
                 <td className="px-3 py-2">{ex.difficulty}</td>
@@ -220,24 +220,24 @@ export default async function AdminExercisesPage({ searchParams }: PageProps) {
                 <td className="px-3 py-2 space-y-2">
                   <form action={updateExerciseAction} className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <input type="hidden" name="id" value={ex.id} />
-                    <Input name="name" defaultValue={ex.name} />
-                    <Input name="category" defaultValue={ex.category} />
-                    <select name="difficulty" defaultValue={ex.difficulty} className="border rounded px-2 py-2">
+                    <Input aria-label="Name" name="name" defaultValue={ex.name} />
+                    <Input aria-label="Category" name="category" defaultValue={ex.category} />
+                    <select aria-label="Difficulty" name="difficulty" defaultValue={ex.difficulty} className="border rounded px-2 py-2">
                       {DIFFICULTIES.map(d => (<option key={d} value={d}>{d}</option>))}
                     </select>
-                    <Input name="muscleGroups" defaultValue={ex.muscleGroups.join(', ')} />
-                    <Input name="equipment" defaultValue={ex.equipment.join(', ')} />
-                    <label className="flex items-center gap-2"><input type="checkbox" name="isActive" defaultChecked={ex.isActive} /> Active</label>
-                    <label className="flex items-center gap-2"><input type="checkbox" name="curated" defaultChecked={!!ex.curated} /> Curated</label>
-                    <Input name="bodyPart" defaultValue={ex.bodyPart || ''} placeholder="Body part" />
-                    <Input name="movementPattern" defaultValue={ex.movementPattern || ''} placeholder="Movement pattern" />
-                    <Input name="type" defaultValue={ex.type || ''} placeholder="Type" />
-                    <Input name="tags" defaultValue={(ex.tags || []).join(', ')} placeholder="Tags" />
-                    <Input name="aliasNames" defaultValue={(ex.aliasNames || []).join(', ')} placeholder="Alias names" />
-                    <Input name="imageUrl" defaultValue={ex.imageUrl ?? ''} placeholder="Image URL" />
-                    <Input name="videoUrl" defaultValue={ex.videoUrl ?? ''} placeholder="Video URL" />
-                    <textarea name="instructions" defaultValue={ex.instructions ?? ''} className="border rounded px-2 py-2 min-h-[60px]" />
-                    <textarea name="safetyNotes" defaultValue={ex.safetyNotes ?? ''} className="border rounded px-2 py-2 min-h-[60px]" />
+                    <Input aria-label="Muscle groups" name="muscleGroups" defaultValue={ex.muscleGroups.join(', ')} />
+                    <Input aria-label="Equipment" name="equipment" defaultValue={ex.equipment.join(', ')} />
+                    <label className="flex items-center gap-2"><input aria-label="Is active" type="checkbox" name="isActive" defaultChecked={ex.isActive} /> Active</label>
+                    <label className="flex items-center gap-2"><input aria-label="Curated" type="checkbox" name="curated" defaultChecked={!!ex.curated} /> Curated</label>
+                    <Input aria-label="Body part" name="bodyPart" defaultValue={ex.bodyPart || ''} placeholder="Body part" />
+                    <Input aria-label="Movement pattern" name="movementPattern" defaultValue={ex.movementPattern || ''} placeholder="Movement pattern" />
+                    <Input aria-label="Type" name="type" defaultValue={ex.type || ''} placeholder="Type" />
+                    <Input aria-label="Tags" name="tags" defaultValue={(ex.tags || []).join(', ')} placeholder="Tags" />
+                    <Input aria-label="Alias names" name="aliasNames" defaultValue={(ex.aliasNames || []).join(', ')} placeholder="Alias names" />
+                    <Input aria-label="Image url" name="imageUrl" defaultValue={ex.imageUrl ?? ''} placeholder="Image URL" />
+                    <Input aria-label="Video url" name="videoUrl" defaultValue={ex.videoUrl ?? ''} placeholder="Video URL" />
+                    <textarea aria-label="Instructions" name="instructions" defaultValue={ex.instructions ?? ''} className="border rounded px-2 py-2 min-h-[60px]" />
+                    <textarea aria-label="Safety notes" name="safetyNotes" defaultValue={ex.safetyNotes ?? ''} className="border rounded px-2 py-2 min-h-[60px]" />
                     <div className="col-span-full">
                       <Button type="submit" size="sm">Save</Button>
                     </div>

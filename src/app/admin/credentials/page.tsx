@@ -87,13 +87,13 @@ export default async function CredentialsPage({ searchParams }: PageProps) {
 
       {/* Filters */}
       <form className="flex items-center gap-2 flex-wrap" action="/admin/credentials" method="get">
-        <Input
+        <Input aria-label="Q"
           name="q"
           placeholder="Search by name or email"
           defaultValue={q}
           className="w-64"
         />
-        <select
+        <select aria-label="Status"
           name="status"
           defaultValue={status}
           className="border rounded px-3 py-2"

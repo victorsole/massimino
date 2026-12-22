@@ -351,15 +351,15 @@ export async function GET() {
       });
 
       if (trainerProfile) {
-        // Get upcoming appointments
-        const upcomingAppointments = await prisma.appointments.count({
+        // Meetings hosted in the next 7 days
+        const upcomingAppointments = await prisma.live_workout_sessions.count({
           where: {
-            trainerId: trainerProfile.id,
+            trainerId: session.user.id,
+            isActive: true,
             scheduledAt: {
               gte: new Date(),
               lte: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // Next 7 days
-            },
-            status: { in: ['SCHEDULED', 'CONFIRMED'] }
+            }
           }
         });
 

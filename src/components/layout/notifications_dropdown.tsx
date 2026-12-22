@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Bell, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Bell, Calendar, Dumbbell, MessageCircle, TrendingUp, Trophy, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Notification {
@@ -12,6 +13,14 @@ interface Notification {
   status: string;
   createdAt: string;
   readAt?: string | null;
+  data?: { roomId?: string; meetingId?: string } | null;
+}
+
+/** The page a notification is about, if there is one. */
+function pageOf({ type, data }: Notification): string | null {
+  if (type === 'SESSION_INVITE' && data?.meetingId) return '/meetings';
+  if (type === 'MESSAGE') return data?.roomId ? `/messages?room=${data.roomId}` : '/messages';
+  return null;
 }
 
 interface NotificationsDropdownProps {
@@ -19,16 +28,16 @@ interface NotificationsDropdownProps {
 }
 
 export function NotificationsDropdown({ userId }: NotificationsDropdownProps) {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // On arrival too, so the bell shows the count before it is opened
   useEffect(() => {
-    if (isOpen && userId) {
-      fetchNotifications();
-    }
+    if (userId) fetchNotifications();
   }, [isOpen, userId]);
 
   useEffect(() => {
@@ -52,8 +61,7 @@ export function NotificationsDropdown({ userId }: NotificationsDropdownProps) {
         const data = await response.json();
         setNotifications(data.notifications || []);
 
-        const unread = data.notifications?.filter((n: Notification) => !n.readAt).length || 0;
-        setUnreadCount(unread);
+        setUnreadCount(data.unreadCount ?? 0);
       }
     } catch (error) {
       console.error('Failed to fetch notifications:', error);
@@ -104,20 +112,21 @@ export function NotificationsDropdown({ userId }: NotificationsDropdownProps) {
     }
   };
 
+  const icon = 'h-4 w-4 mt-0.5 text-gray-600';
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'MESSAGE':
-        return '💬';
+        return <MessageCircle className={icon} aria-hidden="true" />;
       case 'WORKOUT_REMINDER':
-        return '💪';
+        return <Dumbbell className={icon} aria-hidden="true" />;
       case 'SESSION_INVITE':
-        return '📅';
+        return <Calendar className={icon} aria-hidden="true" />;
       case 'PROGRESS_UPDATE':
-        return '📈';
+        return <TrendingUp className={icon} aria-hidden="true" />;
       case 'ACHIEVEMENT':
-        return '🏆';
+        return <Trophy className={icon} aria-hidden="true" />;
       default:
-        return '🔔';
+        return <Bell className={icon} aria-hidden="true" />;
     }
   };
 
@@ -172,6 +181,11 @@ export function NotificationsDropdown({ userId }: NotificationsDropdownProps) {
                     onClick={() => {
                       if (!notification.readAt) {
                         markAsRead(notification.id);
+                      }
+                      const page = pageOf(notification);
+                      if (page) {
+                        setIsOpen(false);
+                        router.push(page);
                       }
                     }}
                   >

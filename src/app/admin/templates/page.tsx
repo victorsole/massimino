@@ -120,20 +120,20 @@ export default async function AdminTemplatesPage({ searchParams }: PageProps) {
 
         {/* Search and Filters */}
         <form className="flex items-center gap-2 flex-wrap" action="/admin/templates" method="get">
-          <Input name="q" placeholder="Search templates" defaultValue={q} className="w-64" />
+          <Input aria-label="Q" name="q" placeholder="Search templates" defaultValue={q} className="w-64" />
           <input type="hidden" name="type" value={templateType} />
 
-          <select name="category" defaultValue={urlParams?.category || ''} className="border rounded px-2 py-2">
+          <select aria-label="Category" name="category" defaultValue={urlParams?.category || ''} className="border rounded px-2 py-2">
             <option value="">All categories</option>
             {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
 
-          <select name="difficulty" defaultValue={urlParams?.difficulty || ''} className="border rounded px-2 py-2">
+          <select aria-label="Difficulty" name="difficulty" defaultValue={urlParams?.difficulty || ''} className="border rounded px-2 py-2">
             <option value="">All difficulties</option>
             {DIFFICULTIES.map(d => <option key={d} value={d}>{d}</option>)}
           </select>
 
-          <select name="active" defaultValue={isActive === undefined ? '' : String(isActive)} className="border rounded px-2 py-2">
+          <select aria-label="Active" name="active" defaultValue={isActive === undefined ? '' : String(isActive)} className="border rounded px-2 py-2">
             <option value="">All statuses</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
@@ -166,29 +166,29 @@ export default async function AdminTemplatesPage({ searchParams }: PageProps) {
             </CardHeader>
             <CardContent>
               <form action={createWorkoutTemplateAction} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <Input name="name" placeholder="Template Name" required />
-                <Input name="category" placeholder="Category" list="categories" />
+                <Input aria-label="Name" name="name" placeholder="Template Name" required />
+                <Input aria-label="Category" name="category" placeholder="Category" list="categories" />
                 <datalist id="categories">
                   {CATEGORIES.map(c => <option key={c} value={c} />)}
                 </datalist>
 
-                <select name="difficulty" className="border rounded px-2 py-2" required>
+                <select aria-label="Difficulty" name="difficulty" className="border rounded px-2 py-2" required>
                   {DIFFICULTIES.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
 
-                <Input name="duration" placeholder="Duration (e.g., 45 minutes)" />
-                <Input name="equipment" placeholder="Equipment (comma-separated)" />
-                <Input name="price" type="number" step="0.01" placeholder="Price (optional)" />
+                <Input aria-label="Duration" name="duration" placeholder="Duration (e.g., 45 minutes)" />
+                <Input aria-label="Equipment" name="equipment" placeholder="Equipment (comma-separated)" />
+                <Input aria-label="Price" name="price" type="number" step="0.01" placeholder="Price (optional)" />
 
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" name="isPublic" />
+                    <input aria-label="Is public" type="checkbox" name="isPublic" />
                     <span className="text-sm">Public Template</span>
                   </label>
                 </div>
 
                 <div className="col-span-full">
-                  <textarea
+                  <textarea aria-label="Description"
                     name="description"
                     placeholder="Template Description"
                     className="w-full border rounded px-2 py-2 min-h-[80px]"
@@ -248,20 +248,20 @@ export default async function AdminTemplatesPage({ searchParams }: PageProps) {
                           <div className="space-y-2">
                             <form action={updateWorkoutTemplateAction} className="grid grid-cols-2 gap-2">
                               <input type="hidden" name="id" value={template.id} />
-                              <Input name="name" defaultValue={template.name} className="text-xs" />
-                              <Input name="category" defaultValue={template.category || ''} className="text-xs" />
-                              <select name="difficulty" defaultValue={template.difficulty} className="border rounded px-1 py-1 text-xs">
+                              <Input aria-label="Name" name="name" defaultValue={template.name} className="text-xs" />
+                              <Input aria-label="Category" name="category" defaultValue={template.category || ''} className="text-xs" />
+                              <select aria-label="Difficulty" name="difficulty" defaultValue={template.difficulty} className="border rounded px-1 py-1 text-xs">
                                 {DIFFICULTIES.map(d => <option key={d} value={d}>{d}</option>)}
                               </select>
-                              <Input name="duration" defaultValue={template.duration || ''} className="text-xs" />
-                              <Input name="price" defaultValue={template.price || ''} type="number" step="0.01" className="text-xs" />
+                              <Input aria-label="Duration" name="duration" defaultValue={template.duration || ''} className="text-xs" />
+                              <Input aria-label="Price" name="price" defaultValue={template.price || ''} type="number" step="0.01" className="text-xs" />
                               <div className="flex gap-1">
                                 <label className="flex items-center text-xs">
-                                  <input type="checkbox" name="isPublic" defaultChecked={template.isPublic} className="mr-1" />
+                                  <input aria-label="Is public" type="checkbox" name="isPublic" defaultChecked={template.isPublic} className="mr-1" />
                                   Public
                                 </label>
                                 <label className="flex items-center text-xs">
-                                  <input type="checkbox" name="isActive" defaultChecked={template.isActive} className="mr-1" />
+                                  <input aria-label="Is active" type="checkbox" name="isActive" defaultChecked={template.isActive} className="mr-1" />
                                   Active
                                 </label>
                               </div>
@@ -293,25 +293,25 @@ export default async function AdminTemplatesPage({ searchParams }: PageProps) {
             </CardHeader>
             <CardContent>
               <form action={createProgramTemplateAction} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <Input name="name" placeholder="Program Name" required />
-                <Input name="category" placeholder="Category" list="categories" />
-                <Input name="duration" placeholder="Duration (e.g., 12 weeks)" required />
+                <Input aria-label="Name" name="name" placeholder="Program Name" required />
+                <Input aria-label="Category" name="category" placeholder="Category" list="categories" />
+                <Input aria-label="Duration" name="duration" placeholder="Duration (e.g., 12 weeks)" required />
 
-                <select name="difficulty" className="border rounded px-2 py-2" required>
+                <select aria-label="Difficulty" name="difficulty" className="border rounded px-2 py-2" required>
                   {DIFFICULTIES.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
 
-                <Input name="price" type="number" step="0.01" placeholder="Price (optional)" />
+                <Input aria-label="Price" name="price" type="number" step="0.01" placeholder="Price (optional)" />
 
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" name="isPublic" />
+                    <input aria-label="Is public" type="checkbox" name="isPublic" />
                     <span className="text-sm">Public Program</span>
                   </label>
                 </div>
 
                 <div className="col-span-full">
-                  <textarea
+                  <textarea aria-label="Description"
                     name="description"
                     placeholder="Program Description"
                     className="w-full border rounded px-2 py-2 min-h-[80px]"
@@ -371,20 +371,20 @@ export default async function AdminTemplatesPage({ searchParams }: PageProps) {
                           <div className="space-y-2">
                             <form action={updateProgramTemplateAction} className="grid grid-cols-2 gap-2">
                               <input type="hidden" name="id" value={template.id} />
-                              <Input name="name" defaultValue={template.name} className="text-xs" />
-                              <Input name="category" defaultValue={template.category || ''} className="text-xs" />
-                              <Input name="duration" defaultValue={template.duration} className="text-xs" />
-                              <select name="difficulty" defaultValue={template.difficulty} className="border rounded px-1 py-1 text-xs">
+                              <Input aria-label="Name" name="name" defaultValue={template.name} className="text-xs" />
+                              <Input aria-label="Category" name="category" defaultValue={template.category || ''} className="text-xs" />
+                              <Input aria-label="Duration" name="duration" defaultValue={template.duration} className="text-xs" />
+                              <select aria-label="Difficulty" name="difficulty" defaultValue={template.difficulty} className="border rounded px-1 py-1 text-xs">
                                 {DIFFICULTIES.map(d => <option key={d} value={d}>{d}</option>)}
                               </select>
-                              <Input name="price" defaultValue={template.price || ''} type="number" step="0.01" className="text-xs" />
+                              <Input aria-label="Price" name="price" defaultValue={template.price || ''} type="number" step="0.01" className="text-xs" />
                               <div className="flex gap-1">
                                 <label className="flex items-center text-xs">
-                                  <input type="checkbox" name="isPublic" defaultChecked={template.isPublic} className="mr-1" />
+                                  <input aria-label="Is public" type="checkbox" name="isPublic" defaultChecked={template.isPublic} className="mr-1" />
                                   Public
                                 </label>
                                 <label className="flex items-center text-xs">
-                                  <input type="checkbox" name="isActive" defaultChecked={template.isActive} className="mr-1" />
+                                  <input aria-label="Is active" type="checkbox" name="isActive" defaultChecked={template.isActive} className="mr-1" />
                                   Active
                                 </label>
                               </div>

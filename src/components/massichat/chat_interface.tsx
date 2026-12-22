@@ -812,6 +812,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
             <button
               onClick={sendMessage}
               disabled={loading}
+              aria-label="Send message"
               className={`w-10 h-10 flex items-center justify-center rounded-xl transition-all flex-shrink-0 ${
                 input.trim()
                   ? 'bg-[#2b5069] text-white hover:bg-brand-primary-dark shadow-sm'
