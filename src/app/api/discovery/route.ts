@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
         // Check profile visibility
         if (user.role === 'ADMIN' && user.name === SYSTEM_ACCOUNT_NAME) return false
         const visibility = effectiveVisibility(user)
-        if (visibility === 'TRAINERS_ONLY') return session.user.role === 'TRAINER' || session.user.role === 'ADMIN'
+        if (visibility === 'TRAINERS_ONLY') return session.user.role === 'ADMIN' || (session.user.role === 'TRAINER' && session.user.trainerVerified)
         return visibility === 'PUBLIC'
       })
       .map(user => {

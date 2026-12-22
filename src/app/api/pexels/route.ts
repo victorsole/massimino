@@ -5,7 +5,8 @@ const PEXELS_BASE_URL = 'https://api.pexels.com/v1';
 
 export async function GET(request: NextRequest) {
   if (!PEXELS_API_KEY) {
-    return NextResponse.json({ error: 'Pexels API key not configured' }, { status: 500 });
+    // Optional: without a key the pages show their own pictures
+    return NextResponse.json({ photos: [], total_results: 0 });
   }
 
   const { searchParams } = new URL(request.url);

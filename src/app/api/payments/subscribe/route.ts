@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
+import { ownUrl } from '@/lib/own_url';
 import { createSubscriptionCheckout } from '@/core/integrations/stripe';
 
 // ============================================================================
@@ -21,7 +22,9 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { subscriptionId, redirectUrl } = body;
+    const { subscriptionId } = body;
+    // The person comes back to a page of this site, never to an address someone else chose
+    const redirectUrl = ownUrl(body.redirectUrl);
 
     if (!subscriptionId || !redirectUrl) {
       return NextResponse.json(
@@ -48,6 +51,18 @@ export async function POST(request: NextRequest) {
         { error: 'Subscription plan has no Stripe price configured' },
         { status: 400 }
       );
+    }
+
+    if (subscription.trainerId === session.user.id) {
+      return NextResponse.json({ error: 'This is your own plan' }, { status: 400 });
+    }
+    // Paying twice for the same plan would start a second Stripe subscription
+    const current = await prisma.trainer_subscription_active.findUnique({
+      where: { subscriptionId_clientId: { subscriptionId, clientId: session.user.id } },
+      select: { status: true },
+    });
+    if (current?.status === 'ACTIVE') {
+      return NextResponse.json({ error: 'You already have this plan' }, { status: 409 });
     }
 
     // Look up the trainer's Stripe Connect account

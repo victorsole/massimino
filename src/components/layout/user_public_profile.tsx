@@ -509,10 +509,10 @@ export function UserPublicProfile({
                   </Link>
                 </Button>
               )}
-              {profile.role === 'TRAINER' && profile.trainerVerified && (
+              {profile.role === 'TRAINER' && (
                 <Button size="sm" variant="outline" asChild>
                   <Link href={`/trainer/${profile.id}`}>
-                    View Services
+                    Coaching and plans
                   </Link>
                 </Button>
               )}

@@ -1053,12 +1053,12 @@ function WorkoutLogPageContent() {
     const name: string = ex.exerciseName || ex.exercises?.name || '';
     // "Standing balance on one foot (3x15 sec)": the part in brackets is not the name
     const plain = name.replace(/\(.*?\)/g, '').trim().toLowerCase();
-    const known = exercises.map((e) => ({ e, n: (e.name || '').toLowerCase() })).filter(({ n }) => n.length > 0);
-    const found = ex.exerciseName
-      ? (known.find(({ n }) => n === name.toLowerCase() || n === plain)
-        ?? known.find(({ n }) => plain.length > 3 && n.length > 3 && (n.includes(plain) || plain.includes(n))))?.e
-      : ex.exercises;
-    const reps = String(ex.repsMin || ex.repsMax || '').match(/\d+/)?.[0] ?? '';
+    // Exactly the same exercise, never a similar name: "Walking" is not "Walking Lunge"
+    const same = (n: string) => n.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^\p{L}\p{N}]/gu, '').replace(/s$/, '');
+    const found = ex.exerciseName ? exercises.find((e) => same(e.name || '') === same(name)) : ex.exercises;
+    // "6-8" gives 6; "20 min" is not a number of repetitions
+    const dose = String(ex.repsMin || ex.repsMax || '');
+    const reps = /\d\s*(s|sec|min|m|km|rounds|breaths)\b/i.test(dose) ? '' : dose.match(/\d+/)?.[0] ?? '';
 
     setIsAddingEntry(true);
     if (found) {

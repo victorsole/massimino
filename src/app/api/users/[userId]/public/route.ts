@@ -20,7 +20,8 @@ import { canMessage } from '@/services/messaging/can_message'
 function canViewProfile(
   user: any,
   viewerId: string | null,
-  viewerRole: string | null
+  viewerRole: string | null,
+  viewerVerified: boolean
 ): boolean {
   // Admins can view all profiles
   if (viewerRole === 'ADMIN') return true
@@ -30,7 +31,7 @@ function canViewProfile(
     case 'PUBLIC':
       return true
     case 'TRAINERS_ONLY':
-      return viewerRole === 'TRAINER'
+      return viewerRole === 'TRAINER' && viewerVerified
     case 'CONNECTIONS_ONLY':
       // If viewer is authenticated, allow (connection check would be more complex)
       return viewerId !== null
@@ -267,7 +268,7 @@ export async function GET(
     }
 
     // 6. Privacy check: Can viewer see this profile?
-    if (!canViewProfile(user, effectiveViewerId, effectiveViewerRole)) {
+    if (!canViewProfile(user, effectiveViewerId, effectiveViewerRole, isOwnerPreview ? true : session?.user?.trainerVerified === true)) {
       if (isOwnerPreview) {
         // Owner preview: return helpful message instead of 403
         const viewerLabel = previewAs === 'anonymous' ? 'an anonymous visitor'

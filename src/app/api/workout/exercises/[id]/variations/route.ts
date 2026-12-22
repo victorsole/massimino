@@ -3,6 +3,7 @@
  * Handles CRUD operations for exercise variations
  */
 
+import { mayEditLibrary } from '@/services/trainer/library_access';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
@@ -56,9 +57,9 @@ export async function POST(
     }
 
     // Check if user is a trainer or admin
-    if (session.user.role !== UserRole.TRAINER && session.user.role !== UserRole.ADMIN) {
+    if (!mayEditLibrary(session.user)) {
       return NextResponse.json(
-        { error: 'Only trainers and admins can create exercise variations' },
+        { error: 'Only verified trainers and admins can create exercise variations' },
         { status: 403 }
       );
     }

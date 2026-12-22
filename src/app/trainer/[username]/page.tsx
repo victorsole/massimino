@@ -9,11 +9,16 @@ import { Button } from '@/components/ui/button';
 import { prisma } from '@/core/database';
 import { effectiveVisibility } from '@/lib/profile_visibility';
 import { UserRole } from '@prisma/client';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/core';
+import { TrainerOffers } from '@/components/coaching/trainer_offers';
+import { coachingState, trainerOffers } from '@/services/coaching/offers';
 
 interface TrainerPageProps {
   params: {
     username: string;
   };
+  searchParams?: { success?: string; canceled?: string };
 }
 
 async function getTrainerByUsername(username: string) {
@@ -98,7 +103,7 @@ export async function generateMetadata({ params }: TrainerPageProps): Promise<Me
   };
 }
 
-export default async function TrainerPage({ params }: TrainerPageProps) {
+export default async function TrainerPage({ params, searchParams }: TrainerPageProps) {
   const trainer = await getTrainerByUsername(params.username);
 
   if (!trainer) {
@@ -108,14 +113,20 @@ export default async function TrainerPage({ params }: TrainerPageProps) {
   const trainerName = trainer.name || 'Professional Trainer';
   const initials = trainerName.split(' ').map((n: string) => n[0]).join('').toUpperCase();
 
+  const session = await getServerSession(authOptions);
+  const [state, offers] = await Promise.all([
+    coachingState(session?.user?.id, trainer.id),
+    trainerOffers(trainer.id),
+  ]);
+
   // Fetch derived data: owned teams and recent workout logs
   let ownedTeams: any[] = [];
   let workoutLogs: any[] = [];
 
   try {
     [ownedTeams, workoutLogs] = await Promise.all([
-      prisma.teams.findMany({ where: { trainerId: trainer.id }, select: { id: true, name: true, _count: { select: { team_members: true } } } }),
-      prisma.workout_log_entries.findMany({ where: { userId: trainer.id }, select: { id: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 30 })
+      prisma.teams.findMany({ where: { trainerId: trainer.id, isActive: true, visibility: 'PUBLIC' }, select: { id: true, name: true, _count: { select: { team_members: true } } } }),
+      prisma.workout_log_entries.findMany({ where: { userId: trainer.id, date: { gte: new Date(Date.now() - 30 * 86_400_000) } }, select: { date: true }, distinct: ['date'] })
     ])
   } catch (error) {
     // Database unavailable during build - use empty arrays
@@ -123,7 +134,7 @@ export default async function TrainerPage({ params }: TrainerPageProps) {
   }
 
   // Calculate workout consistency (percentage of days with workouts in last 30 days)
-  const workoutConsistency = Math.round((workoutLogs.length / 30) * 100);
+  const workoutConsistency = Math.min(100, Math.round((new Set(workoutLogs.map((log) => new Date(log.date).toDateString())).size / 30) * 100));
 
   // Calculate total team members across all teams
   const totalTeamMembers = ownedTeams.reduce((total: number, team: any) => total + team._count.team_members, 0);
@@ -187,6 +198,17 @@ export default async function TrainerPage({ params }: TrainerPageProps) {
           </CardContent>
         </Card>
 
+        {searchParams?.success === 'true' && (
+          <p role="status" className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">
+            Thank you. Your payment has gone through.
+          </p>
+        )}
+        {searchParams?.canceled === 'true' && (
+          <p role="status" className="mb-6 rounded-lg border bg-card p-4 text-gray-700">The payment was cancelled. Nothing has been charged.</p>
+        )}
+
+        <TrainerOffers trainerId={trainer.id} trainerName={trainerName} state={state} offers={offers} />
+
         {/* Bio Section */}
         {trainer.trainerBio && (
           <Card className="mb-6 border-0 shadow-lg">
@@ -221,7 +243,7 @@ export default async function TrainerPage({ params }: TrainerPageProps) {
                 <span className="text-2xl font-bold text-slate-900">{totalTeamMembers}</span>
               </div>
               <p className="text-slate-600 text-sm">Team Members</p>
-              <p className="text-xs text-slate-500 mt-1">Across {ownedTeams.length} teams</p>
+              <p className="text-xs text-slate-500 mt-1">Across {ownedTeams.length} {ownedTeams.length === 1 ? 'team' : 'teams'}</p>
             </CardContent>
           </Card>
 
@@ -270,7 +292,7 @@ export default async function TrainerPage({ params }: TrainerPageProps) {
                   <div key={team.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                     <div>
                       <h3 className="font-semibold text-slate-900">{team.name}</h3>
-                      <p className="text-sm text-slate-600">{team._count.team_members} members</p>
+                      <p className="text-sm text-slate-600">{team._count.team_members} {team._count.team_members === 1 ? 'member' : 'members'}</p>
                     </div>
                   </div>
                 ))}
@@ -314,11 +336,12 @@ export default async function TrainerPage({ params }: TrainerPageProps) {
         )}
 
         {/* Call to Action */}
+        {state === 'visitor' && (
         <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-600 to-purple-600 text-white">
           <CardContent className="pt-6 text-center">
             <h2 className="text-2xl font-bold mb-2">Ready to Train Safely?</h2>
             <p className="mb-4 text-blue-100">
-              Join Massimino's safety-first fitness community and train with verified professionals like {trainerName}.
+              Join Massimino's safety-first fitness community and train with {trainerName}.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
@@ -326,7 +349,7 @@ export default async function TrainerPage({ params }: TrainerPageProps) {
                 className="bg-white text-blue-600 hover:bg-blue-50"
                 asChild
               >
-                <a href="https://massimino.fitness/login">
+                <a href={`/signup?callbackUrl=${encodeURIComponent(`/trainer/${params.username}`)}`}>
                   Join Massimino
                 </a>
               </Button>
@@ -336,21 +359,22 @@ export default async function TrainerPage({ params }: TrainerPageProps) {
                 className="border-white text-white hover:bg-white hover:text-blue-600"
                 asChild
               >
-                <a href="https://massimino.fitness">
+                <a href="/">
                   Learn More
                 </a>
               </Button>
             </div>
           </CardContent>
         </Card>
+        )}
 
         {/* Footer */}
         <div className="text-center mt-8 pt-6 border-t border-slate-200">
           <p className="text-slate-500 text-sm">
-            🛡️ <strong>Massimino</strong> - The Safety-First Fitness Community
+            <strong>Massimino</strong> - The Safety-First Fitness Community
           </p>
-          <p className="text-slate-400 text-xs mt-1">
-            Verified trainers • Anti-creep protection • Professional standards
+          <p className="text-slate-600 text-xs mt-1">
+            {trainer.trainerVerified ? 'Verified trainer • ' : ''}Anti-creep protection • Professional standards
           </p>
         </div>
       </div>

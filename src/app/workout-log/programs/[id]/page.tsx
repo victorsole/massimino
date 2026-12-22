@@ -449,16 +449,32 @@ function transformApiResponse(apiData: any): {
       }
 
       // Add resistance training section
-      if (structure.resistance?.exercises) {
+      const resistance = structure.resistance_training ?? structure.resistance;
+      if (resistance?.exercises) {
         sections.push({
           section_name: 'Resistance Training',
-          description: structure.resistance.category || '',
-          exercises: structure.resistance.exercises.map((ex: any) => ({
+          description: resistance.category || '',
+          exercises: resistance.exercises.map((ex: any) => ({
             exercise_name: ex.exercise_name,
             sets: ex.sets || 3,
             reps: ex.reps,
             tempo: ex.tempo,
             rest_seconds: ex.rest_seconds || 90,
+            notes: ex.notes || '',
+          })),
+        });
+      }
+
+      if (structure.athletes_choice?.exercises?.length) {
+        sections.push({
+          section_name: "Athlete's Choice",
+          description: '',
+          exercises: structure.athletes_choice.exercises.map((ex: any) => ({
+            exercise_name: ex.exercise_name,
+            sets: ex.sets || 1,
+            reps: ex.reps,
+            tempo: ex.tempo,
+            rest_seconds: ex.rest_seconds || 60,
             notes: ex.notes || '',
           })),
         });

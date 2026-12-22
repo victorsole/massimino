@@ -4,6 +4,7 @@
  * Comprehensive query functions for workout tracking and management
  */
 
+import { withProgrammeText, withProgrammeTexts } from '@/services/workout/programme_text';
 import crypto from 'crypto';
 import { prisma } from './client';
 import type {
@@ -1665,7 +1666,7 @@ export async function getTrainingPrograms(filters: any = {}) {
     where.price = { gte: min, lte: max };
   }
 
-  return prisma.program_templates.findMany({
+  return withProgrammeTexts(await prisma.program_templates.findMany({
     where,
     include: {
       users: {
@@ -1678,14 +1679,14 @@ export async function getTrainingPrograms(filters: any = {}) {
     },
     orderBy: { rating: 'desc' },
     take: filters.limit || 20
-  });
+  }));
 }
 
 /**
  * Get training program by ID
  */
 export async function getTrainingProgramById(id: string) {
-  return prisma.program_templates.findUnique({
+  const program = await prisma.program_templates.findUnique({
     where: { id },
     include: {
       users: {
@@ -1713,6 +1714,7 @@ export async function getTrainingProgramById(id: string) {
       }
     }
   });
+  return program && withProgrammeText(program);
 }
 
 /**
@@ -1783,7 +1785,7 @@ export async function deleteTrainingProgram(id: string) {
  * Get user's programs
  */
 export async function getMyPrograms(userId: string) {
-  return prisma.program_templates.findMany({
+  return withProgrammeTexts(await prisma.program_templates.findMany({
     where: { createdBy: userId, isActive: true },
     include: {
       program_weeks: { orderBy: { weekNumber: 'asc' } },
@@ -1792,14 +1794,14 @@ export async function getMyPrograms(userId: string) {
       }
     },
     orderBy: { createdAt: 'desc' }
-  });
+  }));
 }
 
 /**
  * Search training programs
  */
 export async function searchTrainingPrograms(query: string, options: any = {}) {
-  return prisma.program_templates.findMany({
+  return withProgrammeTexts(await prisma.program_templates.findMany({
     where: {
       isActive: true,
       ...(options.publicOnly && { isPublic: true }),
@@ -1819,14 +1821,14 @@ export async function searchTrainingPrograms(query: string, options: any = {}) {
     },
     orderBy: { rating: 'desc' },
     take: options.limit || 20
-  });
+  }));
 }
 
 /**
  * Get user program subscriptions
  */
 export async function getUserProgramSubscriptions(userId: string) {
-  return prisma.program_subscriptions.findMany({
+  const subscriptions = await prisma.program_subscriptions.findMany({
     where: { userId, isActive: true },
     include: {
       program_templates: {
@@ -1882,6 +1884,7 @@ export async function getUserProgramSubscriptions(userId: string) {
       { startDate: 'desc' }
     ]
   });
+  return subscriptions.map((s) => ({ ...s, program_templates: withProgrammeText(s.program_templates) }));
 }
 
 /**

@@ -244,7 +244,7 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <Label htmlFor="allowTrainerMessages" className="font-medium">Allow Trainer Messages</Label>
-                <p className="text-sm text-gray-500">Trainers can send you messages</p>
+                <p className="text-sm text-gray-500">Verified trainers can send you messages</p>
               </div>
               <Switch
                 id="allowTrainerMessages"

@@ -42,12 +42,12 @@ Massimino maintains a strict zero-tolerance policy against:
 - You may not create multiple accounts or impersonate others
 
 ### 3.2 Account Types
-**Fitness Professional Accounts:** For certified trainers, nutritionists, coaches, and other fitness professionals
+**Fitness Professional Accounts:** For trainers, nutritionists, coaches, and other fitness professionals
 **Enthusiast Accounts:** For gym-goers, fitness enthusiasts, and those seeking fitness guidance
 **Business Accounts:** For gyms, supplement companies, and fitness-related businesses
 
 ### 3.3 Professional Verification
-Fitness professionals must provide valid certification or credentials for verification before accessing professional features.
+Anyone may create a trainer account. Trainers can send a valid certificate for review; only accounts whose certificate has been approved show the "Verified" badge. An account without that badge has not been checked by Massimino.
 
 ## 4. COMMUNITY GUIDELINES AND ACCEPTABLE USE
 

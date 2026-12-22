@@ -214,7 +214,7 @@ export default function SettingsPage() {
   const notificationItems = [
     { key: 'safetyAlerts' as const, label: 'Safety Alerts', desc: 'Get told about safety issues that affect your account' },
     { key: 'moderationNotifications' as const, label: 'Moderation Updates', desc: 'Get told when content you posted or reported is reviewed' },
-    { key: 'allowTrainerMessages' as const, label: 'Trainer Messages', desc: 'Allow trainers to send you messages' },
+    { key: 'allowTrainerMessages' as const, label: 'Trainer Messages', desc: 'Allow verified trainers to send you messages' },
     { key: 'allowGroupMessages' as const, label: 'Group Messages', desc: 'Allow messages from group chats' },
     { key: 'allowDirectMessages' as const, label: 'Direct Messages', desc: 'Allow direct messages from anyone' },
   ];
@@ -223,7 +223,7 @@ export default function SettingsPage() {
     { key: 'showOnlineStatus' as const, label: 'Show Online Status', desc: 'Let others see when you are online' },
     { key: 'showLastSeen' as const, label: 'Show Last Seen', desc: 'Display when you were last active' },
     { key: 'autoBlockFlaggedUsers' as const, label: 'Auto-block Flagged Users', desc: 'Automatically block flagged accounts' },
-    { key: 'requireVerifiedTrainers' as const, label: 'Verified Trainers Only', desc: 'Only allow verified trainers to contact you' },
+    { key: 'requireVerifiedTrainers' as const, label: 'Verified Trainers Only', desc: 'Only accept coaching from verified trainers' },
   ];
 
   return (

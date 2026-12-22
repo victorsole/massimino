@@ -1,5 +1,6 @@
 import { nanoid } from 'nanoid'
 import type { Prisma } from '@prisma/client'
+import { linkAthlete } from './link_athlete'
 
 /**
  * An invited person becomes the coach's athlete: the link, the coach's counters and points,
@@ -16,31 +17,17 @@ export async function joinCoach(
   })
   if (!profile) throw new Error('Trainer profile not found')
 
-  const now = new Date()
   await tx.athlete_invitations.update({
     where: { id: invitation.id },
-    data: { status: 'ACCEPTED', acceptedAt: now },
+    data: { status: 'ACCEPTED', acceptedAt: new Date() },
   })
 
-  const pair = { trainerId: profile.id, clientId: athlete.id }
-  const existing = await tx.trainer_clients.findUnique({
-    where: { trainerId_clientId: pair },
-    select: { id: true, status: true },
-  })
-  if (existing?.status === 'ACTIVE') return
-
-  const link = { status: 'ACTIVE' as const, startDate: now, endDate: null, source: 'INVITATION' as const, invitationId: invitation.id, updatedAt: now }
-  if (existing) await tx.trainer_clients.update({ where: { id: existing.id }, data: link })
-  else await tx.trainer_clients.create({ data: { id: nanoid(), ...pair, ...link, goals: [] } })
-
-  await tx.trainer_profiles.update({
-    where: { id: profile.id },
-    data: { activeClients: { increment: 1 }, ...(!existing && { totalClients: { increment: 1 } }) },
-  })
+  const link = await linkAthlete(tx, profile.id, athlete.id, { source: 'INVITATION', invitationId: invitation.id })
+  if (link === 'already') return
 
   const who = athlete.name || athlete.email
   // Points for a first time only. They belong to the coach's user, not to the trainer profile.
-  if (!existing) {
+  if (link === 'new') {
     await tx.trainer_points.create({
       data: {
         trainerId: invitation.trainerId,
@@ -57,7 +44,7 @@ export async function joinCoach(
       userId: invitation.trainerId,
       type: 'ACHIEVEMENT',
       title: 'Athlete joined',
-      body: `${who} accepted your invitation${existing ? '.' : '. You earned 100 points!'}`,
+      body: `${who} accepted your invitation${link === 'new' ? '. You earned 100 points!' : '.'}`,
       data: { aboutUserId: athlete.id },
     },
   })

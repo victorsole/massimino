@@ -8,8 +8,8 @@ import { sendEmail } from '@/services/email/email_service'
 import { parseCredentials } from '@/services/trainer/credentials'
 
 /**
- * Decide on the latest certificate of a person. Approving is what makes someone a
- * trainer: it sets the role, the verified badge and the trainer profile their athletes link to.
+ * Decide on the latest certificate of a person. Approving gives the verified badge, and makes
+ * the person a trainer if they were not one yet.
  */
 export async function reviewCredentialAction(formData: FormData): Promise<void> {
   const session = await requireAdmin()
@@ -55,7 +55,7 @@ export async function reviewCredentialAction(formData: FormData): Promise<void> 
   const appUrl = (process.env.NEXTAUTH_URL || 'https://massimino.fitness').replace(/\/$/, '')
   const sent = await sendEmail({
     to: user.email,
-    subject: approved ? 'You are now a trainer on Massimino' : 'About your trainer application to Massimino',
+    subject: approved ? 'You are now a verified trainer on Massimino' : 'About your trainer certificate on Massimino',
     text:
       `Hello${user.name ? ` ${user.name}` : ''},\n\n` +
       (approved

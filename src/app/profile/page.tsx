@@ -20,6 +20,7 @@ import PersonaliseBackground from '@/components/profile/personalise_background';
 import { XPLevelProgress } from '@/components/profile/XPLevelProgress';
 import { FillTheGymSection } from '@/components/profile/FillTheGymSection';
 import { TrainingStats } from '@/components/profile/TrainingStats';
+import { save } from '@/lib/save';
 import { ProfileHeader, ProfileTab } from '@/components/profile/ProfileHeader';
 import { ProfilePreviewDialog } from '@/components/profile/ProfilePreviewDialog';
 import { Confetti, createConfettiBurst } from '@/components/animations';
@@ -88,6 +89,19 @@ export default function ProfilePage() {
 
   const user = session?.user;
   const isTrainer = user?.role === 'TRAINER';
+
+  // "I am a trainer" at sign-up with Google or LinkedIn ends here, at the button
+  useEffect(() => {
+    if (window.location.hash === '#trainer') setActiveTab('credentials');
+  }, []);
+
+  const [isJoiningAsTrainer, setIsJoiningAsTrainer] = useState(false);
+  const becomeTrainer = async () => {
+    setIsJoiningAsTrainer(true);
+    // The menu and the pages read the role from the session, so load the next one afresh
+    if (await save('/api/trainer/join', 'POST')) window.location.assign('/my-athletes');
+    else setIsJoiningAsTrainer(false);
+  };
 
   // Initialize form state from profile data (not session)
   useEffect(() => {
@@ -1414,13 +1428,15 @@ export default function ProfilePage() {
           </CardTitle>
           <CardDescription>
             {user?.trainerVerified
-              ? 'Your trainer credentials have been verified. You can now access all trainer features.'
-              : 'Verify your trainer status by providing an accredited credential and uploading proof (badge, PDF, or image).'
+              ? 'Your certificate has been checked. Your profile shows the Verified badge.'
+              : isTrainer
+                ? 'You are a trainer on Massimino. Send a certificate if you want the Verified badge.'
+                : 'Do you coach other people? Become a trainer in one step. It is free, and a certificate is optional.'
             }
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="flex items-center justify-between p-4 rounded-lg" style={{
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-lg" style={{
             backgroundColor: user?.trainerVerified ? '#f0fdf4' : '#fef3c7'
           }}>
             <div className="flex items-center gap-3">
@@ -1435,17 +1451,24 @@ export default function ProfilePage() {
               )}
               <div>
                 <p className="font-medium">
-                  Trainer Status: {user?.trainerVerified ? 'Verified' : 'Not Verified'}
+                  Trainer Status: {user?.trainerVerified ? 'Verified' : isTrainer ? 'Trainer' : 'Not a trainer yet'}
                 </p>
                 <p className="text-sm text-gray-600">
                   {user?.trainerVerified
                     ? 'You can create teams, manage athletes, and receive payments'
-                    : 'Complete verification to unlock trainer features'
+                    : isTrainer
+                      ? 'You can invite athletes, create teams and receive payments. Writing to people you do not coach needs the Verified badge.'
+                      : 'Invite athletes, create teams and offer your plans'
                   }
                 </p>
               </div>
             </div>
-            {!user?.trainerVerified && (
+            {!isTrainer && user?.role === 'CLIENT' && (
+              <Button className="whitespace-nowrap" disabled={isJoiningAsTrainer} onClick={becomeTrainer}>
+                {isJoiningAsTrainer ? 'One moment...' : 'Become a trainer'}
+              </Button>
+            )}
+            {!user?.trainerVerified && user?.role !== 'CLIENT' && (
               <Button
                 variant={isApplyingTrainer ? 'secondary' : 'default'}
                 onClick={() => setIsApplyingTrainer(v => !v)}

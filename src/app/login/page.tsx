@@ -327,7 +327,7 @@ function LoginContent() {
             <div className="text-center pt-4">
               <p className="text-sm text-brand-primary-light">
                 Don't have an account?{' '}
-                <Link href="/signup" className="text-brand-primary hover:text-brand-primary-dark font-medium">
+                <Link href={requested ? `/signup?callbackUrl=${encodeURIComponent(afterLogin)}` : '/signup'} className="text-brand-primary hover:text-brand-primary-dark font-medium">
                   Sign up here
                 </Link>
               </p>

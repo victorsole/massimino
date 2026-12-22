@@ -37,8 +37,11 @@ export default function SignupPage() {
   const router = useRouter();
 
   useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('callbackUrl') || '';
+    const target = /^\/(?![\/\\])/.test(requested) ? requested : '/dashboard';
+    setAfterSignup(target);
     if (status === 'authenticated' && session?.user) {
-      router.replace('/dashboard');
+      router.replace(target);
     }
   }, [status, session, router]);
   const [formData, setFormData] = useState({
@@ -47,6 +50,10 @@ export default function SignupPage() {
     password: '',
     confirmPassword: ''
   });
+  const [isTrainer, setIsTrainer] = useState(false);
+
+  // Where the person was going when we asked them to sign in. Only a path on this site.
+  const [afterSignup, setAfterSignup] = useState('/dashboard');
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -83,7 +90,8 @@ export default function SignupPage() {
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
-          password: formData.password
+          password: formData.password,
+          isTrainer
         })
       });
 
@@ -106,7 +114,7 @@ export default function SignupPage() {
         setError('Account created but login failed. Please try logging in manually.');
         setTimeout(() => router.push('/login'), 2000);
       } else if (result?.ok) {
-        window.location.assign('/dashboard');
+        window.location.assign(isTrainer ? '/my-athletes' : afterSignup);
       }
     } catch (error) {
       setError('An error occurred. Please try again.');
@@ -124,7 +132,7 @@ export default function SignupPage() {
       };
 
       const providerId = providerMap[provider] || provider.toLowerCase();
-      await signIn(providerId, { callbackUrl: '/dashboard' });
+      await signIn(providerId, { callbackUrl: isTrainer ? '/profile#trainer' : afterSignup });
     } catch (error) {
       setError(`Error signing up with ${provider}`);
     } finally {
@@ -342,6 +350,16 @@ export default function SignupPage() {
                   </button>
                 </div>
               </div>
+
+              <label className="flex items-start gap-3 text-sm text-brand-primary">
+                <input
+                  type="checkbox"
+                  checked={isTrainer}
+                  onChange={(e) => setIsTrainer(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-brand-primary"
+                />
+                <span>I am a trainer and I want to coach people here</span>
+              </label>
 
               <Button
                 type="submit"

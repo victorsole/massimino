@@ -3,6 +3,7 @@
  *  - program_phases > microcycles > workouts (database). Some store one week that repeats;
  *  - templateData.training_days: a flat list, usually named "Week 1 - Session 2: ...";
  *  - templateData.weekly_structure: weeks with sessions, or with workout_a / workout_b;
+ *  - templateData.workouts: workouts by phase, each phase repeated for its share of the weeks;
  *  - templateData.main_workout: a single session, repeated;
  *  - templateData.training_split: a session name per weekday, repeated.
  */
@@ -10,6 +11,9 @@ type Programme = { templateData?: any; duration?: string | null; program_phases?
 type TemplateSession = { day_name: string; focus?: string; exercises: any[] };
 
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+// In training order: the database does not keep the order of the keys
+const WORKOUT_PARTS = ['warm_up', 'activation', 'skill_development', 'resistance_training', 'athletes_choice', 'cool_down'];
 
 const storedWeeks = (programme: Programme): { phase: any; microcycle: any }[] =>
   (programme.program_phases ?? [])
@@ -26,6 +30,9 @@ export function storedWeek(programme: Programme, week: number): { phase: any; mi
 export function templateSessionsForWeek(data: any, week: number): TemplateSession[] {
   const days: any[] = Array.isArray(data?.training_days) ? data.training_days : [];
   if (days.length > 0) {
+    if (days.every((day) => Array.isArray(day.weeks))) {
+      return days.filter((day) => day.weeks[0] <= week && week <= day.weeks[1]);
+    }
     // "Week 1 - Session 2: ...", "Week 1 - Workout B", "Week 5-8 Overview" (the same for all four)
     const parsed = days.map((day) => {
       const m = String(day.day_name || '').match(/Week\s+(\d+)\s*-\s*(?:(\d+)|[a-z])/i);
@@ -34,10 +41,38 @@ export function templateSessionsForWeek(data: any, week: number): TemplateSessio
     if (parsed.every(Boolean)) {
       return parsed.filter((x) => x!.from <= week && week <= x!.to).map((x) => x!.day);
     }
-    // No week in the names: split the list evenly over the programme's weeks
+    // No week in the names: go through the list in order
     const weeks = Number(data.duration_weeks) || 1;
     const perWeek = Number(data.frequency_per_week) || Math.ceil(days.length / weeks);
-    return days.slice((week - 1) * perWeek, week * perWeek);
+    const start = (week - 1) * perWeek;
+    const inWeek = days.slice(start, start + perWeek);
+    // Fewer sessions than weeks: start again from the first one
+    return days.length >= weeks * perWeek
+      ? inWeek
+      : Array.from({ length: perWeek }, (_, i) => days[(start + i) % days.length]);
+  }
+
+  if (data?.workouts?.[0]?.workout_structure) {
+    // "Complete workouts 1-4 before 5-8, then 9-12", three times a week, up to twelve weeks
+    const phases = [...new Set<number>(data.workouts.map((w: any) => w.phase))];
+    const weeksEach = Math.max(1, Math.floor(12 / phases.length));
+    const index = Math.floor((week - 1) / weeksEach);
+    const inPhase = data.workouts.filter((w: any) => w.phase === phases[index]);
+    if (inPhase.length === 0) return [];
+    const start = ((week - 1) % weeksEach) * 3;
+    return [0, 1, 2].map((i) => {
+      const workout = inPhase[(start + i) % inPhase.length];
+      return {
+        day_name: `Workout ${workout.workout_number}`,
+        focus: workout.phase_name,
+        exercises: WORKOUT_PARTS.map((part) => workout.workout_structure[part]).flatMap((part: any) =>
+          (Array.isArray(part?.exercises) ? part.exercises : []).map((e: any) =>
+            // A stretch is written as 1 repetition with "30 sec" as its tempo
+            e.reps === 1 && /\d+\s*(sec|min)/i.test(e.tempo ?? '') ? { ...e, reps: e.tempo } : e
+          )
+        ),
+      };
+    });
   }
 
   const entry = Array.isArray(data?.weekly_structure)

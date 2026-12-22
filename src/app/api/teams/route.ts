@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
     const user = session.user as any;
       if (!isTrainer(user) && !isAdmin(user)) {
         return NextResponse.json(
-          { success: false, error: 'Only verified trainers and administrators can create teams' },
+          { success: false, error: 'Only trainers and administrators can create teams' },
           { status: 403 }
         );
       }

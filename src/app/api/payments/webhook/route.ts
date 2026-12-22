@@ -9,6 +9,7 @@
  * If only one secret is configured the handler falls back to that single secret.
  */
 
+import { linkAthlete } from '@/services/coaching/link_athlete';
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 import { constructWebhookEvent } from '@/core/integrations/stripe';
@@ -270,6 +271,18 @@ async function recordCheckout(prisma: Prisma.TransactionClient, session: Stripe.
           },
         });
       }
+    }
+  }
+
+  // Buying a plan or a package makes the buyer the coach's athlete
+  if ((type === 'package_purchase' || type === 'subscription') && metadata.trainerId && metadata.clientId) {
+    const coach = await prisma.trainer_profiles.findUnique({ where: { userId: metadata.trainerId }, select: { id: true } });
+    if (coach) {
+      await linkAthlete(prisma, coach.id, metadata.clientId, { source: 'REQUEST' });
+      await prisma.coaching_requests.updateMany({
+        where: { athleteId: metadata.clientId, trainerId: metadata.trainerId, status: 'PENDING' },
+        data: { status: 'ACCEPTED', respondedAt: new Date() },
+      });
     }
   }
 

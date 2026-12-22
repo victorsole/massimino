@@ -108,7 +108,7 @@ export function TeamManagement({ className, onTeamSelect }: TeamManagementProps)
   if (!session?.user || (!isTrainer(user) && !isAdmin(user))) {
     return (
       <div className="p-6 text-center">
-        <p className="text-gray-500">Only verified trainers and admins can manage teams.</p>
+        <p className="text-gray-500">Only trainers and admins can manage teams.</p>
       </div>
     );
   }

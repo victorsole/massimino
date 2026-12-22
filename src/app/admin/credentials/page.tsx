@@ -128,7 +128,7 @@ export default async function CredentialsPage({ searchParams }: PageProps) {
                   <form action={reviewCredentialAction} className="flex flex-col sm:flex-row gap-2">
                     <input type="hidden" name="userId" value={user.id} />
                     <Input name="notes" aria-label="Note to the applicant" placeholder="Note to the applicant (sent by email)" maxLength={1000} />
-                    <Button size="sm" type="submit" name="decision" value="approve">Approve as trainer</Button>
+                    <Button size="sm" type="submit" name="decision" value="approve">Approve certificate</Button>
                     <Button size="sm" type="submit" name="decision" value="reject" variant="destructive">Reject</Button>
                   </form>
                 )}

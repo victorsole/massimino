@@ -13,13 +13,14 @@ interface Notification {
   status: string;
   createdAt: string;
   readAt?: string | null;
-  data?: { roomId?: string; meetingId?: string } | null;
+  data?: { roomId?: string; meetingId?: string; page?: string } | null;
 }
 
 /** The page a notification is about, if there is one. */
 function pageOf({ type, data }: Notification): string | null {
   if (type === 'SESSION_INVITE' && data?.meetingId) return '/meetings';
   if (type === 'MESSAGE') return data?.roomId ? `/messages?room=${data.roomId}` : '/messages';
+  if (data?.page && /^\/(?![/\\])/.test(data.page)) return data.page;
   return null;
 }
 

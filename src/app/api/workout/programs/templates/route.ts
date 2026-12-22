@@ -3,6 +3,7 @@
  * GET: Browse program templates (athlete programs + periodization templates)
  */
 
+import { withProgrammeTexts } from '@/services/workout/programme_text';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/core/database';
 import fs from 'fs';
@@ -174,7 +175,7 @@ export async function GET(request: NextRequest) {
     });
 
     // Add computed fields and load JSON templates
-    const templatesWithMetadata = templates.map((template) => {
+    const templatesWithMetadata = withProgrammeTexts(templates).map((template) => {
       // Load JSON template if available and templateData is null
       const jsonTemplate = !template.templateData ? loadTemplateFromFile(template.id) : null;
 

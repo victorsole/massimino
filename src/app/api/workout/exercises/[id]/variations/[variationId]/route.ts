@@ -3,6 +3,7 @@
  * Handles operations for specific exercise variations
  */
 
+import { mayEditLibrary } from '@/services/trainer/library_access';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
@@ -60,9 +61,9 @@ export async function PUT(
     }
 
     // Check if user is a trainer or admin
-    if (session.user.role !== UserRole.TRAINER && session.user.role !== UserRole.ADMIN) {
+    if (!mayEditLibrary(session.user)) {
       return NextResponse.json(
-        { error: 'Only trainers and admins can edit exercise variations' },
+        { error: 'Only verified trainers and admins can edit exercise variations' },
         { status: 403 }
       );
     }
@@ -119,9 +120,9 @@ export async function DELETE(
     }
 
     // Check if user is a trainer or admin
-    if (session.user.role !== UserRole.TRAINER && session.user.role !== UserRole.ADMIN) {
+    if (!mayEditLibrary(session.user)) {
       return NextResponse.json(
-        { error: 'Only trainers and admins can delete exercise variations' },
+        { error: 'Only verified trainers and admins can delete exercise variations' },
         { status: 403 }
       );
     }
