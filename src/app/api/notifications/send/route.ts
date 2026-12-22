@@ -28,6 +28,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Free text to anyone's phone: administrators only
+    if (session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Only administrators can send notifications' }, { status: 403 });
+    }
+
     const body = await request.json();
     const { userIds, title, body: messageBody, data, type, scheduledTime } = sendNotificationSchema.parse(body);
 

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { nanoid } from 'nanoid';
+import { canMessage } from '@/services/messaging/can_message';
 
 // GET: Fetch chat rooms for the current user
 export async function GET(request: NextRequest) {
@@ -32,7 +33,6 @@ export async function GET(request: NextRequest) {
                   select: {
                     id: true,
                     name: true,
-                    email: true,
                     role: true,
                     image: true,
                   },
@@ -88,18 +88,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Other user ID required' }, { status: 400 });
     }
 
+    if (!(await canMessage(session.user.id, otherUserId))) {
+      return NextResponse.json({ error: 'This person does not accept messages from you' }, { status: 403 });
+    }
+    const otherUser = await prisma.users.findUnique({
+      where: { id: otherUserId },
+      select: { id: true, name: true, image: true },
+    });
+
     // Check if a direct chat room already exists between these two users
     const existingRoom = await prisma.chat_rooms.findFirst({
       where: {
         type: 'DIRECT',
         chat_room_participants: {
-          every: {
-            OR: [
-              { userId: session.user.id },
-              { userId: otherUserId },
-            ],
-          },
+          every: { userId: { in: [session.user.id, otherUserId] } },
         },
+        AND: [
+          { chat_room_participants: { some: { userId: session.user.id } } },
+          { chat_room_participants: { some: { userId: otherUserId } } },
+        ],
       },
       include: {
         chat_room_participants: {
@@ -112,7 +119,7 @@ export async function POST(request: NextRequest) {
 
     // Verify both users are participants if room exists
     if (existingRoom && existingRoom.chat_room_participants.length === 2) {
-      return NextResponse.json({ roomId: existingRoom.id }, { status: 200 });
+      return NextResponse.json({ roomId: existingRoom.id, otherUser }, { status: 200 });
     }
 
     // Create new room
@@ -143,7 +150,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json({ roomId }, { status: 201 });
+    return NextResponse.json({ roomId, otherUser }, { status: 201 });
   } catch (error) {
     console.error('Error creating chat room:', error);
     return NextResponse.json({ error: 'Failed to create chat room' }, { status: 500 });

@@ -118,7 +118,7 @@ export function MessagesDropdown({ userId }: MessagesDropdownProps) {
   const handleConversationClick = (conversationId: string) => {
     setIsOpen(false);
     // Navigate to the conversation page
-    window.location.href = `/messages/${conversationId}`;
+    window.location.href = `/messages?room=${conversationId}`;
   };
 
   return (

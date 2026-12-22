@@ -3,7 +3,10 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { nanoid } from 'nanoid';
+import { canMessage } from '@/services/messaging/can_message';
 import { sendEmail } from '@/services/email/email_service';
+
+const MAX_MESSAGE_LENGTH = 1000;
 
 // GET: Fetch messages for a specific room
 export async function GET(
@@ -42,7 +45,6 @@ export async function GET(
           select: {
             id: true,
             name: true,
-            email: true,
             image: true,
             role: true,
           },
@@ -51,6 +53,17 @@ export async function GET(
       orderBy: {
         createdAt: 'asc',
       },
+    });
+
+    // Opening the room reads its messages
+    await prisma.push_notifications.updateMany({
+      where: {
+        userId: session.user.id,
+        type: 'MESSAGE',
+        readAt: null,
+        data: { path: ['roomId'], equals: roomId },
+      },
+      data: { readAt: new Date() },
     });
 
     return NextResponse.json({ messages }, { status: 200 });
@@ -75,8 +88,11 @@ export async function POST(
     const { roomId } = await params;
     const { content } = await request.json();
 
-    if (!content || content.trim().length === 0) {
+    if (typeof content !== 'string' || content.trim().length === 0) {
       return NextResponse.json({ error: 'Message content required' }, { status: 400 });
+    }
+    if (content.length > MAX_MESSAGE_LENGTH) {
+      return NextResponse.json({ error: `Messages can be up to ${MAX_MESSAGE_LENGTH} characters` }, { status: 400 });
     }
 
     // Verify user is a participant in this room
@@ -108,6 +124,18 @@ export async function POST(
       },
     });
 
+    // The other person may have turned messages off since the room was opened.
+    // Whoever wrote to you first can always be answered.
+    if (otherParticipant && !(await canMessage(session.user.id, otherParticipant.userId))) {
+      const theyWrote = await prisma.chat_messages.findFirst({
+        where: { roomId, senderId: otherParticipant.userId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!theyWrote) {
+        return NextResponse.json({ error: 'This person does not accept messages from you' }, { status: 403 });
+      }
+    }
+
     // Create message
     const now = new Date();
     const message = await prisma.chat_messages.create({
@@ -124,7 +152,6 @@ export async function POST(
           select: {
             id: true,
             name: true,
-            email: true,
             image: true,
             role: true,
           },
@@ -147,6 +174,7 @@ export async function POST(
           type: 'MESSAGE',
           title: 'New Message',
           body: `${session.user.name || 'Someone'}: ${content.substring(0, 100)}${content.length > 100 ? '...' : ''}`,
+          data: { roomId },
           status: 'PENDING',
           createdAt: now,
         },

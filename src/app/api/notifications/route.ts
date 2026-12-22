@@ -99,6 +99,8 @@ export async function GET(request: NextRequest) {
               },
             },
             isActive: true,
+            // A room is created when someone opens a chat; list it once something was said
+            chat_messages: { some: { deletedAt: null } },
           },
           include: {
             chat_room_participants: {
@@ -114,6 +116,7 @@ export async function GET(request: NextRequest) {
               },
             },
             chat_messages: {
+              where: { deletedAt: null },
               orderBy: { createdAt: 'desc' },
               take: 1,
               include: {
@@ -133,14 +136,13 @@ export async function GET(request: NextRequest) {
         // Calculate unread counts and format response
         const conversations = await Promise.all(
           chatRooms.map(async (room) => {
-            const unreadCount = await prisma.chat_messages.count({
+            // Each message creates a notification that is marked read when the room is opened
+            const unreadCount = await prisma.push_notifications.count({
               where: {
-                roomId: room.id,
-                senderId: { not: session.user.id },
-                deletedAt: null,
-                createdAt: {
-                  gt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-                },
+                userId: session.user.id,
+                type: 'MESSAGE',
+                readAt: null,
+                data: { path: ['roomId'], equals: room.id },
               },
             });
 
@@ -155,7 +157,7 @@ export async function GET(request: NextRequest) {
                 senderId: room.chat_messages[0].senderId,
                 senderName: room.chat_messages[0].users.name,
               } : undefined,
-              chat_room_participants: room.chat_room_participants.map(p => ({
+              participants: room.chat_room_participants.map(p => ({
                 userId: p.users.id,
                 userName: p.users.name,
                 userImage: p.users.image,
@@ -296,6 +298,11 @@ export async function POST(request: NextRequest) {
       }
 
       case 'send': {
+        // Free text to anyone's phone: administrators only
+        if (session.user.role !== 'ADMIN') {
+          return NextResponse.json({ error: 'Only administrators can send notifications' }, { status: 403 });
+        }
+
         const { userIds, title, body: messageBody, data, type, scheduledTime } = sendNotificationSchema.parse(body);
 
         // Map request type to Prisma enum value
