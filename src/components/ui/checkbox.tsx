@@ -10,8 +10,9 @@ interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>
 
 const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   ({ className = '', checked, onCheckedChange, disabled, ...props }, ref) => {
+    // The padding makes the box easy to hit with a thumb; the margin gives the room back
     return (
-      <label className="relative inline-flex items-center cursor-pointer">
+      <label className="relative -m-3 inline-flex cursor-pointer items-center p-3">
         <input
           type="checkbox"
           ref={ref}
@@ -21,7 +22,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           className="sr-only peer"
           {...props}
         />
-        <div className={`h-4 w-4 shrink-0 rounded-sm border border-gray-300 peer-checked:bg-primary peer-checked:border-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-50 flex items-center justify-center ${className}`}>
+        <div className={`h-4 w-4 shrink-0 rounded-sm border border-gray-500 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-checked:bg-primary peer-checked:border-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-50 flex items-center justify-center ${className}`}>
           {checked && <Check className="h-3 w-3 text-white" />}
         </div>
       </label>

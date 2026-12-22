@@ -1,4 +1,5 @@
 'use client';
+import { getWeightPreference, volumeForDisplay, weightForDisplay, type WeightPreference } from '@/lib/units';
 import { notify } from '@/lib/notify';
 
 import { useState, useEffect } from 'react';
@@ -21,6 +22,8 @@ export function AthleteProgressModal({
   athleteId,
   athleteName
 }: AthleteProgressModalProps) {
+  const [unit, setUnit] = useState<WeightPreference>('kg');
+  useEffect(() => setUnit(getWeightPreference()), []);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'overview' | 'feedback' | 'sessions'>('overview');
   const [loading, setLoading] = useState(true);
@@ -332,7 +335,7 @@ export function AthleteProgressModal({
                           </div>
                           <div className="text-right">
                             <p className="font-bold text-lg">
-                              {pr.value} {pr.unit === 'KG' ? 'kg' : 'lbs'}
+                              {weightForDisplay(Number(pr.value) || 0, pr.unit, unit)} {unit}
                             </p>
                             <p className="text-xs text-gray-600">{pr.recordType}</p>
                           </div>
@@ -429,7 +432,7 @@ export function AthleteProgressModal({
                                     <span className="font-medium">{session.totalSets}</span> sets
                                   </div>
                                   <div>
-                                    <span className="font-medium">{Math.round(session.totalVolume)}</span> kg volume
+                                    <span className="font-medium">{volumeForDisplay(session.totalVolume, unit).toLocaleString('en-GB')}</span> {unit} volume
                                   </div>
                                   <div>
                                     <span className="font-medium">{session.duration || 0}</span> min
@@ -655,7 +658,7 @@ export function AthleteProgressModal({
                         <div>
                           <span className="text-gray-600">Weight:</span>
                           <span className="font-medium ml-1">
-                            {entry.weight} {entry.unit === 'KG' ? 'kg' : 'lbs'}
+                            {weightForDisplay(Number(entry.weight) || 0, entry.unit, unit)} {unit}
                           </span>
                         </div>
                       </div>

@@ -48,7 +48,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (status === 'unauthenticated') {
-      router.push('/login');
+      router.push('/login?callbackUrl=/settings');
       return;
     }
 
@@ -62,7 +62,7 @@ export default function SettingsPage() {
       const response = await fetch('/api/settings');
       if (response.status === 401) {
         // Session expired or not authenticated
-        router.push('/login');
+        router.push('/login?callbackUrl=/settings');
         return;
       }
       if (!response.ok) throw new Error('Failed to fetch settings');

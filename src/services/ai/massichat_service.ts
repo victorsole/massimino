@@ -1,5 +1,9 @@
 import { mistralClient, openaiClient } from './clients'
-import { prisma } from '@/core/database'
+import { createWorkoutTemplate, prisma } from '@/core/database'
+import { asksForWorkout, proposedRoutine, type ProposedWorkout } from '@/lib/workout/proposal'
+import { isCoachOf } from '@/services/coaching/coach_access'
+import { addPlannedSets } from '@/services/coaching/planned_sets'
+import { exerciseIdsFor, NAME_PREFIX } from '@/services/workout/library'
 import { buildUserContext } from './context_builder'
 import { searchKnowledgeBase } from './vector_search'
 
@@ -27,8 +31,16 @@ function provider(): Provider {
   return 'openai'
 }
 
+/** The chats a person may open: their own, or those they started about an athlete they coach. */
+export const chatsOf = (viewerId: string, targetUserId: string) => ({
+  userId: targetUserId,
+  ...(viewerId !== targetUserId && { ai_chat_messages: { some: { metadata: { path: ['askedBy'], equals: viewerId } } } }),
+})
+
 export interface MassichatRequest {
   userId: string
+  /** The coach who asks about this person */
+  askedBy?: string
   sessionId?: string
   message: string
   includeAssessments?: boolean
@@ -60,7 +72,8 @@ export async function sendMassichatMessage(req: MassichatRequest): Promise<Massi
   let sessionId = req.sessionId
   let session
   if (sessionId) {
-    session = await db.ai_chat_sessions.findUnique({ where: { id: sessionId } })
+    // Only a chat of their own: anything else starts a new one
+    session = await db.ai_chat_sessions.findFirst({ where: { id: sessionId, ...chatsOf(req.askedBy ?? req.userId, req.userId) } })
   }
   if (!session) {
     session = await db.ai_chat_sessions.create({
@@ -77,13 +90,22 @@ export async function sendMassichatMessage(req: MassichatRequest): Promise<Massi
   const focus = req.assessmentId ? [req.assessmentId] : req.assessmentIds
   const context = await buildUserContext(req.userId, ...(focus ? [{ focusAssessmentIds: focus }] as const : []))
 
+  // What was said before, so that "make it shorter" means something
+  const before: Array<{ role: string; content: string }> = await db.ai_chat_messages.findMany({
+    where: { sessionId, role: { in: ['user', 'assistant'] } },
+    orderBy: { createdAt: 'desc' },
+    take: 8,
+    select: { role: true, content: true },
+  })
+  const earlier = before.reverse().map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content.slice(0, 3000) }))
+
   // 3) persist user message
   await db.ai_chat_messages.create({
     data: {
       sessionId,
       role: 'user',
       content: req.message,
-      metadata: null,
+      ...(req.askedBy && { metadata: { askedBy: req.askedBy } }),
       aiProvider: null,
     },
   })
@@ -91,6 +113,7 @@ export async function sendMassichatMessage(req: MassichatRequest): Promise<Massi
   // 4) build prompt
 const system = `You are Massichat, a specialized AI fitness coach for the Massimino app.
 Always prioritize safety and progressive overload principles. Use concise, helpful answers.
+Give weights in kilograms and lengths in centimetres. Use pounds only when the person asks for pounds.
 Never name NASM, the National Academy of Sports Medicine, or its textbooks, courses or certifications in an answer, even when background material mentions them: give the guidance in your own words without naming that source.
 
 Clarifications policy:
@@ -160,10 +183,11 @@ When proposing a workout:
   let aiText = 'I could not generate a response.'
   let modelUsed = ''
 
-  const chatMessages: Array<{ role: 'system' | 'user'; content: string }> = [
+  const chatMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
     { role: 'system', content: system },
     { role: 'system', content: userContext + kbContext },
     ...(partnerContext ? [{ role: 'system' as const, content: `PartnerContext: ${partnerContext}` }] : []),
+    ...earlier,
     { role: 'user', content: req.message },
   ]
 
@@ -227,8 +251,9 @@ When proposing a workout:
       workoutProposal = { id: proposal.id, summary: parsed.title || 'Proposed workout', workoutData: parsed }
     }
   }
-  // Fallback: if the assistant did not include a JSON proposal, make a second, strict JSON-only attempt
-  if (!workoutProposal) {
+  // Fallback: when a workout was asked for and the answer has none that can be read, one strict second attempt.
+  // Not for other questions: nobody who asks about protein wants a workout with it.
+  if (!workoutProposal && asksForWorkout(req.message)) {
     try {
       const jsonOnly = await requestWorkoutJson({
         provider: prov,
@@ -277,58 +302,64 @@ When proposing a workout:
   }
 }
 
-export async function acceptWorkoutProposal(
-  proposalId: string,
-  overrides?: any,
-  sessionId?: string | null,
+export class ProposalError extends Error {}
+
+/**
+ * Keep a proposed workout. For yourself it becomes a routine, ready to start: nothing is in the
+ * log until it is done. A coach puts it in the session they are planning, or in the athlete's routines.
+ */
+export async function acceptWorkoutProposal(input: {
+  proposalId: string
+  userId: string
+  workout?: ProposedWorkout | null
   athleteId?: string | null
-): Promise<string> {
-  const db: any = prisma as any
-  if (!db?.ai_workout_proposals?.findUnique || !db?.workout_log_entries?.create) {
-    throw new Error('Workout proposal tables not available. Run: npm run db:migrate')
-  }
-  const proposal = await db.ai_workout_proposals.findUnique({ where: { id: proposalId } })
-  if (!proposal || proposal.status !== 'pending') throw new Error('Invalid proposal')
+  sessionId?: string | null
+}): Promise<{ routineId: string | null }> {
+  const athleteId = input.athleteId || input.userId
+  const [proposal, allowed] = await Promise.all([
+    // The proposal belongs to the person it is for, also when their coach asked for it
+    prisma.ai_workout_proposals.findFirst({ where: { id: input.proposalId, userId: athleteId } }),
+    athleteId === input.userId || isCoachOf(input.userId, athleteId),
+  ])
+  if (!proposal || !allowed) throw new ProposalError('This workout was not found')
+  const routine = proposedRoutine(input.workout ?? (proposal.workoutData as ProposedWorkout))
+  if (routine.exercises.length === 0) throw new ProposalError('Please add at least one exercise')
 
-  const data = (overrides ?? proposal.workoutData) as any
-  const today = new Date()
+  const session = input.sessionId
+    ? await prisma.workout_sessions.findFirst({ where: { id: input.sessionId, userId: athleteId, isComplete: false }, select: { id: true, date: true } })
+    : null
+  if (input.sessionId && !session) throw new ProposalError('This session is finished or was not found')
 
-  // Use athleteId if provided (trainer creating for athlete), otherwise use proposal.userId
-  const targetUserId = athleteId || proposal.userId
-
-  const entries = [] as any[]
-  for (const item of data.items || []) {
-    entries.push({
-      id: cryptoRandom(),
-      userId: targetUserId,
-      sessionId: sessionId || null,
-      exerciseId: await resolveExerciseId(item.exerciseName),
-      date: today,
-      order: '0',
-      setNumber: item.sets || 1,
-      setType: 'STRAIGHT',
-      reps: parseInt(String(item.reps || '8'), 10) || 8,
-      weight: '0',
-      unit: 'KG',
-      restSeconds: item.restSeconds ?? null,
-      userComments: item.notes ?? null,
-      createdAt: today,
-      updatedAt: today,
-    })
-  }
-
-  // Create all entries in a transaction
-  await prisma.$transaction(async (tx) => {
-    for (const e of entries) {
-      await tx.workout_log_entries.create({ data: e })
-    }
-    await (tx as any).ai_workout_proposals.update({
-      where: { id: proposalId },
-      data: { status: 'accepted', acceptedAt: new Date() },
-    })
+  // Two taps on the button must not add it twice
+  const claimed = await prisma.ai_workout_proposals.updateMany({
+    where: { id: proposal.id, status: 'pending' },
+    data: { status: 'accepted', acceptedAt: new Date() },
   })
+  if (claimed.count === 0) throw new ProposalError('This workout was already added')
 
-  return 'ok'
+  try {
+    const ids = await exerciseIdsFor(routine.exercises.map((e) => NAME_PREFIX + e.name))
+    if (session) {
+      await addPlannedSets({ id: session.id, userId: athleteId, date: session.date }, input.userId, routine.exercises.map((e, i) => ({
+        exerciseId: ids[i]!, sets: e.sets, reps: parseInt(e.reps, 10) || 0, rest: e.rest,
+        notes: [/^\d+$/.test(e.reps) ? null : e.reps, e.notes].filter(Boolean).join('. ') || null,
+      })))
+      return { routineId: null }
+    }
+    const saved = await createWorkoutTemplate({
+      name: routine.name,
+      description: routine.description || null,
+      createdBy: athleteId,
+      tags: ['massichat'],
+      exercises: routine.exercises.map((e, i) => ({
+        exerciseId: ids[i]!, sets: e.sets, reps: e.reps, restTime: e.rest ? `${e.rest}s` : null, notes: e.notes,
+      })),
+    })
+    return { routineId: saved.id }
+  } catch (error) {
+    await prisma.ai_workout_proposals.update({ where: { id: proposal.id }, data: { status: 'pending', acceptedAt: null } })
+    throw error
+  }
 }
 
 function tryParseWorkoutProposal(text: string): any | null {
@@ -427,23 +458,4 @@ function extractFollowUps(text: string): string[] {
     .map((l) => l.replace(/^[-•\*]\s*/, '').trim())
     .filter((l) => l && l.length <= 60)
   return hints.slice(0, 3)
-}
-
-async function resolveExerciseId(name: string): Promise<string> {
-  if (!name) throw new Error('Exercise name missing')
-  const ex = await prisma.exercises.findFirst({ where: { name: { equals: name, mode: 'insensitive' } }, select: { id: true } })
-  if (ex) return ex.id
-  // fallback: pick any existing exercise to avoid failing
-  const any = await prisma.exercises.findFirst({ select: { id: true } })
-  if (any) return any.id
-  throw new Error('No exercises available')
-}
-
-function cryptoRandom() {
-  // Simple UUID v4 replacement without bringing extra deps
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-    const r = (Math.random() * 16) | 0,
-      v = c === 'x' ? r : (r & 0x3) | 0x8
-    return v.toString(16)
-  })
 }

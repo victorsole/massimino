@@ -3,7 +3,10 @@
 import { MassiminoLogo } from '@/components/brand/massimino_logo';
 import { notify, confirmAction } from '@/lib/notify';
 
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { save } from '@/lib/save'
+import { proposedRoutine } from '@/lib/workout/proposal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Medal, Frown, ChevronDown, ChevronUp, Send, Plus, Trash2, Pencil, Sparkles, Dumbbell, Apple, Clock, ArrowRight } from 'lucide-react'
@@ -29,7 +32,9 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
     { name: '', isPublic: false, difficulty: 'INTERMEDIATE', tags: '' }
   )
   const [suggestions, setSuggestions] = useState<string[]>([])
-  const [renaming, setRenaming] = useState<string | null>(null)
+  const [naming, setNaming] = useState<{ id: string; title: string } | null>(null)
+  const [accepting, setAccepting] = useState(false)
+  const router = useRouter()
   const [sessionsExpanded, setSessionsExpanded] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -50,7 +55,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
               id: s.id,
               title: s.title,
               updatedAt: s.updatedAt,
-              last: s.ai_chat_messages?.[0]?.content || null,
+              last: cleanAssistantText(s.ai_chat_messages?.[0]?.content ?? '').split('WORKOUT_')[0],
             }))
           )
         }
@@ -118,14 +123,13 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
   }
 
   const acceptWorkout = async () => {
-    if (!workoutProposal) return
-    const body = editable ? { workoutData: editable } : null
-    const init: RequestInit = body
-      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-      : { method: 'POST' }
-    const res = await fetch(`/api/massichat/proposals/${workoutProposal.id}/accept`, init)
-    const data = await res.json()
-    if (data.success && data.redirectUrl) window.location.href = data.redirectUrl
+    if (!workoutProposal || accepting) return
+    setAccepting(true)
+    const saved = await save(`/api/massichat/proposals/${workoutProposal.id}/accept`, 'POST', editable ? { workoutData: editable } : {})
+    setAccepting(false)
+    if (!saved) return
+    notify('Saved in your routines. Press Start when you are ready to train.', 'success')
+    router.push('/workout-log')
   }
 
   function onItemChange(index: number, patch: Partial<WorkoutItemPreview>) {
@@ -242,51 +246,23 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
     if (!editable || !Array.isArray(editable.items) || editable.items.length === 0) return
     try {
       setTemplateSaving(true)
-      const name = templateForm.name || editable.title || 'Workout Template'
-      const description = editable.description || ''
-      const tagsArr = templateForm.tags.split(',').map((t) => t.trim()).filter(Boolean)
-      // Resolve exercise IDs by name
-      const resolved: Array<{ exerciseId: string; order: number; sets: number; reps: string; restTime?: string; notes?: string }> = []
-      for (let i = 0; i < editable.items.length; i++) {
-        const it = editable.items[i]
-        if (!it) continue
-        const q = encodeURIComponent(it.exerciseName || '')
-        let exerciseId: string | null = null
-        try {
-          if (q) {
-            const r = await fetch(`/api/workout/exercises?search=${q}&limit=1`)
-            const arr = await r.json()
-            if (Array.isArray(arr) && arr[0]?.id) exerciseId = arr[0].id
-          }
-          if (!exerciseId) {
-            const r2 = await fetch(`/api/workout/exercises`)
-            const arr2 = await r2.json()
-            if (Array.isArray(arr2) && arr2[0]?.id) exerciseId = arr2[0].id
-          }
-        } catch {}
-        if (!exerciseId) throw new Error('Could not resolve exercise for template')
-        const obj: { exerciseId: string; order: number; sets: number; reps: string; restTime?: string; notes?: string } = {
-          exerciseId,
-          order: i + 1,
-          sets: Number(it.sets) || 1,
-          reps: String(it.reps ?? '8'),
-        }
-        if (typeof it.restSeconds === 'number') obj.restTime = `${it.restSeconds}s`
-        if (it.notes) obj.notes = it.notes
-        resolved.push(obj)
-      }
+      const routine = proposedRoutine(editable)
+      if (routine.exercises.length === 0) return notify('Please add at least one exercise')
       const payload = {
-        name,
-        description,
-        category: 'Arms',
+        name: templateForm.name.trim() || routine.name,
+        description: routine.description,
         difficulty: templateForm.difficulty,
-        duration: undefined,
-        equipment: [],
         isPublic: templateForm.isPublic,
-        price: undefined,
-        currency: 'USD',
-        tags: tagsArr,
-        exercises: resolved,
+        tags: templateForm.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        // By name: what the library does not have is kept under its own name, never as another exercise
+        exercises: routine.exercises.map((e, i) => ({
+          exerciseId: `name:${e.name}`,
+          order: i + 1,
+          sets: e.sets,
+          reps: e.reps,
+          ...(e.rest && { restTime: `${e.rest}s` }),
+          ...(e.notes && { notes: e.notes }),
+        })),
       }
       const resp = await fetch('/api/workout/templates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const out = await resp.json()
@@ -302,21 +278,13 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
 
   //
 
-  async function renameCurrentSession() {
-    if (!sessionId) return
-    const current = sessions.find((s) => s.id === sessionId)
-    const nextTitle = window.prompt('Rename session', current?.title || '')
-    if (!nextTitle) return
-    try {
-      setRenaming(sessionId)
-      const res = await fetch('/api/massichat', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId, title: nextTitle }) })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Failed to rename')
-      setSessions((prev) => prev.map((s) => (s.id === sessionId ? { ...s, title: nextTitle } : s)))
-    } catch (e: any) {
-      notify(e?.message || 'Rename failed')
-    } finally {
-      setRenaming(null)
+  async function saveName() {
+    if (!naming) return
+    const { id, title } = naming
+    setNaming(null)
+    if (!title.trim() || title.trim() === sessions.find((s) => s.id === id)?.title) return
+    if (await save('/api/massichat', 'PATCH', { sessionId: id, title: title.trim() })) {
+      setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, title: title.trim() } : s)))
     }
   }
 
@@ -435,7 +403,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
 
   return (
     <>
-      <div className="flex flex-col h-[600px] sm:h-[650px] lg:h-[calc(100vh-14rem)] bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div className="flex h-[calc(100dvh-14rem)] min-h-[24rem] flex-col sm:h-[650px] lg:h-[calc(100vh-14rem)] bg-white rounded-2xl shadow-sm overflow-hidden">
         {/* Header */}
         <div className="flex-shrink-0 flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-white">
           <div className="flex items-center gap-3">
@@ -489,23 +457,40 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                   onClick={() => loadSession(s.id)}
                 >
                   <div className="flex-1 min-w-0">
-                    <div className={`text-sm truncate ${sessionId === s.id ? 'font-medium text-[#2b5069]' : 'text-gray-700'}`}>
-                      {s.title || 'Untitled'}
-                    </div>
+                    {naming?.id === s.id ? (
+                      <input
+                        autoFocus
+                        aria-label="Name of this chat"
+                        value={naming.title}
+                        maxLength={100}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => setNaming({ id: s.id, title: e.target.value })}
+                        onBlur={() => void saveName()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') void saveName()
+                          if (e.key === 'Escape') setNaming(null)
+                        }}
+                        className="h-9 w-full rounded-lg border border-input bg-card px-2 text-base sm:text-sm"
+                      />
+                    ) : (
+                      <div className={`text-sm truncate ${sessionId === s.id ? 'font-medium text-brand-primary' : 'text-gray-700'}`}>
+                        {s.title || 'Untitled'}
+                      </div>
+                    )}
                     {s.last && <div className="text-xs text-muted-foreground truncate mt-0.5">{s.last.slice(0, 60)}</div>}
                   </div>
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+                  <div className="flex items-center gap-1 flex-shrink-0 transition-opacity md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100">
                     <button
-                      onClick={(e) => { e.stopPropagation(); setSessionId(s.id); renameCurrentSession(); }}
-                      className="p-1 rounded hover:bg-gray-200 text-muted-foreground hover:text-gray-600"
-                      title="Rename"
+                      onClick={(e) => { e.stopPropagation(); setNaming({ id: s.id, title: s.title || '' }); }}
+                      className="flex h-11 w-11 items-center justify-center rounded hover:bg-gray-200 text-muted-foreground hover:text-gray-600 md:h-8 md:w-8"
+                      aria-label={`Rename ${s.title || 'this chat'}`}
                     >
                       <Pencil size={14} />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); deleteSessionById(s.id); }}
-                      className="p-1 rounded hover:bg-red-50 text-muted-foreground hover:text-red-500"
-                      title="Delete"
+                      className="flex h-11 w-11 items-center justify-center rounded hover:bg-red-50 text-muted-foreground hover:text-red-700 md:h-8 md:w-8"
+                      aria-label={`Delete ${s.title || 'this chat'}`}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -675,7 +660,8 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                     </button>
                   )}
                   <button
-                    onClick={acceptWorkout}
+                    onClick={() => void acceptWorkout()}
+                    disabled={accepting}
                     className="text-xs font-medium px-4 py-1.5 rounded-lg bg-[#2b5069] text-white hover:bg-brand-primary-dark transition-colors ml-auto"
                   >
                     Accept & Add
@@ -806,14 +792,14 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                 placeholder="Ask me about your workout..."
-                className="w-full px-4 py-2.5 text-sm bg-gray-50 rounded-xl border border-transparent focus:bg-white focus:border-gray-200 focus:ring-2 focus:ring-[#2b5069]/20 outline-none transition-all placeholder:text-gray-400"
+                className="h-11 w-full px-4 text-base sm:text-sm bg-gray-50 rounded-xl border border-transparent focus:bg-white focus:border-gray-200 focus:ring-2 focus:ring-[#2b5069]/20 outline-none transition-all placeholder:text-gray-400"
               />
             </div>
             <button
               onClick={sendMessage}
               disabled={loading}
               aria-label="Send message"
-              className={`w-10 h-10 flex items-center justify-center rounded-xl transition-all flex-shrink-0 ${
+              className={`w-11 h-11 flex items-center justify-center rounded-xl transition-all flex-shrink-0 ${
                 input.trim()
                   ? 'bg-[#2b5069] text-white hover:bg-brand-primary-dark shadow-sm'
                   : 'bg-gray-100 text-muted-foreground'

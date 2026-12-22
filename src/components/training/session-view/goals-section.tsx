@@ -1,6 +1,7 @@
 // src/components/training/session-view/goals-section.tsx
 'use client';
 import { confirmAction } from '@/lib/notify';
+import { save } from '@/lib/save';
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, RefreshCw, Trash2, Target, TrendingUp, Trophy } from 'lucide-react';
-import { format } from 'date-fns';
 
 type Goal = {
   id: string;
@@ -26,80 +26,40 @@ type GoalsSectionProps = {
   readOnly?: boolean;
 };
 
+const GROUPS = [
+  { type: 'challenge', title: 'Challenges', Icon: Target, done: 'Completed' },
+  { type: 'progress', title: 'Progress Goals', Icon: TrendingUp, done: 'Completed' },
+  { type: 'outcome', title: 'Outcome Goals', Icon: Trophy, done: 'Achieved' },
+];
+
+const day = (date: Date | string) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
 export function GoalsSection({ sessionId, onAddGoal, readOnly = false }: GoalsSectionProps) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     fetchGoals();
   }, [sessionId]);
 
   const fetchGoals = async () => {
-    try {
-      setRefreshing(true);
-      const response = await fetch(`/api/training/sessions/${sessionId}/goals`);
-      if (response.ok) {
-        const data = await response.json();
-        setGoals(data.goals || []);
-      }
-    } catch (error) {
-      console.error('Error fetching goals:', error);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
+    setRefreshing(true);
+    const response = await fetch(`/api/training/sessions/${sessionId}/goals`).catch(() => null);
+    const data = response?.ok ? await response.json().catch(() => null) : null;
+    if (data) setGoals(data.data.goals);
+    setFailed(!data);
+    setLoading(false);
+    setRefreshing(false);
   };
 
-  const handleToggleComplete = async (goalId: string, completed: boolean) => {
-    try {
-      const response = await fetch(`/api/training/sessions/${sessionId}/goals/${goalId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ completed }),
-      });
-
-      if (response.ok) {
-        fetchGoals();
-      }
-    } catch (error) {
-      console.error('Error updating goal:', error);
-    }
+  const change = async (goalId: string, method: 'PATCH' | 'DELETE', body?: { completed: boolean }) => {
+    if (await save(`/api/training/sessions/${sessionId}/goals/${goalId}`, method, body)) void fetchGoals();
   };
 
   const handleDeleteGoal = async (goalId: string) => {
-    if (!await confirmAction('Are you sure you want to delete this goal?')) return;
-
-    try {
-      const response = await fetch(`/api/training/sessions/${sessionId}/goals/${goalId}`, {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        fetchGoals();
-      }
-    } catch (error) {
-      console.error('Error deleting goal:', error);
-    }
-  };
-
-  const getGoalIcon = (type: string) => {
-    switch (type) {
-      case 'challenge':
-        return <Target className="h-4 w-4" />;
-      case 'progress':
-        return <TrendingUp className="h-4 w-4" />;
-      case 'outcome':
-        return <Trophy className="h-4 w-4" />;
-      default:
-        return <Target className="h-4 w-4" />;
-    }
-  };
-
-  const goalsByType = {
-    challenge: goals.filter((g) => g.type === 'challenge'),
-    progress: goals.filter((g) => g.type === 'progress'),
-    outcome: goals.filter((g) => g.type === 'outcome'),
+    if (await confirmAction('Are you sure you want to delete this goal?')) void change(goalId, 'DELETE');
   };
 
   if (loading) {
@@ -126,6 +86,7 @@ export function GoalsSection({ sessionId, onAddGoal, readOnly = false }: GoalsSe
               variant="outline"
               size="sm"
               disabled={refreshing}
+              aria-label="Refresh the goals"
             >
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
             </Button>
@@ -142,7 +103,7 @@ export function GoalsSection({ sessionId, onAddGoal, readOnly = false }: GoalsSe
         {goals.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <Trophy className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>No goals set for this session yet.</p>
+            <p>{failed ? 'The goals could not be loaded.' : 'No goals set for this session yet.'}</p>
             {!readOnly && (
               <Button onClick={onAddGoal} className="mt-4" variant="outline">
                 <Plus className="h-4 w-4 mr-2" />
@@ -152,155 +113,37 @@ export function GoalsSection({ sessionId, onAddGoal, readOnly = false }: GoalsSe
           </div>
         ) : (
           <>
-            {/* Challenges */}
-            {goalsByType.challenge.length > 0 && (
-              <div className="space-y-3">
+            {GROUPS.filter(({ type }) => goals.some((goal) => goal.type === type)).map(({ type, title, Icon, done }) => (
+              <div key={type} className="space-y-3">
                 <h3 className="font-semibold text-sm flex items-center space-x-2">
-                  <Target className="h-4 w-4" />
-                  <span>Challenges</span>
+                  <Icon className="h-4 w-4" aria-hidden />
+                  <span>{title}</span>
                 </h3>
-                <div className="space-y-2">
-                  {goalsByType.challenge.map((goal) => (
-                    <div
-                      key={goal.id}
-                      className="flex items-start space-x-3 p-3 border rounded-lg"
-                    >
+                <ul className="space-y-2">
+                  {goals.filter((goal) => goal.type === type).map((goal) => (
+                    <li key={goal.id} className="flex items-start space-x-3 p-3 border rounded-lg">
                       <Checkbox
+                        aria-label={`${goal.description}: done`}
                         checked={goal.completed}
-                        onCheckedChange={(checked) =>
-                          handleToggleComplete(goal.id, checked as boolean)
-                        }
+                        onCheckedChange={(checked) => void change(goal.id, 'PATCH', { completed: checked === true })}
                         disabled={readOnly}
                       />
-                      <div className="flex-1">
-                        <p className={goal.completed ? 'line-through text-muted-foreground' : ''}>
-                          {goal.description}
-                        </p>
-                        {goal.completedAt && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Completed: {format(new Date(goal.completedAt), 'MMM d, yyyy')}
-                          </p>
-                        )}
+                      <div className="min-w-0 flex-1 break-words">
+                        <p className={goal.completed ? 'line-through text-muted-foreground' : ''}>{goal.description}</p>
+                        {goal.targetValue !== null && <p className="text-sm text-muted-foreground mt-1">Target: {goal.targetValue}</p>}
+                        {goal.targetDate && <p className="text-xs text-muted-foreground">By: {day(goal.targetDate)}</p>}
+                        {goal.completedAt && <Badge variant="secondary" className="mt-1">{done} {day(goal.completedAt)}</Badge>}
                       </div>
                       {!readOnly && (
-                        <Button
-                          onClick={() => handleDeleteGoal(goal.id)}
-                          variant="ghost"
-                          size="sm"
-                        >
-                          <Trash2 className="h-4 w-4" />
+                        <Button onClick={() => handleDeleteGoal(goal.id)} variant="ghost" size="icon" className="h-11 w-11" aria-label={`Delete the goal ${goal.description}`}>
+                          <Trash2 className="h-4 w-4" aria-hidden />
                         </Button>
                       )}
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
-            )}
-
-            {/* Progress Goals */}
-            {goalsByType.progress.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="font-semibold text-sm flex items-center space-x-2">
-                  <TrendingUp className="h-4 w-4" />
-                  <span>Progress Goals</span>
-                </h3>
-                <div className="space-y-2">
-                  {goalsByType.progress.map((goal) => (
-                    <div
-                      key={goal.id}
-                      className="flex items-start space-x-3 p-3 border rounded-lg"
-                    >
-                      <Checkbox
-                        checked={goal.completed}
-                        onCheckedChange={(checked) =>
-                          handleToggleComplete(goal.id, checked as boolean)
-                        }
-                        disabled={readOnly}
-                      />
-                      <div className="flex-1">
-                        <p className={goal.completed ? 'line-through text-muted-foreground' : ''}>
-                          {goal.description}
-                        </p>
-                        {goal.targetValue && (
-                          <p className="text-sm text-muted-foreground mt-1">
-                            Target: {goal.targetValue}
-                          </p>
-                        )}
-                        {goal.targetDate && (
-                          <p className="text-xs text-muted-foreground">
-                            By: {format(new Date(goal.targetDate), 'MMM d, yyyy')}
-                          </p>
-                        )}
-                        {goal.completedAt && (
-                          <Badge variant="secondary" className="mt-1">
-                            Completed {format(new Date(goal.completedAt), 'MMM d')}
-                          </Badge>
-                        )}
-                      </div>
-                      {!readOnly && (
-                        <Button
-                          onClick={() => handleDeleteGoal(goal.id)}
-                          variant="ghost"
-                          size="sm"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Outcome Goals */}
-            {goalsByType.outcome.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="font-semibold text-sm flex items-center space-x-2">
-                  <Trophy className="h-4 w-4" />
-                  <span>Outcome Goals</span>
-                </h3>
-                <div className="space-y-2">
-                  {goalsByType.outcome.map((goal) => (
-                    <div
-                      key={goal.id}
-                      className="flex items-start space-x-3 p-3 border rounded-lg"
-                    >
-                      <Checkbox
-                        checked={goal.completed}
-                        onCheckedChange={(checked) =>
-                          handleToggleComplete(goal.id, checked as boolean)
-                        }
-                        disabled={readOnly}
-                      />
-                      <div className="flex-1">
-                        <p className={goal.completed ? 'line-through text-muted-foreground' : ''}>
-                          {goal.description}
-                        </p>
-                        {goal.targetDate && (
-                          <p className="text-xs text-muted-foreground">
-                            By: {format(new Date(goal.targetDate), 'MMM d, yyyy')}
-                          </p>
-                        )}
-                        {goal.completedAt && (
-                          <Badge variant="secondary" className="mt-1">
-                            Achieved {format(new Date(goal.completedAt), 'MMM d')}
-                          </Badge>
-                        )}
-                      </div>
-                      {!readOnly && (
-                        <Button
-                          onClick={() => handleDeleteGoal(goal.id)}
-                          variant="ghost"
-                          size="sm"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            ))}
           </>
         )}
       </CardContent>

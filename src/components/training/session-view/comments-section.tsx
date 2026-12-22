@@ -1,6 +1,7 @@
 // src/components/training/session-view/comments-section.tsx
 'use client';
 
+import { save } from '@/lib/save';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -53,23 +54,12 @@ export function CommentsSection({ sessionId, readOnly = false }: CommentsSection
   const handleSubmit = async () => {
     if (!newComment.trim()) return;
 
-    try {
-      setSubmitting(true);
-      const response = await fetch(`/api/workout/sessions/${sessionId}/comments`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: newComment.trim() }),
-      });
-
-      if (response.ok) {
-        setNewComment('');
-        fetchComments();
-      }
-    } catch (error) {
-      console.error('Error posting comment:', error);
-    } finally {
-      setSubmitting(false);
+    setSubmitting(true);
+    if (await save(`/api/workout/sessions/${sessionId}/comments`, 'POST', { content: newComment.trim() })) {
+      setNewComment('');
+      void fetchComments();
     }
+    setSubmitting(false);
   };
 
   if (loading) {

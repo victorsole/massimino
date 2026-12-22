@@ -1,135 +1,45 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/core';
-import { prisma } from '@/core/database';
-import { isBlocked } from '@/services/safety/blocks';
 import { v4 as uuidv4 } from 'uuid';
+import { z } from 'zod';
+import { fail, ok, withAuth } from '@/lib/api';
+import { prisma } from '@/core/database';
+import { sessionToPlan, sessionToRead } from '@/services/coaching/coach_access';
 import { notifySessionUpdated } from '@/lib/notifications/training-notifications';
 
-// GET - Fetch all goals for a session
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ sessionId: string }> }
-) {
-  try {
-    const session = await getServerSession(authOptions);
+type Params = { sessionId: string };
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const newGoal = z.object({
+  type: z.enum(['challenge', 'progress', 'outcome']),
+  description: z.string().trim().min(1).max(1000),
+  targetValue: z.number().finite().nullish(),
+  targetDate: z.coerce.date().nullish(),
+});
 
-    if (session.user.role !== 'TRAINER' && session.user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden - Trainers only' }, { status: 403 });
-    }
+/** The goals of a session, for the athlete and their coach */
+export const GET = withAuth<Params>(async ({ session }, _req, { params }) => {
+  if (!(await sessionToRead(session.user, params.sessionId))) return fail('NOT_FOUND', 'Session not found', 404);
+  const goals = await prisma.session_goals.findMany({ where: { sessionId: params.sessionId }, orderBy: { createdAt: 'asc' } });
+  return ok({ goals });
+});
 
-    const { sessionId } = await params;
+export const POST = withAuth<Params>(async ({ session }, req, { params }) => {
+  const parsed = newGoal.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return fail('VALIDATION_ERROR', 'A goal needs a type and a description', 400);
+  const planned = await sessionToPlan(session.user, params.sessionId);
+  if (!planned) return fail('NOT_FOUND', 'Session not found', 404);
+  if (!planned.userId) return fail('CONFLICT', 'You can add goals once the athlete has joined', 409);
 
-    const goals = await prisma.session_goals.findMany({
-      where: { sessionId },
-      orderBy: { createdAt: 'asc' },
-    });
-
-    return NextResponse.json({ goals });
-  } catch (error: any) {
-    console.error('Error fetching goals:', error);
-    return NextResponse.json(
-      { error: error.message || 'Failed to fetch goals' },
-      { status: 500 }
-    );
-  }
-}
-
-// POST - Create a new goal
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ sessionId: string }> }
-) {
-  try {
-    const session = await getServerSession(authOptions);
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    if (session.user.role !== 'TRAINER' && session.user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden - Trainers only' }, { status: 403 });
-    }
-
-    const { sessionId } = await params;
-    const body = await request.json();
-    const { type, description, targetValue, targetDate } = body;
-
-    if (!type || !description) {
-      return NextResponse.json(
-        { error: 'Missing required fields: type, description' },
-        { status: 400 }
-      );
-    }
-
-    // Verify session exists and trainer has access
-    const workoutSession = await prisma.workout_sessions.findUnique({
-      where: { id: sessionId },
-    });
-
-    if (!workoutSession) {
-      return NextResponse.json({ error: 'Session not found' }, { status: 404 });
-    }
-
-    const trainerProfile = await prisma.trainer_profiles.findFirst({
-      where: { userId: session.user.id },
-    });
-
-    if (!trainerProfile) {
-      return NextResponse.json({ error: 'Trainer profile not found' }, { status: 404 });
-    }
-
-    // Handle pending invited athlete sessions (no userId yet)
-    if (!workoutSession.userId) {
-      return NextResponse.json({ error: 'Cannot add goals for pending athlete session' }, { status: 400 });
-    }
-
-    const relationship = await prisma.trainer_clients.findFirst({
-      where: {
-        trainerId: trainerProfile.id,
-        clientId: workoutSession.userId,
-        status: 'ACTIVE',
-      },
-    });
-
-    const isAssignedCoach =
-        workoutSession.coachId === session.user.id && !(await isBlocked(session.user.id, workoutSession.userId));
-
-    if (!relationship && !isAssignedCoach && session.user.role !== 'ADMIN') {
-      return NextResponse.json(
-        { error: 'Not authorized to modify this session' },
-        { status: 403 }
-      );
-    }
-
-    // Create goal
-    const goal = await prisma.session_goals.create({
-      data: {
-        id: uuidv4(),
-        sessionId,
-        type,
-        description,
-        targetValue: targetValue ? parseFloat(targetValue) : null,
-        targetDate: targetDate ? new Date(targetDate) : null,
-        createdBy: session.user.id,
-      },
-    });
-
-    // Send notification to athlete
-    notifySessionUpdated(sessionId, workoutSession.userId, session.user.id, 'goal_added').catch(err =>
-      console.error('Failed to send notification:', err)
-    );
-
-    return NextResponse.json({ goal });
-  } catch (error: any) {
-    console.error('Error creating goal:', error);
-    return NextResponse.json(
-      { error: error.message || 'Failed to create goal' },
-      { status: 500 }
-    );
-  }
-}
+  const { type, description, targetValue, targetDate } = parsed.data;
+  const goal = await prisma.session_goals.create({
+    data: {
+      id: uuidv4(),
+      sessionId: planned.id,
+      type,
+      description,
+      targetValue: targetValue ?? null,
+      targetDate: targetDate ?? null,
+      createdBy: session.user.id,
+    },
+  });
+  notifySessionUpdated(planned.id, planned.userId, session.user.id, 'goal_added').catch((err) => console.error('Failed to send notification:', err));
+  return ok({ goal });
+});

@@ -55,6 +55,8 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   '/dashboard/business': { title: 'Business', subtitle: 'Business metrics and revenue tracking.' },
   // App pages
   '/workout-log': { title: 'Workout Log', subtitle: 'Log exercises and track your sessions.' },
+  '/athlete/session': { title: 'Planned Session', subtitle: 'What your coach planned for you.' },
+  '/trainer/athlete': { title: 'Planned Session', subtitle: 'Plan the training of your athlete.' },
   '/exercises': { title: 'Exercises', subtitle: 'Browse exercises by muscle group, equipment, and more.' },
   '/fitness-intelligence': { title: 'Fitness Intelligence', subtitle: 'Data-driven insights for your training.' },
   '/teams/discover': { title: 'Teams', subtitle: 'Discover and join training teams.' },

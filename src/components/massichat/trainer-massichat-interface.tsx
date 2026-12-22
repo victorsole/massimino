@@ -1,5 +1,6 @@
 'use client';
 import { notify, confirmAction } from '@/lib/notify';
+import { save } from '@/lib/save';
 
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ export function TrainerMassichatInterface({ trainerId, sessionId, athleteId, onW
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [selectedAthlete, setSelectedAthlete] = useState<string | null>(athleteId || null);
   const [loading, setLoading] = useState(false);
+  const [accepting, setAccepting] = useState(false);
   const [loadingAthletes, setLoadingAthletes] = useState(true);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -238,38 +240,23 @@ export function TrainerMassichatInterface({ trainerId, sessionId, athleteId, onW
   }
 
   async function acceptWorkout() {
-    if (!workoutProposal?.id) return;
+    if (!workoutProposal?.id || accepting) return;
+    setAccepting(true);
+    const saved = await save(`/api/massichat/proposals/${workoutProposal.id}/accept`, 'POST', {
+      ...(editable && { workoutData: editable }),
+      sessionId: sessionId || null,
+      athleteId: selectedAthlete || null,
+    });
+    setAccepting(false);
+    if (!saved) return;
 
-    try {
-      const response = await fetch(`/api/massichat/proposals/${workoutProposal.id}/accept`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          overrides: editable,
-          sessionId: sessionId || null,
-          athleteId: selectedAthlete || null,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to accept workout');
-      }
-
-      setFlashMessage('Workout added to athlete log successfully!');
-      setTimeout(() => setFlashMessage(null), 3000);
-      setWorkoutProposal(null);
-      setEditable(null);
-      setShowPreview(false);
-      setEditMode(false);
-
-      // Refresh session data to show new exercises
-      if (onWorkoutAccepted) {
-        onWorkoutAccepted();
-      }
-    } catch (error) {
-      console.error('Error accepting workout:', error);
-      notify('Failed to add workout. Please try again.');
-    }
+    notify(sessionId ? 'Added to this session.' : `Saved in the routines of ${selectedAthleteName || 'your athlete'}.`, 'success');
+    setWorkoutProposal(null);
+    setEditable(null);
+    setShowPreview(false);
+    setEditMode(false);
+    // Refresh session data to show new exercises
+    onWorkoutAccepted?.();
   }
 
   function onItemChange(idx: number, updates: Partial<WorkoutItemPreview>) {
@@ -494,7 +481,7 @@ export function TrainerMassichatInterface({ trainerId, sessionId, athleteId, onW
             {workoutProposal && (
               <Card className="border-2 border-green-500">
                 <CardHeader>
-                  <CardTitle>🏋️ Proposed Workout for {selectedAthleteName}</CardTitle>
+                  <CardTitle>Proposed Workout for {selectedAthleteName}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
@@ -511,7 +498,7 @@ export function TrainerMassichatInterface({ trainerId, sessionId, athleteId, onW
                             {showPreview ? 'Hide' : 'Preview'}
                           </Button>
                         ) : null}
-                        <Button onClick={acceptWorkout} size="sm">Accept & Add</Button>
+                        <Button onClick={() => void acceptWorkout()} disabled={accepting} size="sm">Accept & Add</Button>
                       </div>
                     </div>
 

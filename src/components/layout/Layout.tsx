@@ -39,6 +39,8 @@ const publicRoutes = [
 function isPublicRoute(pathname: string): boolean {
   // Exact match for landing page
   if (pathname === '/') return true;
+  // A coach planning a session is at work in the app; /trainer/[id] is a public profile
+  if (pathname.startsWith('/trainer/athlete/')) return false;
   // Prefix match for other public routes
   return publicRoutes.some(route => route !== '/' && pathname.startsWith(route));
 }

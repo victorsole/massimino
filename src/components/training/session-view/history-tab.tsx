@@ -1,10 +1,11 @@
 // src/components/training/session-view/history-tab.tsx
 'use client';
 
+import { useEffect, useState } from 'react';
+import { getWeightPreference, toKg, volumeForDisplay, weightForDisplay, type WeightPreference } from '@/lib/units';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { History, TrendingUp, Award } from 'lucide-react';
-import { format } from 'date-fns';
 
 type HistoryEntry = {
   id: string;
@@ -31,6 +32,8 @@ type HistoryTabProps = {
 };
 
 export function HistoryTab({ history }: HistoryTabProps) {
+  const [unit, setUnit] = useState<WeightPreference>('kg');
+  useEffect(() => setUnit(getWeightPreference()), []);
   const dates = Object.keys(history).sort((a, b) =>
     new Date(b).getTime() - new Date(a).getTime()
   );
@@ -41,7 +44,7 @@ export function HistoryTab({ history }: HistoryTabProps) {
         <CardContent className="pt-6">
           <div className="text-center py-12 text-muted-foreground">
             <History className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>No workout history yet for this session.</p>
+            <p>No earlier workouts with these exercises yet.</p>
             <p className="text-sm mt-2">Past workouts will appear here once completed.</p>
           </div>
         </CardContent>
@@ -66,8 +69,8 @@ export function HistoryTab({ history }: HistoryTabProps) {
   // Calculate metrics for a date
   const calculateMetrics = (entries: HistoryEntry[]) => {
     const totalVolume = entries.reduce((sum, entry) => {
-      const weight = parseFloat(entry.weight) || 0;
-      return sum + (weight * entry.reps);
+      const kilos = toKg(parseFloat(entry.weight) || 0, entry.unit);
+      return sum + kilos * entry.reps;
     }, 0);
 
     const avgRPE = entries
@@ -92,12 +95,12 @@ export function HistoryTab({ history }: HistoryTabProps) {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">
-                  {format(new Date(date), 'EEEE, MMM d, yyyy')}
+                  {new Date(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
                 </CardTitle>
                 <div className="flex items-center space-x-4 text-sm">
                   <div className="flex items-center space-x-1">
                     <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                    <span>{metrics.totalVolume.toFixed(0)} lbs</span>
+                    <span>{volumeForDisplay(metrics.totalVolume, unit).toLocaleString('en-GB')} {unit}</span>
                   </div>
                   {metrics.avgRPE > 0 && (
                     <Badge variant="secondary">
@@ -142,7 +145,7 @@ export function HistoryTab({ history }: HistoryTabProps) {
                               )}
                             </td>
                             <td className="p-2">{set.reps}</td>
-                            <td className="p-2">{set.weight} {set.unit}</td>
+                            <td className="p-2">{weightForDisplay(parseFloat(set.weight) || 0, set.unit, unit)} {unit}</td>
                             <td className="p-2">{set.actualRPE || '-'}</td>
                             <td className="p-2">
                               {set.formQuality ? `${set.formQuality}/10` : '-'}

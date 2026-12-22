@@ -1,6 +1,9 @@
 // src/components/training/session-view/add-exercise-modal.tsx
 'use client';
 
+import { getWeightPreference, type WeightPreference } from '@/lib/units';
+import { textMatches } from '@/lib/workout/search';
+import { notify } from '@/lib/notify';
 import { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -24,7 +27,6 @@ type Exercise = {
   muscleGroups: string[];
   equipment: string[];
   difficulty: string | null;
-  instructions: string | null;
 };
 
 type AddExerciseModalProps = {
@@ -42,7 +44,6 @@ export function AddExerciseModal({
 }: AddExerciseModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [filteredExercises, setFilteredExercises] = useState<Exercise[]>([]);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -50,47 +51,26 @@ export function AddExerciseModal({
   const [targetSets, setTargetSets] = useState('3');
   const [targetReps, setTargetReps] = useState('10');
   const [targetWeight, setTargetWeight] = useState('');
+  const [unit, setUnit] = useState<WeightPreference>('kg');
+  useEffect(() => setUnit(getWeightPreference()), []);
   const [targetRest, setTargetRest] = useState('60');
 
   // Fetch exercises from API
   useEffect(() => {
-    if (open) {
-      fetchExercises();
+    if (open && exercises.length === 0) {
+      void fetchExercises();
     }
   }, [open]);
 
-  // Filter exercises based on search query
-  useEffect(() => {
-    if (searchQuery.trim() === '') {
-      setFilteredExercises(exercises);
-    } else {
-      const query = searchQuery.toLowerCase();
-      const filtered = exercises.filter(
-        (ex) =>
-          ex.name.toLowerCase().includes(query) ||
-          ex.category?.toLowerCase().includes(query) ||
-          ex.muscleGroups.some((mg) => mg.toLowerCase().includes(query))
-      );
-      setFilteredExercises(filtered);
-    }
-  }, [searchQuery, exercises]);
+  const filteredExercises = exercises.filter((ex) => textMatches(searchQuery, ex.name, ex.category, ...ex.muscleGroups));
 
   const fetchExercises = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/workout/exercises');
-      if (response.ok) {
-        const data = await response.json();
-        // API returns exercises as array directly
-        const exerciseList = Array.isArray(data) ? data : data.exercises || [];
-        setExercises(exerciseList);
-        setFilteredExercises(exerciseList);
-      }
-    } catch (error) {
-      console.error('Error fetching exercises:', error);
-    } finally {
-      setLoading(false);
-    }
+    setLoading(true);
+    const response = await fetch('/api/workout/exercises?fields=short').catch(() => null);
+    const list = response?.ok ? await response.json().catch(() => null) : null;
+    if (Array.isArray(list)) setExercises(list);
+    else notify('The exercises could not be loaded. Please try again.');
+    setLoading(false);
   };
 
   const handleAdd = () => {
@@ -163,9 +143,11 @@ export function AddExerciseModal({
               ) : (
                 <div className="divide-y">
                   {filteredExercises.slice(0, 50).map((exercise) => (
-                    <div
+                    <button
+                      type="button"
                       key={exercise.id}
-                      className={`p-3 cursor-pointer hover:bg-muted/50 transition-colors ${
+                      aria-pressed={selectedExercise?.id === exercise.id}
+                      className={`block w-full p-3 text-left hover:bg-muted/50 transition-colors ${
                         selectedExercise?.id === exercise.id ? 'bg-primary/10' : ''
                       }`}
                       onClick={() => setSelectedExercise(exercise)}
@@ -195,7 +177,7 @@ export function AddExerciseModal({
                           <Badge variant="default">Selected</Badge>
                         )}
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               )}
@@ -228,11 +210,11 @@ export function AddExerciseModal({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="weight">Weight (optional)</Label>
+                  <Label htmlFor="weight">Weight in {unit} (optional)</Label>
                   <Input
                     id="weight"
                     type="number"
-                    step="0.5"
+                    step="any" min="0" inputMode="decimal"
                     placeholder="0"
                     value={targetWeight}
                     onChange={(e) => setTargetWeight(e.target.value)}

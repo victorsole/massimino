@@ -8,7 +8,7 @@ import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
-import { exerciseIdFor } from '@/services/workout/library';
+import { exerciseIdsFor } from '@/services/workout/library';
 import {
   getWorkoutTemplates,
   createWorkoutTemplate,
@@ -100,9 +100,8 @@ export async function POST(request: NextRequest) {
     // Everyone can keep their own routines; publishing and selling them is for trainers
     const mayPublish = session.user.role === UserRole.TRAINER || session.user.role === UserRole.ADMIN;
     // An exercise that is not in the library is kept under its own name
-    const exercises = await Promise.all(
-      validatedData.exercises.map(async (e) => ({ ...e, exerciseId: await exerciseIdFor(e.exerciseId) }))
-    );
+    const ids = await exerciseIdsFor(validatedData.exercises.map((e) => e.exerciseId));
+    const exercises = validatedData.exercises.map((e, i) => ({ ...e, exerciseId: ids[i]! }));
     const template = await createWorkoutTemplate({
       ...validatedData,
       exercises,

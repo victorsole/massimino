@@ -1,6 +1,7 @@
 // src/components/training/session-view/add-goal-modal.tsx
 'use client';
 import { notify } from '@/lib/notify';
+import { save } from '@/lib/save';
 
 import { useState } from 'react';
 import {
@@ -43,31 +44,17 @@ export function AddGoalModal({
       return;
     }
 
-    try {
-      setSubmitting(true);
-
-      const response = await fetch(`/api/training/sessions/${sessionId}/goals`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type,
-          description: description.trim(),
-          targetValue: targetValue ? parseFloat(targetValue) : null,
-          targetDate: targetDate || null,
-        }),
-      });
-
-      if (response.ok) {
-        onGoalAdded();
-        handleClose();
-      } else {
-        notify('Failed to create goal. Please try again.');
-      }
-    } catch (error) {
-      console.error('Error creating goal:', error);
-      notify('Error creating goal. Please try again.');
-    } finally {
-      setSubmitting(false);
+    setSubmitting(true);
+    const saved = await save(`/api/training/sessions/${sessionId}/goals`, 'POST', {
+      type,
+      description: description.trim(),
+      targetValue: targetValue ? parseFloat(targetValue) : null,
+      targetDate: targetDate || null,
+    });
+    setSubmitting(false);
+    if (saved) {
+      onGoalAdded();
+      handleClose();
     }
   };
 
@@ -115,7 +102,7 @@ export function AddGoalModal({
                     <div>
                       <div className="font-medium">Progress Goal</div>
                       <div className="text-xs text-muted-foreground">
-                        e.g., Increase squat weight by 10 lbs
+                        e.g., Increase squat weight by 5 kg
                       </div>
                     </div>
                   </div>
@@ -144,7 +131,7 @@ export function AddGoalModal({
                 type === 'challenge'
                   ? 'e.g., Complete all sets with proper form'
                   : type === 'progress'
-                  ? 'e.g., Increase bench press from 185 to 205 lbs'
+                  ? 'e.g., Increase bench press from 85 to 95 kg'
                   : 'e.g., Perform 10 consecutive pull-ups'
               }
               value={description}
@@ -160,8 +147,8 @@ export function AddGoalModal({
               <Input
                 id="targetValue"
                 type="number"
-                step="0.5"
-                placeholder="e.g., 205"
+                step="any"
+                placeholder="e.g., 95"
                 value={targetValue}
                 onChange={(e) => setTargetValue(e.target.value)}
               />

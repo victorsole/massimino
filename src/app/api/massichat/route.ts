@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core'
 import { prisma } from '@/core/database'
-import { sendMassichatMessage } from '@/services/ai/massichat_service'
+import { chatsOf, sendMassichatMessage } from '@/services/ai/massichat_service'
+import { isCoachOf } from '@/services/coaching/coach_access'
 import { checkRateLimit, getClientIdentifier, getRateLimitHeaders, RATE_LIMITS } from '@/lib/rate-limit'
 
 export async function POST(request: NextRequest) {
@@ -25,19 +26,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Determine target user (for trainers planning for athletes)
-    let targetUserId = session.user.id;
-    if (athleteId && session.user.role === 'TRAINER') {
-      // Verify trainer has access to this athlete
-      const relationship = await (prisma as any).trainer_clients.findFirst({
-        where: { trainer_profiles: { userId: session.user.id }, clientId: athleteId, status: 'ACTIVE' },
-      });
-      if (relationship) {
-        targetUserId = athleteId;
-      }
+    const targetUserId: string = athleteId || session.user.id
+    if (targetUserId !== session.user.id && !(await isCoachOf(session.user.id, targetUserId))) {
+      return NextResponse.json({ error: 'You do not coach this athlete' }, { status: 403 })
     }
 
     const res = await sendMassichatMessage({
       userId: targetUserId,
+      ...(targetUserId !== session.user.id && { askedBy: session.user.id }),
       sessionId,
       message,
       includeAssessments: includeAssessments ?? true,
@@ -76,20 +72,14 @@ export async function GET(request: NextRequest) {
     }
 
     // Determine target user (for trainers viewing athlete sessions)
-    let targetUserId = session.user.id;
-    if (athleteId && session.user.role === 'TRAINER') {
-      // Verify trainer has access to this athlete
-      const relationship = await (prisma as any).trainer_clients.findFirst({
-        where: { trainer_profiles: { userId: session.user.id }, clientId: athleteId, status: 'ACTIVE' },
-      });
-      if (relationship) {
-        targetUserId = athleteId;
-      }
+    const targetUserId: string = athleteId || session.user.id
+    if (targetUserId !== session.user.id && !(await isCoachOf(session.user.id, targetUserId))) {
+      return NextResponse.json({ error: 'You do not coach this athlete' }, { status: 403 })
     }
 
     if (list) {
       const sessions = await db.ai_chat_sessions.findMany({
-        where: { userId: targetUserId },
+        where: chatsOf(session.user.id, targetUserId),
         orderBy: { updatedAt: 'desc' },
         take: 20,
         include: { ai_chat_messages: { orderBy: { createdAt: 'desc' }, take: 1 } },
@@ -98,7 +88,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!sessionId) return NextResponse.json({ error: 'sessionId required' }, { status: 400 })
-    const sess = await db.ai_chat_sessions.findFirst({ where: { id: sessionId, userId: targetUserId } })
+    const sess = await db.ai_chat_sessions.findFirst({ where: { id: sessionId, ...chatsOf(session.user.id, targetUserId) } })
     if (!sess) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     const messages = await db.ai_chat_messages.findMany({ where: { sessionId }, orderBy: { createdAt: 'asc' } })
     return NextResponse.json({ session: sess, messages })
@@ -161,18 +151,12 @@ export async function DELETE(request: NextRequest) {
     if (!sessionId) return NextResponse.json({ error: 'sessionId required' }, { status: 400 })
 
     // Determine target user (for trainers deleting athlete sessions)
-    let targetUserId = session.user.id;
-    if (athleteId && session.user.role === 'TRAINER') {
-      // Verify trainer has access to this athlete
-      const relationship = await (prisma as any).trainer_clients.findFirst({
-        where: { trainer_profiles: { userId: session.user.id }, clientId: athleteId, status: 'ACTIVE' },
-      });
-      if (relationship) {
-        targetUserId = athleteId;
-      }
+    const targetUserId: string = athleteId || session.user.id
+    if (targetUserId !== session.user.id && !(await isCoachOf(session.user.id, targetUserId))) {
+      return NextResponse.json({ error: 'You do not coach this athlete' }, { status: 403 })
     }
 
-    const res = await db.ai_chat_sessions.deleteMany({ where: { id: sessionId, userId: targetUserId } })
+    const res = await db.ai_chat_sessions.deleteMany({ where: { id: sessionId, ...chatsOf(session.user.id, targetUserId) } })
     if (res.count === 0) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     return NextResponse.json({ success: true })
   } catch (err: any) {

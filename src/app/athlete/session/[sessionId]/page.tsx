@@ -28,6 +28,8 @@ type SessionData = {
   history: any;
 };
 
+const STATUS: Record<string, string> = { ACTIVE: 'Active', PAUSED: 'Paused', COMPLETED: 'Completed', ARCHIVED: 'Archived' };
+
 export default function AthleteSessionViewPage() {
   const { data: session, status: sessionStatus } = useSession();
   const router = useRouter();
@@ -71,7 +73,7 @@ export default function AthleteSessionViewPage() {
   // Redirect if not authenticated
   useEffect(() => {
     if (sessionStatus === 'unauthenticated') {
-      router.push('/login');
+      router.replace(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
     }
   }, [sessionStatus, router]);
 
@@ -129,7 +131,7 @@ export default function AthleteSessionViewPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto space-y-6 p-0 sm:p-6">
       {/* Header with Navigation */}
       <div className="flex flex-col space-y-4">
         {/* Navigation Button */}
@@ -148,20 +150,20 @@ export default function AthleteSessionViewPage() {
         {/* Session Context */}
         <Card>
           <CardHeader>
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
               <div className="space-y-2">
-                <div className="flex items-center space-x-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <CardTitle className="text-2xl">
                     {sessionData?.title || 'Workout Session'}
                   </CardTitle>
                   <Badge className={getStatusColor(sessionData?.status || 'ACTIVE')}>
-                    {sessionData?.status || 'ACTIVE'}
+                    {STATUS[sessionData?.status ?? ''] ?? 'Active'}
                   </Badge>
                 </div>
-                <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
                   <span className="font-medium">Created by your trainer</span>
                   <span>•</span>
-                  <span>{sessionData?.date ? new Date(sessionData.date).toLocaleDateString() : 'Today'}</span>
+                  <span>{sessionData?.date ? new Date(sessionData.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Today'}</span>
                 </div>
               </div>
 

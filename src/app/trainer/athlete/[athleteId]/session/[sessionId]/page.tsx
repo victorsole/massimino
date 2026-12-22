@@ -12,6 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, RefreshCw, Dumbbell, History, MessageSquare, Sparkles, Target } from 'lucide-react';
 import { ExerciseList } from '@/components/training/session-view/exercise-list';
 import { AddExerciseModal } from '@/components/training/session-view/add-exercise-modal';
+import { save } from '@/lib/save';
+import { getWeightPreference, storedUnit } from '@/lib/units';
 import { AddMediaModal } from '@/components/training/session-view/add-media-modal';
 import { GoalsSection } from '@/components/training/session-view/goals-section';
 import { AddGoalModal } from '@/components/training/session-view/add-goal-modal';
@@ -34,6 +36,8 @@ type SessionData = {
   history: any;
 };
 
+const STATUS: Record<string, string> = { ACTIVE: 'Active', PAUSED: 'Paused', COMPLETED: 'Completed', ARCHIVED: 'Archived' };
+
 export default function TrainerSessionViewPage() {
   const { data: session, status: sessionStatus } = useSession();
   const router = useRouter();
@@ -49,6 +53,8 @@ export default function TrainerSessionViewPage() {
   const [showAddExerciseModal, setShowAddExerciseModal] = useState(false);
   const [showAddMediaModal, setShowAddMediaModal] = useState(false);
   const [showAddGoalModal, setShowAddGoalModal] = useState(false);
+  /** Goes up to load the goals again */
+  const [goalsRound, setGoalsRound] = useState(0);
   const [showAssessmentModal, setShowAssessmentModal] = useState(false);
   const [selectedExerciseForMedia, setSelectedExerciseForMedia] = useState<string | null>(null);
 
@@ -83,9 +89,10 @@ export default function TrainerSessionViewPage() {
   // Redirect if not authenticated or not a trainer
   useEffect(() => {
     if (sessionStatus === 'unauthenticated') {
-      router.push('/login');
-    } else if (session?.user?.role !== 'TRAINER' && session?.user?.role !== 'ADMIN') {
-      router.push('/dashboard');
+      router.replace(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
+    } else if (sessionStatus === 'authenticated' && session.user.role !== 'TRAINER' && session.user.role !== 'ADMIN') {
+      // Not while the sign-in is still loading: the role is not known yet
+      router.replace('/dashboard');
     }
   }, [sessionStatus, session, router]);
 
@@ -108,48 +115,16 @@ export default function TrainerSessionViewPage() {
     targetWeight?: number,
     targetRest?: number
   ) => {
-    try {
-      const response = await fetch(`/api/training/sessions/${sessionId}/exercises`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          exerciseId,
-          targetSets,
-          targetReps,
-          targetWeight,
-          targetRest,
-        }),
-      });
-
-      if (response.ok) {
-        // Refresh session data to show new exercise
-        fetchSessionData();
-      } else {
-        console.error('Failed to add exercise');
-      }
-    } catch (error) {
-      console.error('Error adding exercise:', error);
-    }
+    const saved = await save(`/api/training/sessions/${sessionId}/exercises`, 'POST', {
+      exerciseId, targetSets, targetReps, targetWeight, targetRest, unit: storedUnit(getWeightPreference()),
+    });
+    if (saved) void fetchSessionData();
   };
 
   const handleRemoveExercise = async (exerciseId: string) => {
     if (!await confirmAction('Are you sure you want to remove this exercise?')) return;
 
-    try {
-      const response = await fetch(
-        `/api/training/sessions/${sessionId}/exercises?exerciseId=${exerciseId}`,
-        { method: 'DELETE' }
-      );
-
-      if (response.ok) {
-        // Refresh session data to remove exercise
-        fetchSessionData();
-      } else {
-        console.error('Failed to remove exercise');
-      }
-    } catch (error) {
-      console.error('Error removing exercise:', error);
-    }
+    if (await save(`/api/training/sessions/${sessionId}/exercises?exerciseId=${encodeURIComponent(exerciseId)}`, 'DELETE')) void fetchSessionData();
   };
 
   const handleAddMedia = (exerciseId: string) => {
@@ -203,7 +178,7 @@ export default function TrainerSessionViewPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto space-y-6 p-0 sm:p-6">
       {/* Header with Navigation */}
       <div className="flex flex-col space-y-4">
         {/* Navigation Buttons */}
@@ -232,20 +207,20 @@ export default function TrainerSessionViewPage() {
         {/* Session Context */}
         <Card>
           <CardHeader>
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
               <div className="space-y-2">
-                <div className="flex items-center space-x-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <CardTitle className="text-2xl">
                     {sessionData?.title || 'Workout Session'}
                   </CardTitle>
                   <Badge className={getStatusColor(sessionData?.status || 'ACTIVE')}>
-                    {sessionData?.status || 'ACTIVE'}
+                    {STATUS[sessionData?.status ?? ''] ?? 'Active'}
                   </Badge>
                 </div>
-                <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
                   <span className="font-medium">{sessionData?.athleteName}</span>
                   <span>•</span>
-                  <span>{sessionData?.date ? new Date(sessionData.date).toLocaleDateString() : 'Today'}</span>
+                  <span>{sessionData?.date ? new Date(sessionData.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Today'}</span>
                 </div>
               </div>
 
@@ -303,6 +278,7 @@ export default function TrainerSessionViewPage() {
           />
 
           <GoalsSection
+            key={goalsRound}
             sessionId={sessionId}
             onAddGoal={() => setShowAddGoalModal(true)}
           />
@@ -354,7 +330,7 @@ export default function TrainerSessionViewPage() {
         open={showAddGoalModal}
         onClose={() => setShowAddGoalModal(false)}
         sessionId={sessionId}
-        onGoalAdded={handleRefresh}
+        onGoalAdded={() => setGoalsRound((n) => n + 1)}
       />
 
       {/* Assessment Modal */}

@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { prisma } from '@/core/database/client';
+import { matchExercise, plainName } from '@/lib/workout/exercise_name';
 
 /**
  * An exercise that is not in the library is logged under its own name: the app sends
@@ -50,6 +51,22 @@ export async function exerciseIdFor(sent: string): Promise<string> {
     if (now) return now;
     throw error;
   }
+}
+
+/**
+ * The same for several exercises, in the same order. Here a name may be written a little
+ * differently from the library: "Push-ups" is "Push Up", "Bench Press (Barbell)" is "Barbell Bench Press".
+ */
+export async function exerciseIdsFor(sent: string[]): Promise<string[]> {
+  const names = Array.from(new Set(sent.filter((s) => s.startsWith(NAME_PREFIX))));
+  if (names.length === 0) return sent;
+  const library = await prisma.exercises.findMany({ where: { isActive: true }, select: { id: true, name: true, equipment: true } });
+  const byName = new Map(library.map((e) => [plainName(e.name), e]));
+  const ids = new Map<string, string>();
+  for (const name of names) {
+    ids.set(name, matchExercise(name.slice(NAME_PREFIX.length), byName)?.id ?? (await exerciseIdFor(name)));
+  }
+  return sent.map((s) => ids.get(s) ?? s);
 }
 
 export interface LibraryExercise {

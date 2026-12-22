@@ -29,6 +29,7 @@ export async function POST(_req: NextRequest, props: { params: Promise<{ id: str
     // Generate a workout for the client from this assessment
     const res = await sendMassichatMessage({
       userId: assessment.clientId,
+      ...(assessment.clientId !== session.user.id && { askedBy: session.user.id }),
       message: 'Generate a safe, personalized workout session from the referenced assessment.',
       assessmentId: assessment.id,
       includeAssessments: true,

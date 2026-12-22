@@ -1,79 +1,33 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/core';
+import { z } from 'zod';
+import { fail, ok, withAuth } from '@/lib/api';
 import { prisma } from '@/core/database';
+import { sessionToPlan } from '@/services/coaching/coach_access';
 
-// PATCH - Update a goal
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ sessionId: string; goalId: string }> }
-) {
-  try {
-    const session = await getServerSession(authOptions);
+type Params = { sessionId: string; goalId: string };
 
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+const changes = z.object({
+  completed: z.boolean().optional(),
+  description: z.string().trim().min(1).max(1000).optional(),
+  targetValue: z.number().finite().nullish(),
+  targetDate: z.coerce.date().nullish(),
+});
 
-    if (session.user.role !== 'TRAINER' && session.user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden - Trainers only' }, { status: 403 });
-    }
+export const PATCH = withAuth<Params>(async ({ session }, req, { params }) => {
+  const parsed = changes.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return fail('VALIDATION_ERROR', 'This goal could not be read', 400);
+  if (!(await sessionToPlan(session.user, params.sessionId))) return fail('NOT_FOUND', 'Goal not found', 404);
 
-    const { goalId } = await params;
-    const body = await request.json();
-    const { completed, description, targetValue, targetDate } = body;
+  const { completed } = parsed.data;
+  // The goal has to belong to the session that was checked
+  const { count } = await prisma.session_goals.updateMany({
+    where: { id: params.goalId, sessionId: params.sessionId },
+    data: { ...parsed.data, ...(completed !== undefined && { completedAt: completed ? new Date() : null }) },
+  });
+  return count ? ok({ id: params.goalId }) : fail('NOT_FOUND', 'Goal not found', 404);
+});
 
-    const goal = await prisma.session_goals.update({
-      where: { id: goalId },
-      data: {
-        ...(description !== undefined && { description }),
-        ...(targetValue !== undefined && { targetValue: targetValue ? parseFloat(targetValue) : null }),
-        ...(targetDate !== undefined && { targetDate: targetDate ? new Date(targetDate) : null }),
-        ...(completed !== undefined && {
-          completed,
-          completedAt: completed ? new Date() : null
-        }),
-      },
-    });
-
-    return NextResponse.json({ goal });
-  } catch (error: any) {
-    console.error('Error updating goal:', error);
-    return NextResponse.json(
-      { error: error.message || 'Failed to update goal' },
-      { status: 500 }
-    );
-  }
-}
-
-// DELETE - Delete a goal
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ sessionId: string; goalId: string }> }
-) {
-  try {
-    const session = await getServerSession(authOptions);
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    if (session.user.role !== 'TRAINER' && session.user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden - Trainers only' }, { status: 403 });
-    }
-
-    const { goalId } = await params;
-
-    await prisma.session_goals.delete({
-      where: { id: goalId },
-    });
-
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error('Error deleting goal:', error);
-    return NextResponse.json(
-      { error: error.message || 'Failed to delete goal' },
-      { status: 500 }
-    );
-  }
-}
+export const DELETE = withAuth<Params>(async ({ session }, _req, { params }) => {
+  if (!(await sessionToPlan(session.user, params.sessionId))) return fail('NOT_FOUND', 'Goal not found', 404);
+  const { count } = await prisma.session_goals.deleteMany({ where: { id: params.goalId, sessionId: params.sessionId } });
+  return count ? ok({ id: params.goalId }) : fail('NOT_FOUND', 'Goal not found', 404);
+});

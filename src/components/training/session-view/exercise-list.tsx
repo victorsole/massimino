@@ -1,10 +1,13 @@
 // src/components/training/session-view/exercise-list.tsx
 'use client';
 
+import { useEffect, useState } from 'react';
+import { getWeightPreference, weightForDisplay, type WeightPreference } from '@/lib/units';
+import { exerciseImageUrl, hideBrokenImage } from '@/lib/exercise-image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, GripVertical, Trash2, Image, Video } from 'lucide-react';
+import { Plus, Trash2, Image, Video } from 'lucide-react';
 
 type ExerciseMedia = {
   id: string;
@@ -50,6 +53,14 @@ type ExerciseListProps = {
   readOnly?: boolean;
 };
 
+/** The address of a picture to show, if this is one */
+const picture = (media: ExerciseMedia) =>
+  exerciseImageUrl(media.thumbnailUrl ?? (/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(media.url) ? media.url : null));
+
+/** Straight sets need no column for their type, nor sets without effort one for RPE */
+const hasType = (sets: Exercise[]) => sets.some((set) => set.setType !== 'STRAIGHT');
+const hasRpe = (sets: Exercise[]) => sets.some((set) => set.actualRPE || set.targetRPE);
+
 export function ExerciseList({
   exercises,
   onAddExercise,
@@ -58,6 +69,8 @@ export function ExerciseList({
   onRefresh,
   readOnly = false,
 }: ExerciseListProps) {
+  const [unit, setUnit] = useState<WeightPreference>('kg');
+  useEffect(() => setUnit(getWeightPreference()), []);
   // Group exercises by exerciseId to show sets together
   const groupedExercises = exercises.reduce((acc, exercise) => {
     if (!acc[exercise.exerciseId]) {
@@ -107,16 +120,9 @@ export function ExerciseList({
         </Card>
       ) : (
         <div className="space-y-4">
-          {exerciseGroups.map((group, index) => (
+          {exerciseGroups.map((group) => (
             <Card key={group.exerciseId} className="relative">
-              {/* Drag Handle */}
-              {!readOnly && (
-                <div className="absolute left-2 top-4 cursor-grab active:cursor-grabbing">
-                  <GripVertical className="h-5 w-5 text-muted-foreground" />
-                </div>
-              )}
-
-              <CardHeader className={readOnly ? '' : 'pl-10'}>
+              <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center space-x-3">
@@ -160,6 +166,7 @@ export function ExerciseList({
                         onClick={() => onRemoveExercise(group.exerciseId)}
                         size="sm"
                         variant="destructive"
+                        aria-label={`Remove ${group.exerciseName}`}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -168,33 +175,26 @@ export function ExerciseList({
                 </div>
               </CardHeader>
 
-              <CardContent className={readOnly ? '' : 'pl-10'}>
+              <CardContent>
                 {/* Media Gallery */}
                 {group.media && group.media.length > 0 && (
                   <div className="mb-4">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                       {group.media.map((mediaItem: ExerciseMedia) => (
-                        <div
+                        <a
                           key={mediaItem.id}
-                          className="relative aspect-video bg-muted rounded-lg overflow-hidden"
+                          href={exerciseImageUrl(mediaItem.url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${mediaItem.title || `a picture or video of ${group.exerciseName}`}`}
+                          className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-muted"
                         >
-                          {mediaItem.thumbnailUrl ? (
-                            <img
-                              src={mediaItem.thumbnailUrl}
-                              alt={mediaItem.title || 'Exercise media'}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex items-center justify-center h-full">
-                              <Video className="h-8 w-8 text-muted-foreground" />
-                            </div>
+                          <Video className="h-8 w-8 text-muted-foreground" aria-hidden />
+                          {picture(mediaItem) && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={picture(mediaItem)} alt="" loading="lazy" onError={hideBrokenImage} className="absolute inset-0 h-full w-full bg-white object-cover" />
                           )}
-                          <div className="absolute top-1 right-1">
-                            <Badge variant="secondary" className="text-xs">
-                              {mediaItem.provider}
-                            </Badge>
-                          </div>
-                        </div>
+                        </a>
                       ))}
                     </div>
                   </div>
@@ -203,42 +203,38 @@ export function ExerciseList({
                 {/* Sets Table */}
                 <div className="space-y-2">
                   <h4 className="font-semibold text-sm">Sets</h4>
-                  <div className="border rounded-lg">
+                  <div className="overflow-x-auto border rounded-lg">
                     <table className="w-full">
                       <thead className="bg-muted/50">
                         <tr className="text-sm">
                           <th className="p-2 text-left">Set</th>
-                          <th className="p-2 text-left">Type</th>
+                          {hasType(group.sets) && <th className="p-2 text-left">Type</th>}
                           <th className="p-2 text-left">Reps</th>
                           <th className="p-2 text-left">Weight</th>
                           <th className="p-2 text-left">Rest</th>
-                          <th className="p-2 text-left">RPE</th>
-                          {(group.sets.some((s: Exercise) => s.coachFeedback) ||
-                            !readOnly) && <th className="p-2 text-left">Feedback</th>}
+                          {hasRpe(group.sets) && <th className="p-2 text-left">RPE</th>}
+                          {group.sets.some((s: Exercise) => s.coachFeedback) && <th className="p-2 text-left">Feedback</th>}
                         </tr>
                       </thead>
                       <tbody>
                         {group.sets.map((set: Exercise) => (
                           <tr key={set.id} className="border-t">
                             <td className="p-2">{set.setNumber}</td>
-                            <td className="p-2">
-                              <Badge variant="outline" className="text-xs">
-                                {set.setType}
-                              </Badge>
-                            </td>
+                            {hasType(group.sets) && (
+                              <td className="p-2">
+                                <Badge variant="outline" className="whitespace-nowrap text-xs capitalize">
+                                  {set.setType.replace(/_/g, ' ').toLowerCase()}
+                                </Badge>
+                              </td>
+                            )}
                             <td className="p-2">{set.reps}</td>
-                            <td className="p-2">
-                              {set.weight} {set.unit}
+                            <td className="whitespace-nowrap p-2">
+                              {parseFloat(set.weight) > 0 ? `${weightForDisplay(parseFloat(set.weight), set.unit, unit)} ${unit}` : '-'}
                             </td>
                             <td className="p-2">{set.restSeconds ? `${set.restSeconds}s` : '-'}</td>
-                            <td className="p-2">
-                              {set.actualRPE || set.targetRPE || '-'}
-                            </td>
-                            {(group.sets.some((s: Exercise) => s.coachFeedback) ||
-                              !readOnly) && (
-                              <td className="p-2 text-sm text-muted-foreground">
-                                {set.coachFeedback || (readOnly ? '-' : 'No feedback')}
-                              </td>
+                            {hasRpe(group.sets) && <td className="p-2">{set.actualRPE || set.targetRPE || '-'}</td>}
+                            {group.sets.some((s: Exercise) => s.coachFeedback) && (
+                              <td className="p-2 text-sm text-muted-foreground">{set.coachFeedback || '-'}</td>
                             )}
                           </tr>
                         ))}

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
-import { isBlocked } from '@/services/safety/blocks';
+import { isCoachOf, sessionToRead } from '@/services/coaching/coach_access';
 
 export async function GET(
   request: NextRequest,
@@ -15,12 +15,10 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Only trainers can access this endpoint
-    if (session.user.role !== 'TRAINER' && session.user.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden - Trainers only' }, { status: 403 });
-    }
-
     const { sessionId } = await params;
+    if (!(await sessionToRead(session.user, sessionId))) {
+      return NextResponse.json({ error: 'Session not found' }, { status: 404 });
+    }
 
     // Fetch the workout session with user
     const workoutSession = await prisma.workout_sessions.findUnique({
@@ -47,58 +45,6 @@ export async function GET(
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
 
-    // Verify trainer-client relationship
-    const trainerProfile = await prisma.trainer_profiles.findFirst({
-      where: { userId: session.user.id },
-    });
-
-    if (!trainerProfile) {
-      return NextResponse.json({ error: 'Trainer profile not found' }, { status: 404 });
-    }
-
-    // Check authorization based on whether this is a pending athlete or not
-    let isAuthorized = false;
-
-    if (!workoutSession.userId && workoutSession.athleteInvitationId) {
-      // This is a pending athlete session - verify trainer owns the invitation
-      const invitation = await prisma.athlete_invitations.findUnique({
-        where: { id: workoutSession.athleteInvitationId },
-      });
-
-      if (invitation && invitation.trainerId === session.user.id) {
-        isAuthorized = true;
-      }
-    } else if (workoutSession.userId) {
-      // Regular athlete session - check trainer-client relationship
-      const relationship = await prisma.trainer_clients.findFirst({
-        where: {
-          trainerId: trainerProfile.id,
-          clientId: workoutSession.userId,
-          status: 'ACTIVE',
-        },
-      });
-
-      // Also allow if the trainer is the coach assigned to this session
-      const isAssignedCoach =
-        workoutSession.coachId === session.user.id && !(await isBlocked(session.user.id, workoutSession.userId));
-
-      if (relationship || isAssignedCoach) {
-        isAuthorized = true;
-      }
-    }
-
-    // Admin always authorized
-    if (session.user.role === 'ADMIN') {
-      isAuthorized = true;
-    }
-
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { error: 'Not authorized to view this session' },
-        { status: 403 }
-      );
-    }
-
     // Fetch workout entries with exercises and media
     const workoutEntries = await prisma.workout_log_entries.findMany({
       where: { sessionId },
@@ -106,6 +52,8 @@ export async function GET(
         exercises: {
           include: {
             exercise_media: {
+              // Others' photos and videos only once they are approved, as everywhere else
+              where: { OR: [{ visibility: 'public', status: 'approved' }, { userId: session.user.id }] },
               select: {
                 id: true,
                 provider: true,
@@ -126,16 +74,8 @@ export async function GET(
       },
     });
 
-    // Sort entries by media priority (WITH media first, WITHOUT media second)
-    const sortedEntries = [...workoutEntries].sort((a, b) => {
-      const aMediaCount = a.exercises?.exercise_media?.length || 0;
-      const bMediaCount = b.exercises?.exercise_media?.length || 0;
-
-      if (aMediaCount > 0 && bMediaCount === 0) return -1;
-      if (aMediaCount === 0 && bMediaCount > 0) return 1;
-
-      return (parseInt(a.order) || 0) - (parseInt(b.order) || 0);
-    });
+    // In the order of the plan; "order" is stored as text
+    const sortedEntries = [...workoutEntries].sort((a, b) => (parseInt(a.order) || 0) - (parseInt(b.order) || 0) || a.setNumber - b.setNumber);
 
     // Fetch session comments
     const comments = await prisma.workout_session_comments.findMany({
@@ -145,7 +85,6 @@ export async function GET(
           select: {
             id: true,
             name: true,
-            email: true,
             role: true,
           },
         },
@@ -155,39 +94,24 @@ export async function GET(
       },
     });
 
-    // Fetch workout history for this session (completed workouts)
-    const history = await prisma.workout_log_entries.findMany({
+    // How these exercises went before: the athlete's finished workouts, newest first.
+    // A coach who only planned this session sees no more than the sessions they planned.
+    const athleteId = workoutSession.userId;
+    const seesAll = athleteId === session.user.id || session.user.role === 'ADMIN' || (athleteId !== null && (await isCoachOf(session.user.id, athleteId)));
+    const history = athleteId === null ? [] : await prisma.workout_log_entries.findMany({
       where: {
-        sessionId,
-        createdAt: {
-          lt: new Date(), // Past entries
-        },
+        userId: athleteId,
+        exerciseId: { in: Array.from(new Set(workoutEntries.map((entry) => entry.exerciseId))) },
+        workout_sessions: { isComplete: true, id: { not: sessionId }, ...(!seesAll && { coachId: session.user.id }) },
       },
-      include: {
-        exercises: {
-          select: {
-            id: true,
-            name: true,
-            category: true,
-            muscleGroups: true,
-            equipment: true,
-          },
-        },
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      include: { exercises: { select: { name: true } } },
+      orderBy: [{ date: 'desc' }, { setNumber: 'asc' }],
+      take: 200,
     });
-
-    // Group history by date
-    const historyByDate = history.reduce((acc: any, entry: any) => {
-      const dateKey = new Date(entry.createdAt).toISOString().split('T')[0];
-      if (!acc[dateKey]) {
-        acc[dateKey] = [];
-      }
-      acc[dateKey].push(entry);
-      return acc;
-    }, {});
+    const historyByDate: Record<string, unknown[]> = {};
+    for (const { exercises, ...entry } of history) {
+      (historyByDate[entry.date.toISOString().slice(0, 10)] ??= []).push({ ...entry, exerciseName: exercises?.name ?? 'Exercise' });
+    }
 
     // Format the response
     const formattedSession = {
@@ -247,11 +171,10 @@ export async function GET(
         content: comment.content,
         createdAt: comment.createdAt,
         userId: comment.userId,
-        userName: comment.users.name || comment.users.email,
+        userName: comment.users.name || 'Member',
         userRole: comment.users.role,
       })),
       history: historyByDate,
-      goals: [], // Will be populated in Phase 4
     };
 
     return NextResponse.json(formattedSession);

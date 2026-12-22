@@ -8,7 +8,7 @@ import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
-import { exerciseIdFor } from '@/services/workout/library';
+import { exerciseIdsFor } from '@/services/workout/library';
 import { canSeeTemplate } from '@/services/workout/template_access';
 import {
   getWorkoutTemplateById,
@@ -112,9 +112,8 @@ export async function PUT(request: NextRequest, props: { params: Promise<{ id: s
 
     // Update template
     const mayPublish = session.user.role === UserRole.TRAINER || session.user.role === UserRole.ADMIN;
-    const exercises = validatedData.exercises && await Promise.all(
-      validatedData.exercises.map(async (e) => ({ ...e, exerciseId: await exerciseIdFor(e.exerciseId) }))
-    );
+    const ids = await exerciseIdsFor(validatedData.exercises?.map((e) => e.exerciseId) ?? []);
+    const exercises = validatedData.exercises?.map((e, i) => ({ ...e, exerciseId: ids[i]! }));
     const updatedTemplate = await updateWorkoutTemplate(params.id, {
       ...validatedData,
       exercises,
