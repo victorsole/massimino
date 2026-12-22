@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
     if (actionParam === 'clients' && (session.user.role === UserRole.TRAINER || session.user.role === UserRole.ADMIN)) {
       // Get active clients
       const list = await prisma.trainer_clients.findMany({
-        where: session.user.role === UserRole.TRAINER ? { trainerId: session.user.id } : {},
+        where: session.user.role === UserRole.TRAINER ? { status: 'ACTIVE', trainer_profiles: { userId: session.user.id } } : {},
         include: {
           users: {
             select: { id: true, name: true, email: true, image: true }
@@ -216,8 +216,8 @@ export async function GET(request: NextRequest) {
       // Optional: enforce trainer-client relationship here if TRAINER
       if (session.user.role === UserRole.TRAINER) {
         // Ensure trainer has relationship with the client
-        const rel = await (await import('@/core/database')).prisma.trainer_clients.findUnique({
-          where: { trainerId_clientId: { trainerId: session.user.id, clientId: targetUserId } }
+        const rel = await (await import('@/core/database')).prisma.trainer_clients.findFirst({
+          where: { status: 'ACTIVE', clientId: targetUserId, trainer_profiles: { userId: session.user.id } }
         });
         if (!rel) {
           return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -331,8 +331,8 @@ export async function POST(request: NextRequest) {
       if (session.user.role === UserRole.TRAINER) {
         // Verify trainer-client relationship
         const { prisma } = await import('@/core/database');
-        const rel = await prisma.trainer_clients.findUnique({
-          where: { trainerId_clientId: { trainerId: session.user.id, clientId: targetUserId } }
+        const rel = await prisma.trainer_clients.findFirst({
+          where: { status: 'ACTIVE', clientId: targetUserId, trainer_profiles: { userId: session.user.id } }
         });
         if (!rel) {
           return NextResponse.json({ error: 'Forbidden' }, { status: 403 });

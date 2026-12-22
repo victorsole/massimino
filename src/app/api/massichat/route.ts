@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     if (athleteId && session.user.role === 'TRAINER') {
       // Verify trainer has access to this athlete
       const relationship = await (prisma as any).trainer_clients.findFirst({
-        where: { trainerId: session.user.id, clientId: athleteId, status: 'ACTIVE' },
+        where: { trainer_profiles: { userId: session.user.id }, clientId: athleteId, status: 'ACTIVE' },
       });
       if (relationship) {
         targetUserId = athleteId;
@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
     if (athleteId && session.user.role === 'TRAINER') {
       // Verify trainer has access to this athlete
       const relationship = await (prisma as any).trainer_clients.findFirst({
-        where: { trainerId: session.user.id, clientId: athleteId, status: 'ACTIVE' },
+        where: { trainer_profiles: { userId: session.user.id }, clientId: athleteId, status: 'ACTIVE' },
       });
       if (relationship) {
         targetUserId = athleteId;
@@ -165,7 +165,7 @@ export async function DELETE(request: NextRequest) {
     if (athleteId && session.user.role === 'TRAINER') {
       // Verify trainer has access to this athlete
       const relationship = await (prisma as any).trainer_clients.findFirst({
-        where: { trainerId: session.user.id, clientId: athleteId, status: 'ACTIVE' },
+        where: { trainer_profiles: { userId: session.user.id }, clientId: athleteId, status: 'ACTIVE' },
       });
       if (relationship) {
         targetUserId = athleteId;

@@ -258,13 +258,16 @@ export async function POST(request: NextRequest) {
           if (!targetSession.userId) {
             throw new Error('Cannot add entries to pending athlete session');
           }
-          if (session.user.role === UserRole.TRAINER) {
-            const rel = await prisma.trainer_clients.findUnique({
-              where: { trainerId_clientId: { trainerId: session.user.id, clientId: targetSession.userId } }
+          if (targetSession.userId === session.user.id) {
+            // Own session: everyone may log here, and a trainer is not their own coach
+            coachId = undefined;
+          } else if (session.user.role === UserRole.TRAINER) {
+            const rel = await prisma.trainer_clients.findFirst({
+              where: { status: 'ACTIVE', clientId: targetSession.userId, trainer_profiles: { userId: session.user.id } }
             });
             if (!rel) throw new Error('Forbidden');
             coachId = session.user.id;
-          } else if (session.user.role === UserRole.CLIENT && targetSession.userId !== session.user.id) {
+          } else if (session.user.role !== UserRole.ADMIN) {
             throw new Error('Forbidden');
           }
           // Admin allowed

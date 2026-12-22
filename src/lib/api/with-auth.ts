@@ -86,7 +86,7 @@ export function assertOwnership(session: AuthContext['session'], targetUserId: s
  *
  *   await assertOwnershipAsync(session, athleteId, async () => {
  *     return prisma.trainer_clients.findFirst({
- *       where: { trainerId: session.user.id, clientId: athleteId, status: 'ACTIVE' },
+ *       where: { trainer_profiles: { userId: session.user.id }, clientId: athleteId, status: 'ACTIVE' },
  *     }) != null
  *   })
  */
