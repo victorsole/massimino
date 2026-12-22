@@ -351,9 +351,6 @@ export default async function AdminRevenuePage() {
       <div className="bg-brand-secondary/20 p-6 rounded-lg border border-brand-primary/10">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold text-brand-primary">💸 Recent Transactions</h2>
-          <Button variant="outline" className="border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-white">
-            View All Transactions
-          </Button>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full">

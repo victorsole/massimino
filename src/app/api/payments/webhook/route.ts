@@ -14,6 +14,7 @@ import { headers } from 'next/headers';
 import { constructWebhookEvent } from '@/core/integrations/stripe';
 import { prisma } from '@/core/database';
 import type Stripe from 'stripe';
+import type { Prisma } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -131,9 +132,22 @@ export async function POST(request: Request) {
 // CHECKOUT COMPLETED
 // ============================================================================
 
+// Stripe may deliver the same event more than once. The earning carries the Stripe id, so a
+// second delivery finds it and does nothing, and one transaction keeps the parts together.
+const earningId = (stripeId: string) => `stripe_${stripeId}`;
+
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
+  await prisma.$transaction((tx) => recordCheckout(tx, session));
+}
+
+async function recordCheckout(prisma: Prisma.TransactionClient, session: Stripe.Checkout.Session) {
+  if (await prisma.trainer_earnings.findUnique({ where: { id: earningId(session.id) }, select: { id: true } })) return;
+
   const metadata = session.metadata || {};
   const type = metadata.type;
+
+  const paymentId = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id;
+  await completePayment(prisma, paymentId ? [paymentId, session.id] : [session.id]);
 
   console.log('Checkout completed:', { type, sessionId: session.id, mode: session.mode });
 
@@ -182,7 +196,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
           const platformFee = Math.round(pkg.price * PLATFORM_FEE_RATE);
           await prisma.trainer_earnings.create({
             data: {
-              id: crypto.randomUUID(),
+              id: earningId(session.id),
               trainerId,
               amount: pkg.price,
               type: 'PACKAGE',
@@ -205,18 +219,19 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     const stripeSubscriptionId = session.subscription as string;
 
     if (subscriptionId && clientId && stripeSubscriptionId) {
-      // Create active subscription record
-      await prisma.trainer_subscription_active.create({
-        data: {
-          id: crypto.randomUUID(),
-          subscriptionId,
-          clientId,
-          status: 'ACTIVE',
-          startDate: new Date(),
-          mollieSubscriptionId: stripeSubscriptionId, // reuse column for Stripe subscription ID
-          mollieCustomerId: session.customer as string || null,
-          updatedAt: new Date(),
-        },
+      // An athlete who comes back to a plan already has a row for it
+      const active = {
+        status: 'ACTIVE' as const,
+        startDate: new Date(),
+        endDate: null,
+        mollieSubscriptionId: stripeSubscriptionId, // reuse column for Stripe subscription ID
+        mollieCustomerId: session.customer as string || null,
+        updatedAt: new Date(),
+      };
+      await prisma.trainer_subscription_active.upsert({
+        where: { subscriptionId_clientId: { subscriptionId, clientId } },
+        create: { id: crypto.randomUUID(), subscriptionId, clientId, ...active },
+        update: active,
       });
 
       // Increment subscriber count
@@ -233,7 +248,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         const platformFee = Math.round(session.amount_total * PLATFORM_FEE_RATE);
         await prisma.trainer_earnings.create({
           data: {
-            id: crypto.randomUUID(),
+            id: earningId(session.id),
             trainerId,
             amount: session.amount_total,
             type: 'SUBSCRIPTION',
@@ -276,7 +291,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         const platformFee = Math.round(payment.amount * PLATFORM_FEE_RATE);
         await prisma.trainer_earnings.create({
           data: {
-            id: crypto.randomUUID(),
+            id: earningId(session.id),
             trainerId: metadata.trainerId,
             amount: payment.amount,
             type: metadata.type === 'session' ? 'SESSION' : metadata.type === 'subscription' ? 'SUBSCRIPTION' : 'PACKAGE',
@@ -318,11 +333,14 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   const trainerId = activeSub.trainer_subscriptions.trainerId;
   const amount = invoice.amount_paid || 0;
 
+  // Already recorded: a second delivery of the same invoice
+  if (invoice.id && await prisma.trainer_earnings.findUnique({ where: { id: earningId(invoice.id) }, select: { id: true } })) return;
+
   if (amount > 0) {
     const platformFee = Math.round(amount * PLATFORM_FEE_RATE);
     await prisma.trainer_earnings.create({
       data: {
-        id: crypto.randomUUID(),
+        id: invoice.id ? earningId(invoice.id) : crypto.randomUUID(),
         trainerId,
         amount,
         type: 'SUBSCRIPTION',
@@ -398,35 +416,44 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
 
 async function handlePaymentSucceeded(paymentIntent: Stripe.PaymentIntent) {
   console.log('Payment succeeded:', paymentIntent.id);
+  await prisma.$transaction((tx) => completePayment(tx, [paymentIntent.id]));
+}
 
+/**
+ * Mark a payment (a tip, for example) as paid and add it to the trainer's earnings, once.
+ * It is saved under the checkout id, because Stripe has no payment id yet at that moment.
+ */
+async function completePayment(prisma: Prisma.TransactionClient, stripeIds: string[]) {
   const payment = await prisma.payments.findFirst({
-    where: { molliePaymentId: paymentIntent.id },
+    where: { molliePaymentId: { in: stripeIds }, status: { not: 'COMPLETED' } },
+  });
+  if (!payment) return;
+
+  // Amounts in this table are in cents
+  const amount = Number(payment.amount);
+  const platformFee = Math.round(amount * PLATFORM_FEE_RATE);
+  const trainerEarnings = amount - platformFee;
+
+  await prisma.payments.update({
+    where: { id: payment.id },
+    data: {
+      status: 'COMPLETED',
+      paymentDate: new Date(),
+      trainerEarnings,
+      platformFee,
+      // The payment id, so that a later refund or failure finds this row
+      molliePaymentId: stripeIds[0],
+      updatedAt: new Date(),
+    },
   });
 
-  if (payment) {
-    // Number() works under both the legacy Float (number) and the new Decimal type.
-    const amount = Number(payment.amount);
-    const platformFee = Math.round(amount * PLATFORM_FEE_RATE);
-    const trainerEarnings = amount - platformFee;
-
-    await prisma.payments.update({
-      where: { id: payment.id },
-      data: {
-        status: 'COMPLETED' as any,
-        paymentDate: new Date(),
-        trainerEarnings,
-        platformFee,
-      },
-    });
-
-    await prisma.trainer_profiles.update({
-      where: { id: payment.trainerId },
-      data: {
-        totalEarnings: { increment: trainerEarnings },
-        monthlyEarnings: { increment: trainerEarnings },
-      },
-    });
-  }
+  await prisma.trainer_profiles.update({
+    where: { id: payment.trainerId },
+    data: {
+      totalEarnings: { increment: trainerEarnings },
+      monthlyEarnings: { increment: trainerEarnings },
+    },
+  });
 }
 
 async function handlePaymentFailed(paymentIntent: Stripe.PaymentIntent) {
@@ -481,7 +508,7 @@ async function handleChargeRefunded(charge: Stripe.Charge) {
       await prisma.client_payments.update({
         where: { id: payment.id },
         data: {
-          status: charge.amount_refunded >= charge.amount ? 'REFUNDED' as any : 'PENDING' as any,
+          status: charge.amount_refunded >= charge.amount ? 'REFUNDED' : 'PARTIALLY_REFUNDED',
           refundAmount: charge.amount_refunded,
           refundedAt: new Date(),
           updatedAt: new Date(),

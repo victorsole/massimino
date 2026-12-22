@@ -10,23 +10,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useSearchParams } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import {
-  Euro, TrendingUp, Users, Package, CreditCard,
-  Download, Send, RefreshCw, Plus, Edit, Trash2,
-  Activity, AlertCircle, CheckCircle, ExternalLink,
-  Clock, Filter, FileText, Mail, ArrowUpRight,
-  ArrowDownRight, Zap, Shield, Wallet, BarChart3,
-  Link2
+  Euro, TrendingUp, Users, Package, CreditCard, Download,
+  RefreshCw, Plus, Activity, AlertCircle, CheckCircle, ExternalLink,
+  Clock, FileText, ArrowUpRight, ArrowDownRight, Zap, Shield,
+  Wallet, BarChart3, Link2,
 } from 'lucide-react';
+import { notify } from '@/lib/notify';
+import { PlansTab, PackagesTab, euro } from './offer_tabs';
 
 // ============================================================================
 // TYPES
@@ -85,7 +80,7 @@ interface BusinessDashboardData {
     validityDays: number;
     features: string[];
     totalSold: number;
-    revenue: number;
+    totalRevenue: number;
     status: 'ACTIVE' | 'INACTIVE';
     createdAt: Date;
   }>;
@@ -98,7 +93,7 @@ interface PaymentHistoryItem {
   amount: number;
   description: string;
   type: 'session' | 'package' | 'subscription' | 'custom';
-  status: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+  status: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
   createdAt: Date;
   dueDate?: Date;
   paidAt?: Date;
@@ -107,10 +102,6 @@ interface PaymentHistoryItem {
 // ============================================================================
 // HELPERS
 // ============================================================================
-
-function euro(cents: number): string {
-  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
-}
 
 function pct(value: number): string {
   return `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
@@ -328,7 +319,7 @@ export default function BusinessDashboard() {
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState('month');
   const [activeTab, setActiveTab] = useState('overview');
-  const [paymentFilters, setPaymentFilters] = useState({ status: '', type: '', search: '' });
+  const [paymentFilters, setPaymentFilters] = useState({ status: 'all', type: 'all', search: '' });
 
   const isTrainer = session?.user?.role === 'TRAINER' || session?.user?.role === 'ADMIN';
 
@@ -362,8 +353,8 @@ export default function BusinessDashboard() {
     try {
       const params = new URLSearchParams({
         action: 'payments',
-        ...(paymentFilters.status && { status: paymentFilters.status }),
-        ...(paymentFilters.type && { type: paymentFilters.type }),
+        ...(paymentFilters.status !== 'all' && { status: paymentFilters.status }),
+        ...(paymentFilters.type !== 'all' && { type: paymentFilters.type }),
       });
       const res = await fetch(`/api/payments/trainer?${params}`);
       const data = await res.json();
@@ -371,7 +362,25 @@ export default function BusinessDashboard() {
     } catch (err) {
       console.error('Payment history fetch error:', err);
     }
-  }, [paymentFilters]);
+  }, [paymentFilters.status, paymentFilters.type]);
+
+  const exportEarnings = async () => {
+    try {
+      const res = await fetch('/api/payments/trainer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'export-report', format: 'csv', period }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      const link = document.createElement('a');
+      link.href = data.data.reportUrl;
+      link.download = `massimino-earnings-${period}.csv`;
+      link.click();
+    } catch {
+      notify('The export did not work. Please try again.');
+    }
+  };
 
   useEffect(() => {
     if (!isTrainer) { setLoading(false); return; }
@@ -387,7 +396,7 @@ export default function BusinessDashboard() {
   // TAB: OVERVIEW
   // ============================================================================
 
-  const OverviewTab = () => {
+  const overviewTab = () => {
     if (!dashboardData) {
       return (
         <div className="text-center py-16 text-muted-foreground">
@@ -469,11 +478,7 @@ export default function BusinessDashboard() {
                 <Package className="h-5 w-5 text-[#2b5069]" />
                 New Package
               </button>
-              <button className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-[#2b5069]/5 hover:border-[#2b5069]/20 transition-colors">
-                <Mail className="h-5 w-5 text-[#2b5069]" />
-                Send Invoice
-              </button>
-              <button className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-[#2b5069]/5 hover:border-[#2b5069]/20 transition-colors">
+              <button className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-[#2b5069]/5 hover:border-[#2b5069]/20 transition-colors" onClick={exportEarnings}>
                 <FileText className="h-5 w-5 text-[#2b5069]" />
                 Export
               </button>
@@ -485,330 +490,27 @@ export default function BusinessDashboard() {
   };
 
   // ============================================================================
-  // TAB: SUBSCRIPTIONS
-  // ============================================================================
-
-  const SubscriptionsTab = () => {
-    const [showCreate, setShowCreate] = useState(false);
-    const [form, setForm] = useState({ name: '', description: '', price: '', interval: 'monthly', features: [''] });
-
-    const handleCreate = async () => {
-      try {
-        const res = await fetch('/api/payments/trainer', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'create-subscription',
-            ...form,
-            price: parseInt(form.price) * 100,
-            features: form.features.filter(f => f.trim()),
-          }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          setShowCreate(false);
-          setForm({ name: '', description: '', price: '', interval: 'monthly', features: [''] });
-          fetchDashboardData();
-        }
-      } catch (err) {
-        console.error('Create subscription error:', err);
-      }
-    };
-
-    const subs = dashboardData?.subscriptions || [];
-
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900">Subscription Plans</h3>
-            <p className="text-sm text-gray-500">Recurring plans for your athletes</p>
-          </div>
-          <Dialog open={showCreate} onOpenChange={setShowCreate}>
-            <DialogTrigger asChild>
-              <Button className="bg-[#2b5069] hover:bg-[#1e3a4f]">
-                <Plus className="h-4 w-4 mr-2" />
-                Create Plan
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg">
-              <DialogHeader>
-                <DialogTitle>Create Subscription Plan</DialogTitle>
-                <DialogDescription>Set up a recurring plan for your athletes</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-2">
-                <div>
-                  <Label>Plan Name</Label>
-                  <Input
-                    className="mt-1"
-                    value={form.name}
-                    onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-                    placeholder="Premium Training"
-                  />
-                </div>
-                <div>
-                  <Label>Description</Label>
-                  <Textarea
-                    className="mt-1"
-                    value={form.description}
-                    onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
-                    placeholder="Full training program with nutrition coaching"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Price (EUR)</Label>
-                    <Input
-                      className="mt-1"
-                      type="number"
-                      value={form.price}
-                      onChange={e => setForm(p => ({ ...p, price: e.target.value }))}
-                      placeholder="99"
-                    />
-                  </div>
-                  <div>
-                    <Label>Billing Cycle</Label>
-                    <Select value={form.interval} onValueChange={v => setForm(p => ({ ...p, interval: v }))}>
-                      <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="weekly">Weekly</SelectItem>
-                        <SelectItem value="monthly">Monthly</SelectItem>
-                        <SelectItem value="quarterly">Quarterly</SelectItem>
-                        <SelectItem value="yearly">Yearly</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div>
-                  <Label>Features</Label>
-                  <div className="mt-1 space-y-2">
-                    {form.features.map((f, i) => (
-                      <div key={i} className="flex gap-2">
-                        <Input
-                          value={f}
-                          onChange={e => setForm(p => ({ ...p, features: p.features.map((x, j) => j === i ? e.target.value : x) }))}
-                          placeholder="Feature description"
-                        />
-                        {form.features.length > 1 && (
-                          <Button variant="ghost" size="sm" onClick={() => setForm(p => ({ ...p, features: p.features.filter((_, j) => j !== i) }))}>
-                            <Trash2 className="h-4 w-4 text-gray-400" />
-                          </Button>
-                        )}
-                      </div>
-                    ))}
-                    <Button variant="ghost" size="sm" className="text-[#2b5069]" onClick={() => setForm(p => ({ ...p, features: [...p.features, ''] }))}>
-                      <Plus className="h-3 w-3 mr-1" /> Add feature
-                    </Button>
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
-                <Button className="bg-[#2b5069] hover:bg-[#1e3a4f]" onClick={handleCreate}>Create Plan</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        {subs.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-gray-200 p-12 text-center">
-            <Users className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 text-sm mb-4">No subscription plans yet</p>
-            <Button variant="outline" onClick={() => setShowCreate(true)}>Create Your First Plan</Button>
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {subs.map(sub => (
-              <div key={sub.id} className="rounded-2xl border border-gray-100 bg-white p-6 hover:shadow-md transition-shadow">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h4 className="font-semibold text-gray-900">{sub.name}</h4>
-                    <p className="text-sm text-gray-500">{euro(sub.price)} / {sub.interval}</p>
-                  </div>
-                  <Badge className={sub.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-600 border-gray-200'}>
-                    {sub.status}
-                  </Badge>
-                </div>
-                {sub.features.length > 0 && (
-                  <ul className="space-y-1.5 mb-4">
-                    {sub.features.map((f, i) => (
-                      <li key={i} className="flex items-center gap-2 text-sm text-gray-600">
-                        <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-                  <div className="flex items-center gap-1.5">
-                    <Users className="h-4 w-4 text-gray-400" />
-                    <span className="text-sm font-medium text-gray-700">{sub.activeSubscribers}</span>
-                    <span className="text-xs text-muted-foreground">subscribers</span>
-                  </div>
-                  <Button variant="ghost" size="sm" className="text-gray-500 hover:text-[#2b5069]">
-                    <Edit className="h-3.5 w-3.5 mr-1" /> Edit
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  // ============================================================================
-  // TAB: PACKAGES
-  // ============================================================================
-
-  const PackagesTab = () => {
-    const [showCreate, setShowCreate] = useState(false);
-    const [form, setForm] = useState({ name: '', description: '', price: '', sessionsIncluded: '', validityDays: '90', features: [''] });
-
-    const handleCreate = async () => {
-      try {
-        const res = await fetch('/api/payments/trainer', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'create-package',
-            ...form,
-            price: parseInt(form.price) * 100,
-            sessionsIncluded: parseInt(form.sessionsIncluded),
-            validityDays: parseInt(form.validityDays),
-            features: form.features.filter(f => f.trim()),
-          }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          setShowCreate(false);
-          setForm({ name: '', description: '', price: '', sessionsIncluded: '', validityDays: '90', features: [''] });
-          fetchDashboardData();
-        }
-      } catch (err) {
-        console.error('Create package error:', err);
-      }
-    };
-
-    const pkgs = dashboardData?.packages || [];
-
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900">Training Packages</h3>
-            <p className="text-sm text-gray-500">Bundle sessions into packages for your athletes</p>
-          </div>
-          <Dialog open={showCreate} onOpenChange={setShowCreate}>
-            <DialogTrigger asChild>
-              <Button className="bg-[#2b5069] hover:bg-[#1e3a4f]">
-                <Plus className="h-4 w-4 mr-2" />
-                Create Package
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg">
-              <DialogHeader>
-                <DialogTitle>Create Training Package</DialogTitle>
-                <DialogDescription>Bundle sessions into a discounted package</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-2">
-                <div>
-                  <Label>Package Name</Label>
-                  <Input className="mt-1" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="10-Session Package" />
-                </div>
-                <div>
-                  <Label>Description</Label>
-                  <Textarea className="mt-1" value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} placeholder="Perfect for committed athletes" />
-                </div>
-                <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <Label>Price (EUR)</Label>
-                    <Input className="mt-1" type="number" value={form.price} onChange={e => setForm(p => ({ ...p, price: e.target.value }))} placeholder="500" />
-                  </div>
-                  <div>
-                    <Label>Sessions</Label>
-                    <Input className="mt-1" type="number" value={form.sessionsIncluded} onChange={e => setForm(p => ({ ...p, sessionsIncluded: e.target.value }))} placeholder="10" />
-                  </div>
-                  <div>
-                    <Label>Valid (days)</Label>
-                    <Input className="mt-1" type="number" value={form.validityDays} onChange={e => setForm(p => ({ ...p, validityDays: e.target.value }))} placeholder="90" />
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
-                <Button className="bg-[#2b5069] hover:bg-[#1e3a4f]" onClick={handleCreate}>Create Package</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        {pkgs.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-gray-200 p-12 text-center">
-            <Package className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 text-sm mb-4">No training packages yet</p>
-            <Button variant="outline" onClick={() => setShowCreate(true)}>Create Your First Package</Button>
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {pkgs.map(pkg => {
-              const perSession = pkg.sessionsIncluded > 0 ? euro(Math.round(pkg.price / pkg.sessionsIncluded)) : '-';
-              return (
-                <div key={pkg.id} className="rounded-2xl border border-gray-100 bg-white p-6 hover:shadow-md transition-shadow">
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
-                      <h4 className="font-semibold text-gray-900">{pkg.name}</h4>
-                      <p className="text-xs text-gray-500">{pkg.sessionsIncluded} sessions &middot; {pkg.validityDays} days</p>
-                    </div>
-                    <Badge className={pkg.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-600 border-gray-200'}>
-                      {pkg.status}
-                    </Badge>
-                  </div>
-                  {pkg.description && <p className="text-sm text-gray-500 mb-4">{pkg.description}</p>}
-                  <div className="flex items-baseline gap-2 mb-4">
-                    <span className="text-2xl font-bold text-gray-900">{euro(pkg.price)}</span>
-                    <span className="text-xs text-muted-foreground">{perSession}/session</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4 py-3 border-t border-gray-50">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Sold</p>
-                      <p className="text-sm font-semibold text-gray-900">{pkg.totalSold}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Revenue</p>
-                      <p className="text-sm font-semibold text-gray-900">{euro(pkg.revenue)}</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-2 mt-3">
-                    <Button variant="ghost" size="sm" className="text-gray-500 hover:text-[#2b5069] flex-1">
-                      <Edit className="h-3.5 w-3.5 mr-1" /> Edit
-                    </Button>
-                    <Button variant="ghost" size="sm" className="text-gray-500 hover:text-[#2b5069] flex-1">
-                      <Send className="h-3.5 w-3.5 mr-1" /> Share
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  // ============================================================================
   // TAB: PAYMENTS
   // ============================================================================
 
-  const PaymentsTab = () => {
+  const paymentsTab = () => {
     const statusStyles: Record<string, string> = {
-      PAID: 'bg-emerald-50 text-emerald-700',
+      COMPLETED: 'bg-emerald-50 text-emerald-700',
       PENDING: 'bg-amber-50 text-amber-700',
       FAILED: 'bg-red-50 text-red-700',
       REFUNDED: 'bg-blue-50 text-blue-700',
     };
+    const statusLabels: Record<string, string> = {
+      COMPLETED: 'Paid',
+      PENDING: 'Pending',
+      FAILED: 'Failed',
+      REFUNDED: 'Refunded',
+      PARTIALLY_REFUNDED: 'Partly refunded',
+    };
+    const wanted = paymentFilters.search.trim().toLowerCase();
+    const shown = paymentHistory.filter(p => `${p.description} ${p.clientName}`.toLowerCase().includes(wanted));
     const statusIcons: Record<string, React.ReactNode> = {
-      PAID: <CheckCircle className="h-4 w-4 text-emerald-500" />,
+      COMPLETED: <CheckCircle className="h-4 w-4 text-emerald-500" />,
       PENDING: <Clock className="h-4 w-4 text-amber-500" />,
       FAILED: <AlertCircle className="h-4 w-4 text-red-500" />,
       REFUNDED: <RefreshCw className="h-4 w-4 text-blue-500" />,
@@ -821,7 +523,7 @@ export default function BusinessDashboard() {
             <h3 className="text-lg font-semibold text-gray-900">Payment History</h3>
             <p className="text-sm text-gray-500">Track all incoming payments</p>
           </div>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={exportEarnings}>
             <Download className="h-4 w-4 mr-2" /> Export
           </Button>
         </div>
@@ -837,8 +539,8 @@ export default function BusinessDashboard() {
           <Select value={paymentFilters.status} onValueChange={v => setPaymentFilters(p => ({ ...p, status: v }))}>
             <SelectTrigger className="w-32"><SelectValue placeholder="Status" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All</SelectItem>
-              <SelectItem value="PAID">Paid</SelectItem>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="COMPLETED">Paid</SelectItem>
               <SelectItem value="PENDING">Pending</SelectItem>
               <SelectItem value="FAILED">Failed</SelectItem>
               <SelectItem value="REFUNDED">Refunded</SelectItem>
@@ -847,7 +549,7 @@ export default function BusinessDashboard() {
           <Select value={paymentFilters.type} onValueChange={v => setPaymentFilters(p => ({ ...p, type: v }))}>
             <SelectTrigger className="w-36"><SelectValue placeholder="Type" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All types</SelectItem>
+              <SelectItem value="all">All types</SelectItem>
               <SelectItem value="session">Session</SelectItem>
               <SelectItem value="package">Package</SelectItem>
               <SelectItem value="subscription">Subscription</SelectItem>
@@ -858,26 +560,26 @@ export default function BusinessDashboard() {
 
         {/* Payment list */}
         <div className="rounded-2xl border border-gray-100 bg-white divide-y divide-gray-50 overflow-hidden">
-          {paymentHistory.length === 0 ? (
+          {shown.length === 0 ? (
             <div className="p-12 text-center">
               <CreditCard className="h-10 w-10 text-gray-300 mx-auto mb-3" />
               <p className="text-gray-500 text-sm">No payments found</p>
             </div>
           ) : (
-            paymentHistory.map(p => (
+            shown.map(p => (
               <div key={p.id} className="flex items-center justify-between px-5 py-4 hover:bg-gray-50/50 transition-colors">
                 <div className="flex items-center gap-3 min-w-0">
                   {statusIcons[p.status] || statusIcons.PENDING}
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">{p.description}</p>
-                    <p className="text-xs text-muted-foreground">{p.clientName} &middot; {p.type}</p>
+                    <p className="text-xs text-muted-foreground">{p.clientName} &middot; {p.type.toLowerCase()}</p>
                   </div>
                 </div>
                 <div className="text-right shrink-0 ml-4">
                   <p className="text-sm font-semibold text-gray-900">{euro(p.amount)}</p>
                   <div className="flex items-center gap-2 justify-end mt-0.5">
                     <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${statusStyles[p.status] || 'bg-gray-50 text-gray-500'}`}>
-                      {p.status}
+                      {statusLabels[p.status] || p.status}
                     </span>
                     <span className="text-[10px] text-muted-foreground">
                       {new Date(p.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
@@ -896,7 +598,7 @@ export default function BusinessDashboard() {
   // TAB: ANALYTICS
   // ============================================================================
 
-  const AnalyticsTab = () => {
+  const analyticsTab = () => {
     if (!dashboardData) {
       return (
         <div className="text-center py-16 text-muted-foreground">
@@ -997,7 +699,7 @@ export default function BusinessDashboard() {
       {/* Header + period selector */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Business</h2>
+          <h1 className="text-2xl font-bold text-gray-900">Business</h1>
           <p className="text-sm text-gray-500">Manage revenue, subscriptions, and packages</p>
         </div>
         <div className="flex items-center gap-2">
@@ -1012,7 +714,7 @@ export default function BusinessDashboard() {
               <SelectItem value="year">This Year</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" size="icon" onClick={() => { fetchDashboardData(); fetchConnectStatus(); }}>
+          <Button variant="outline" size="icon" aria-label="Refresh" onClick={() => { fetchDashboardData(); fetchConnectStatus(); }}>
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
@@ -1028,11 +730,11 @@ export default function BusinessDashboard() {
           <TabsTrigger value="analytics" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-sm">Analytics</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="mt-6"><OverviewTab /></TabsContent>
-        <TabsContent value="subscriptions" className="mt-6"><SubscriptionsTab /></TabsContent>
-        <TabsContent value="packages" className="mt-6"><PackagesTab /></TabsContent>
-        <TabsContent value="payments" className="mt-6"><PaymentsTab /></TabsContent>
-        <TabsContent value="analytics" className="mt-6"><AnalyticsTab /></TabsContent>
+        <TabsContent value="overview" className="mt-6">{overviewTab()}</TabsContent>
+        <TabsContent value="subscriptions" className="mt-6"><PlansTab plans={dashboardData?.subscriptions || []} onChanged={fetchDashboardData} /></TabsContent>
+        <TabsContent value="packages" className="mt-6"><PackagesTab packages={dashboardData?.packages || []} onChanged={fetchDashboardData} /></TabsContent>
+        <TabsContent value="payments" className="mt-6">{paymentsTab()}</TabsContent>
+        <TabsContent value="analytics" className="mt-6">{analyticsTab()}</TabsContent>
       </Tabs>
     </div>
   );

@@ -21,10 +21,14 @@ import {
   getAccount,
 } from '@/core/integrations/stripe';
 import { randomUUID } from 'crypto';
+import { sendEmail } from '@/services/email/email_service';
 
 // ============================================================================
 // HELPERS
 // ============================================================================
+
+/** The action is not possible, for a reason the trainer can read. */
+export class PaymentRefused extends Error {}
 
 const PLATFORM_FEE_RATE = 0.15; // 15%
 const MAX_SUBSCRIPTIONS_PER_TRAINER = 10;
@@ -83,7 +87,7 @@ export class TrainerSubscriptionService {
         const price = await createPrice({
           productId: product.id,
           amount: data.price,
-          interval: data.interval === 'quarterly' ? 'month' : data.interval === 'yearly' ? 'year' : data.interval === 'weekly' ? 'week' : 'month',
+          interval: data.interval === 'quarterly' ? 'quarter' : data.interval === 'yearly' ? 'year' : data.interval === 'weekly' ? 'week' : 'month',
           trainerStripeAccountId: stripeAccountId,
         });
         stripeProductId = product.id;
@@ -154,7 +158,8 @@ export class TrainerSubscriptionService {
           const trainerProfile = await prisma.trainer_profiles.findUnique({ where: { userId: profile.trainerId } });
           const stripeAccountId = (trainerProfile?.businessAddress as any)?.stripeAccountId;
           if (stripeAccountId) {
-            await cancelStripeSubscription(sub.mollieSubscriptionId, stripeAccountId, false).catch(() => {});
+            // If Stripe refuses, stop here: marking it cancelled would hide that the athlete is still charged
+            await cancelStripeSubscription(sub.mollieSubscriptionId, stripeAccountId, false);
           }
         }
       }
@@ -455,7 +460,32 @@ export class ClientBillingService {
   }
 
   static async sendPaymentReminder(paymentId: string): Promise<void> {
-    // TODO: Send email reminder via nodemailer
+    const payment = await prisma.client_payments.findUniqueOrThrow({
+      where: { id: paymentId },
+      select: {
+        status: true,
+        amount: true,
+        description: true,
+        paymentUrl: true,
+        users_client_payments_clientIdTousers: { select: { name: true, email: true } },
+        users_client_payments_trainerIdTousers: { select: { name: true } },
+      },
+    });
+    if (payment.status !== 'PENDING') throw new PaymentRefused('This payment is not open any more');
+    if (!payment.paymentUrl) throw new PaymentRefused('This payment has no payment link');
+
+    const athlete = payment.users_client_payments_clientIdTousers;
+    const amount = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(payment.amount / 100);
+    const sent = await sendEmail({
+      to: athlete.email,
+      subject: `Payment reminder: ${payment.description}`,
+      text:
+        `Hello${athlete.name ? ` ${athlete.name}` : ''},\n\n` +
+        `This is a reminder from ${payment.users_client_payments_trainerIdTousers.name || 'your coach'}: ${amount} for ${payment.description} is still open.\n\n` +
+        `Pay here: ${payment.paymentUrl}\n\nMassimino`,
+    });
+    if (!sent.success) throw new PaymentRefused('The reminder could not be sent. Please try again later.');
+
     await prisma.client_payments.update({
       where: { id: paymentId },
       data: { reminderSentAt: new Date(), updatedAt: new Date() },
@@ -464,6 +494,15 @@ export class ClientBillingService {
 
   static async refundPayment(paymentId: string, amount?: number, reason?: string): Promise<void> {
     const payment = await prisma.client_payments.findUniqueOrThrow({ where: { id: paymentId } });
+
+    if (payment.status !== 'COMPLETED' && payment.status !== 'PARTIALLY_REFUNDED') {
+      throw new PaymentRefused('Only a completed payment can be refunded');
+    }
+    const left = payment.amount - payment.refundAmount;
+    if (amount !== undefined && (!Number.isInteger(amount) || amount <= 0 || amount > left)) {
+      throw new PaymentRefused('The refund must be more than zero and no more than what was paid');
+    }
+    const refunded = payment.refundAmount + (amount ?? left);
 
     // Refund in Stripe if we have a payment intent
     if (payment.molliePaymentId) {
@@ -477,8 +516,8 @@ export class ClientBillingService {
     await prisma.client_payments.update({
       where: { id: paymentId },
       data: {
-        status: amount && amount < payment.amount ? 'PENDING' as any : 'REFUNDED' as any,
-        refundAmount: amount || payment.amount,
+        status: refunded < payment.amount ? 'PARTIALLY_REFUNDED' : 'REFUNDED',
+        refundAmount: refunded,
         refundReason: reason || null,
         refundedAt: new Date(),
         updatedAt: new Date(),
@@ -719,9 +758,10 @@ export class RevenueTrackingService {
     const earnings = await RevenueTrackingService.getTrainerEarnings(trainerId, period);
 
     if (format === 'csv') {
-      const header = 'Date,Type,Amount,Commission,Net,Status\n';
+      const euros = (cents: number) => (cents / 100).toFixed(2);
+      const header = 'Date,Type,Amount (EUR),Commission (EUR),Net (EUR),Status\n';
       const rows = earnings.map(e =>
-        `${e.earnedAt.toISOString()},${e.type},${e.amount},${e.platformFee},${e.netEarnings},${e.status}`
+        `${e.earnedAt.toISOString()},${e.type},${euros(e.amount)},${euros(e.platformFee)},${euros(e.netEarnings)},${e.status}`
       ).join('\n');
       // In production: upload to S3/Vercel Blob and return URL
       return `data:text/csv;charset=utf-8,${encodeURIComponent(header + rows)}`;

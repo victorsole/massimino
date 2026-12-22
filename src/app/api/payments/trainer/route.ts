@@ -3,6 +3,9 @@
  * All trainer payment operations: subscriptions, packages, billing, analytics
  */
 
+import { prisma } from '@/core/database';
+import { appUrl } from '@/lib/app-url';
+import { PaymentRefused } from '@/services/payments/trainer_payment_service';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
@@ -295,6 +298,17 @@ export async function POST(request: NextRequest) {
           );
         }
 
+        // A payment link goes to one of the trainer's own athletes and comes back to this site
+        const ownAthlete = await prisma.trainer_clients.count({
+          where: { clientId, status: 'ACTIVE', trainer_profiles: { userId: session.user.id } },
+        });
+        if (ownAthlete === 0) {
+          return NextResponse.json({ success: false, error: 'You can only ask your own athletes for a payment' }, { status: 403 });
+        }
+        if (!String(redirectUrl).startsWith(`${appUrl()}/`)) {
+          return NextResponse.json({ success: false, error: 'The return address must be on Massimino' }, { status: 400 });
+        }
+
         const paymentLink = await TrainerPaymentService.createClientPayment({
           trainerId: session.user.id,
           clientId,
@@ -323,6 +337,7 @@ export async function POST(request: NextRequest) {
           );
         }
 
+        if (!(await owns(session.user.id, 'payment', paymentId))) return notFound();
         await TrainerPaymentService.sendPaymentReminder(paymentId);
 
         return NextResponse.json({
@@ -340,6 +355,7 @@ export async function POST(request: NextRequest) {
           );
         }
 
+        if (!(await owns(session.user.id, 'payment', refundPaymentId))) return notFound();
         await TrainerPaymentService.refundPayment(refundPaymentId, refundAmount, reason);
 
         return NextResponse.json({
@@ -373,6 +389,9 @@ export async function POST(request: NextRequest) {
     }
 
   } catch (error) {
+    if (error instanceof PaymentRefused) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    }
     console.error('Trainer Payments POST API error:', error);
 
     // Handle specific error types
@@ -397,6 +416,19 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+/** True when the plan, package or payment belongs to this trainer. */
+async function owns(trainerId: string, kind: 'plan' | 'package' | 'payment', id: unknown): Promise<boolean> {
+  if (typeof id !== 'string') return false;
+  const where = { id, trainerId };
+  const count =
+    kind === 'plan' ? await prisma.trainer_subscriptions.count({ where })
+    : kind === 'package' ? await prisma.package_deals.count({ where })
+    : await prisma.client_payments.count({ where });
+  return count === 1;
+}
+
+const notFound = () => NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
 
 // ============================================================================
 // PUT - Payment Updates
@@ -443,11 +475,20 @@ export async function PUT(request: NextRequest) {
         const subscriptionUpdates: Partial<CreateSubscriptionRequest> = {};
 
         if (name) subscriptionUpdates.name = name;
-        if (description) subscriptionUpdates.description = description;
-        if (price) subscriptionUpdates.price = price;
-        if (interval) subscriptionUpdates.interval = interval;
+        if (description !== undefined) subscriptionUpdates.description = description;
+        // Stripe keeps charging the price the plan was made with, so it cannot change here
+        if (price || interval) {
+          return NextResponse.json(
+            { success: false, error: 'The price and billing cycle of a plan cannot change. Create a new plan instead.' },
+            { status: 400 }
+          );
+        }
         if (features) subscriptionUpdates.features = features;
+        if (name && (typeof name !== 'string' || name.length < 3 || name.length > 100)) {
+          return NextResponse.json({ success: false, error: 'The name must have 3 to 100 characters' }, { status: 400 });
+        }
 
+        if (!(await owns(session.user.id, 'plan', id))) return notFound();
         const updatedSubscription = await TrainerPaymentService.updateSubscription(id, subscriptionUpdates);
 
         return NextResponse.json({
@@ -461,11 +502,25 @@ export async function PUT(request: NextRequest) {
         const packageUpdates: Partial<CreatePackageRequest> = {};
 
         if (pkgName) packageUpdates.name = pkgName;
-        if (pkgDesc) packageUpdates.description = pkgDesc;
+        if (pkgDesc !== undefined) packageUpdates.description = pkgDesc;
         if (pkgPrice) packageUpdates.price = pkgPrice;
         if (sessionsIncluded) packageUpdates.sessionsIncluded = sessionsIncluded;
         if (validityDays) packageUpdates.validityDays = validityDays;
         if (pkgFeatures) packageUpdates.features = pkgFeatures;
+
+        if (!(await owns(session.user.id, 'package', id))) return notFound();
+        const current = await prisma.package_deals.findUniqueOrThrow({ where: { id } });
+        const packageCheck = TrainerPaymentService.validatePackageCreation({
+          name: current.name,
+          price: current.price,
+          sessionsIncluded: current.sessionsIncluded,
+          validityDays: current.validityDays,
+          features: current.features,
+          ...packageUpdates,
+        });
+        if (!packageCheck.isValid) {
+          return NextResponse.json({ success: false, error: packageCheck.errors.join(', ') }, { status: 400 });
+        }
 
         const updatedPackage = await TrainerPaymentService.updatePackage(id, packageUpdates);
 
@@ -477,6 +532,7 @@ export async function PUT(request: NextRequest) {
 
       case 'mark-paid':
         const { molliePaymentId } = body;
+        if (!(await owns(session.user.id, 'payment', id))) return notFound();
         await TrainerPaymentService.markPaymentPaid(id, molliePaymentId);
 
         return NextResponse.json({
@@ -492,6 +548,9 @@ export async function PUT(request: NextRequest) {
     }
 
   } catch (error) {
+    if (error instanceof PaymentRefused) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    }
     console.error('Trainer Payments PUT API error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
@@ -543,6 +602,7 @@ export async function DELETE(request: NextRequest) {
     switch (action) {
       case 'cancel-subscription':
         const reason = searchParams.get('reason');
+        if (!(await owns(session.user.id, 'plan', id))) return notFound();
         await TrainerPaymentService.cancelSubscription(id, reason ?? undefined);
 
         return NextResponse.json({
@@ -551,6 +611,7 @@ export async function DELETE(request: NextRequest) {
         });
 
       case 'delete-package':
+        if (!(await owns(session.user.id, 'package', id))) return notFound();
         await TrainerPaymentService.deletePackage(id);
 
         return NextResponse.json({
@@ -566,6 +627,9 @@ export async function DELETE(request: NextRequest) {
     }
 
   } catch (error) {
+    if (error instanceof PaymentRefused) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+    }
     console.error('Trainer Payments DELETE API error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
