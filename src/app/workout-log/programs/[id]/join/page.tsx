@@ -1,7 +1,7 @@
 'use client';
 import { notify } from '@/lib/notify';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { ExerciseSelectionWizard } from '@/components/periodization/exercise_selection_wizard';
 import { Loader2, AlertCircle } from 'lucide-react';
@@ -29,12 +29,13 @@ type ProgramData = {
 };
 
 type Props = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
-export default function JoinProgramPage({ params }: Props) {
+export default function JoinProgramPage(props: Props) {
+  const params = use(props.params);
   const router = useRouter();
   const [program, setProgram] = useState<ProgramData | null>(null);
   const [loading, setLoading] = useState(true);

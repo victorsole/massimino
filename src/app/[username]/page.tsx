@@ -25,7 +25,8 @@ async function findUsername(candidate: string): Promise<string | null> {
   }
 }
 
-export default async function UsernameShortcut({ params }: { params: { username: string } }) {
+export default async function UsernameShortcut(props: { params: Promise<{ username: string }> }) {
+  const params = await props.params;
   const candidate = decodeURIComponent(params.username)
   if (!USERNAME_PATTERN.test(candidate)) notFound()
 

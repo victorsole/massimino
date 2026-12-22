@@ -15,10 +15,8 @@ import { createCheckoutSession } from '@/core/integrations/stripe';
 // POST - Create package checkout session
 // ============================================================================
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { packageId: string } }
-) {
+export async function POST(request: NextRequest, props: { params: Promise<{ packageId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {

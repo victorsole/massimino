@@ -30,7 +30,7 @@ const sendNotificationSchema = z.object({
   userIds: z.array(z.string()).optional(),
   title: z.string().min(1, 'Title is required'),
   body: z.string().min(1, 'Body is required'),
-  data: z.record(z.any()).optional(),
+  data: z.record(z.string(), z.any()).optional(),
   type: z.enum(['workout_reminder', 'message', 'session_invite', 'progress_update', 'achievement']).optional(),
   scheduledTime: z.string().datetime().optional(),
 });
@@ -487,7 +487,7 @@ export async function POST(request: NextRequest) {
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.errors },
+        { error: 'Invalid request data', details: error.issues },
         { status: 400 }
       );
     }

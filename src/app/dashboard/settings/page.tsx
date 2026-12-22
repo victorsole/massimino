@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { User, Bell, Shield, Ruler, Check, Loader2, RotateCcw } from 'lucide-react';
 import { YourDataSection } from '@/components/settings/your_data_section';
 import { BlockedPeople } from '@/components/safety/blocked_people';
+import { MyPlans } from '@/components/payments/my_plans';
 
 type SettingsTab = 'profile' | 'notifications' | 'privacy' | 'preferences';
 
@@ -22,9 +23,7 @@ interface SafetySettings {
   allowGroupMessages: boolean;
   showOnlineStatus: boolean;
   showLastSeen: boolean;
-  autoBlockFlaggedUsers: boolean;
   requireVerifiedTrainers: boolean;
-  contentFilterStrength: string;
   safetyAlerts: boolean;
   moderationNotifications: boolean;
 }
@@ -102,8 +101,6 @@ export default function SettingsPage() {
 
   // Preferences state (localStorage)
   const [weightUnit, setWeightUnit] = useState('kg');
-  const [distanceUnit, setDistanceUnit] = useState('km');
-  const [dateFormat, setDateFormat] = useState('DD/MM/YYYY');
   const [prefsSaved, setPrefsSaved] = useState(false);
 
   // Load profile
@@ -151,8 +148,6 @@ export default function SettingsPage() {
   // Load preferences from localStorage
   useEffect(() => {
     setWeightUnit(localStorage.getItem('pref_weightUnit') || 'kg');
-    setDistanceUnit(localStorage.getItem('pref_distanceUnit') || 'km');
-    setDateFormat(localStorage.getItem('pref_dateFormat') || 'DD/MM/YYYY');
   }, []);
 
   // Save a single setting toggle
@@ -206,8 +201,6 @@ export default function SettingsPage() {
   // Save preferences
   function savePreferences() {
     localStorage.setItem('pref_weightUnit', weightUnit);
-    localStorage.setItem('pref_distanceUnit', distanceUnit);
-    localStorage.setItem('pref_dateFormat', dateFormat);
     setPrefsSaved(true);
     setTimeout(() => setPrefsSaved(false), 2000);
   }
@@ -223,7 +216,6 @@ export default function SettingsPage() {
   const privacyItems = [
     { key: 'showOnlineStatus' as const, label: 'Show Online Status', desc: 'Let others see when you are online' },
     { key: 'showLastSeen' as const, label: 'Show Last Seen', desc: 'Display when you were last active' },
-    { key: 'autoBlockFlaggedUsers' as const, label: 'Auto-block Flagged Users', desc: 'Automatically block flagged accounts' },
     { key: 'requireVerifiedTrainers' as const, label: 'Verified Trainers Only', desc: 'Only accept coaching from verified trainers' },
   ];
 
@@ -262,6 +254,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Settings content */}
+        <div className="min-w-0 space-y-6">
         <div className="bg-white rounded-2xl shadow-sm p-6">
           {activeTab === 'profile' && (
             <div>
@@ -440,29 +433,6 @@ export default function SettingsPage() {
                     <option value="lbs">Pounds (lbs)</option>
                   </select>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Distance Unit</label>
-                  <select aria-label="Distance Unit"
-                    value={distanceUnit}
-                    onChange={(e) => setDistanceUnit(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069]"
-                  >
-                    <option value="km">Kilometres</option>
-                    <option value="miles">Miles</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Date Format</label>
-                  <select aria-label="Date Format"
-                    value={dateFormat}
-                    onChange={(e) => setDateFormat(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069]"
-                  >
-                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-                  </select>
-                </div>
                 <div className="flex items-center gap-3">
                   <button
                     onClick={savePreferences}
@@ -491,6 +461,8 @@ export default function SettingsPage() {
               </div>
             </div>
           )}
+        </div>
+        {activeTab === 'profile' && <MyPlans />}
         </div>
       </div>
     </div>

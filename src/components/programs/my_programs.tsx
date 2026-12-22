@@ -74,7 +74,7 @@ export function MyPrograms({ programs, onAddProgram, onChanged }: MyProgramsProp
         {/* Add Program Card */}
         <button
           onClick={onAddProgram}
-          className="bg-white border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center min-h-[280px] transition-all hover:border-[#254967] hover:bg-[#fcf8f2] cursor-pointer"
+          className="bg-white border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center min-h-[280px] transition-all hover:border-brand-primary hover:bg-brand-secondary cursor-pointer"
         >
           <span className="mdi mdi-plus-circle-outline text-5xl text-muted-foreground mb-3" />
           <span className="text-base font-semibold text-muted-foreground">Add Another Program</span>
@@ -193,12 +193,12 @@ function ProgramCard({ userProgram, onChanged }: ProgramCardProps) {
         {/* Stats */}
         <div className="flex gap-5 mb-4">
           <div className="flex items-center gap-1.5 text-sm text-gray-500">
-            <span className="mdi mdi-calendar-check text-[#254967]" />
+            <span className="mdi mdi-calendar-check text-brand-primary" />
             Week {currentWeek} of {totalWeeks}
           </div>
           {program.metadata.frequency_per_week > 0 && (
             <div className="flex items-center gap-1.5 text-sm text-gray-500">
-              <span className="mdi mdi-dumbbell text-[#254967]" />
+              <span className="mdi mdi-dumbbell text-brand-primary" />
               {program.metadata.frequency_per_week} days/week
             </div>
           )}
@@ -206,7 +206,7 @@ function ProgramCard({ userProgram, onChanged }: ProgramCardProps) {
 
         {/* Next Workout */}
         {next_workout && (
-          <div className="bg-[#fcf8f2] rounded-lg p-3 flex items-center justify-between">
+          <div className="bg-brand-secondary rounded-lg p-3 flex items-center justify-between">
             <div>
               <div className="text-xs text-gray-500 uppercase tracking-wide">
                 Next Workout
@@ -215,7 +215,7 @@ function ProgramCard({ userProgram, onChanged }: ProgramCardProps) {
                 {next_workout.name}
               </div>
             </div>
-            <span className="mdi mdi-chevron-right text-[#254967]" />
+            <span className="mdi mdi-chevron-right text-brand-primary" />
           </div>
         )}
       </div>

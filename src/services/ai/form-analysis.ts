@@ -2,11 +2,7 @@
  * AI-powered exercise form analysis using OpenAI Vision API
  */
 
-import OpenAI from 'openai';
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { openaiClient } from './clients';
 
 export interface FormAnalysisRequest {
   exerciseId: string;
@@ -137,7 +133,7 @@ Provide your analysis in the following JSON format:
     messages.push(userMessage);
 
     // Call OpenAI API
-    const response = await openai.chat.completions.create({
+    const response = await openaiClient().chat.completions.create({
       model: 'gpt-4o',
       messages,
       max_tokens: 1500,

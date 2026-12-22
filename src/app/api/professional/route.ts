@@ -25,8 +25,8 @@ const createReportSchema = z.object({
   period: z.enum(['WEEKLY', 'MONTHLY', 'QUARTERLY']).default('MONTHLY'),
   goals: z.array(z.any()).default([]),
   achievements: z.array(z.any()).default([]),
-  metrics: z.record(z.any()).default({}),
-  workoutStats: z.record(z.any()).default({}),
+  metrics: z.record(z.string(), z.any()).default({}),
+  workoutStats: z.record(z.string(), z.any()).default({}),
   recommendations: z.string().optional(),
   nextGoals: z.array(z.any()).default([]),
   autoGenerate: z.boolean().default(false),
@@ -39,8 +39,8 @@ const updateReportSchema = z.object({
   summary: z.string().optional(),
   goals: z.array(z.any()).optional(),
   achievements: z.array(z.any()).optional(),
-  metrics: z.record(z.any()).optional(),
-  workoutStats: z.record(z.any()).optional(),
+  metrics: z.record(z.string(), z.any()).optional(),
+  workoutStats: z.record(z.string(), z.any()).optional(),
   recommendations: z.string().optional(),
   nextGoals: z.array(z.any()).optional(),
 });
@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.errors },
+        { error: 'Invalid request data', details: error.issues },
         { status: 400 }
       );
     }

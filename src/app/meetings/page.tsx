@@ -6,7 +6,8 @@ import { MeetingsClient } from './meetings_client';
 
 export const metadata: Metadata = { title: 'Meetings', robots: { index: false } };
 
-export default async function MeetingsPage({ searchParams }: { searchParams: { with?: string } }) {
+export default async function MeetingsPage(props: { searchParams: Promise<{ with?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect('/login?callbackUrl=/meetings');
   return <MeetingsClient withPerson={searchParams.with ?? null} />;

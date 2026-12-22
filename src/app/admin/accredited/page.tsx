@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { importFromTbodyHtmlAction, updateProviderAction, createProviderAction, saveAllProvidersAction } from './actions'
 
-type PageProps = { searchParams?: { q?: string; page?: string; country?: string; qualification?: string; active?: string } }
+type PageProps = { searchParams?: Promise<{ q?: string; page?: string; country?: string; qualification?: string; active?: string }> }
 
-export default async function AccreditedPage({ searchParams }: PageProps) {
+export default async function AccreditedPage(props: PageProps) {
+  const searchParams = await props.searchParams;
   const q = searchParams?.q?.trim() || ''
   const page = Math.max(parseInt(searchParams?.page || '1', 10) || 1, 1)
   const pageSize = 20

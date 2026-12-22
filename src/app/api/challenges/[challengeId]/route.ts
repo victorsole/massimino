@@ -17,10 +17,8 @@ import { appUrl } from '@/lib/app-url';
 // GET - Fetch challenge data based on resource type
 // ============================================================================
 
-export async function GET(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function GET(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     const { challengeId } = params;
@@ -54,10 +52,8 @@ export async function GET(
 // POST - Handle challenge actions (join, update progress, etc.)
 // ============================================================================
 
-export async function POST(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function POST(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -100,10 +96,8 @@ export async function POST(
 // PUT - Update challenge
 // ============================================================================
 
-export async function PUT(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function PUT(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 
@@ -259,10 +253,8 @@ export async function PUT(
 // DELETE - Delete challenge
 // ============================================================================
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function DELETE(_request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 

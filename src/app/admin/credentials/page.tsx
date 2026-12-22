@@ -9,16 +9,17 @@ import { parseCredentials } from '@/services/trainer/credentials'
 import { reviewCredentialAction } from './actions'
 
 type PageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     q?: string;
     page?: string;
     status?: 'pending' | 'approved' | 'rejected' | 'all';
-  }
+  }>
 }
 
 const STATUS_LABELS: Record<string, string> = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' }
 
-export default async function CredentialsPage({ searchParams }: PageProps) {
+export default async function CredentialsPage(props: PageProps) {
+  const searchParams = await props.searchParams;
   const q = searchParams?.q?.trim() || ''
   const page = Math.max(parseInt(searchParams?.page || '1', 10) || 1, 1)
   const pageSize = 20

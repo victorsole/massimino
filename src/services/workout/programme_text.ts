@@ -23,11 +23,15 @@ const FILES: Record<string, object> = {
 }
 
 /** The written exercises for one stored day, or undefined to keep what is stored. */
-const WRITTEN: Record<string, (data: any, week: number, day: number) => any[] | undefined> = {
-  'arnold-volume-workout': (data, _week, day) =>
-    data?.variations?.[0]?.workouts
-      ?.find((w: any) => w.days?.includes(day))
+const WRITTEN: Record<string, (data: any, week: number, day: number, title: string) => any[] | undefined> = {
+  // The second half is another split: the day's name says which one ("Day 1, 3 & 5 - Chest, Back & Legs")
+  'arnold-volume-workout': (data, _week, _day, title) =>
+    data?.variations
+      ?.flatMap((variation: any) => variation.workouts)
+      .find((w: any) => w.workout_name === title)
       ?.muscle_groups?.flatMap((group: any) => group.exercises),
+  // "Use prescribed sets/reps" in all its phases
+  'arnold-golden-six': (data) => data?.the_six_exercises,
   'ronnie-coleman-mass-builder': (data, _week, day) => data?.training_days?.find((d: any) => d.day === day)?.exercises,
   'colorado-experiment-hit': (data, week) =>
     data?.workout_phases?.find((phase: any) => {
@@ -43,7 +47,7 @@ function withWrittenExercises(phases: any[], data: any, written: (typeof WRITTEN
       microcycles: phase.microcycles.map((week: any) => ({
         ...week,
         workouts: week.workouts?.map((workout: any) => {
-          const exercises = written(data, week.weekNumber, workout.dayNumber)
+          const exercises = written(data, week.weekNumber, workout.dayNumber, workout.dayLabel)
           if (!exercises?.length) return workout
           return {
             ...workout,
@@ -54,7 +58,7 @@ function withWrittenExercises(phases: any[], data: any, written: (typeof WRITTEN
               repsMax: dose(e),
               rest: e.rest_seconds,
               tempo: e.tempo,
-              notes: e.notes || e.instructions,
+              notes: e.notes || e.instructions || e.form_cues?.join('. '),
             })),
           }
         }),
@@ -111,7 +115,7 @@ function healthProgramme(p: any, duration: string) {
     duration_weeks: phases?.weeks ?? parseInt(duration, 10),
     frequency_per_week: phases?.sessions[0]?.times ?? days.length,
     training_days: days,
-    red_flags_to_stop: p.safety_guidelines,
+    safety_guidelines: p.safety_guidelines,
     key_modifications: p.key_modifications,
     exercises_to_avoid: p.exercises_to_avoid,
   }

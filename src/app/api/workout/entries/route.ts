@@ -5,21 +5,18 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { ZodError } from 'zod';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
-import {
-  getWorkoutLogEntries,
-  createWorkoutLogEntry,
-  getWorkoutStats
-} from '@/core/database';
+import { getWorkoutLogEntries, getWorkoutStats } from '@/core/database';
+import { saveSet } from '@/services/workout/sets';
 import {
   createWorkoutEntriesRequestSchema,
   workoutFilterOptionsSchema,
   workoutSortOptionsSchema,
   paginationSchema,
 } from '@/core/utils/workout-validation';
-import { UserRole } from '@prisma/client';
+import { Prisma, UserRole } from '@prisma/client';
 import { prisma } from '@/core/database';
 
 // Helper function to check and award first workout bonus
@@ -83,6 +80,21 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
+
+    // The sets of one workout, in the order they were done: for its owner or its coach
+    const sessionIdParam = searchParams.get('sessionId');
+    if (sessionIdParam) {
+      const entries = await prisma.workout_log_entries.findMany({
+        where: {
+          sessionId: sessionIdParam,
+          workout_sessions: { OR: [{ userId: session.user.id }, { coachId: session.user.id }] },
+        },
+        include: { exercises: true },
+        orderBy: [{ createdAt: 'asc' }, { setNumber: 'asc' }],
+      });
+      return NextResponse.json({ entries: entries.map((e) => ({ ...e, exercise: e.exercises })) });
+    }
+
     const teamIdParam = searchParams.get('team_id');
     const userIdParam = searchParams.get('user_id') || searchParams.get('userId');
     
@@ -240,10 +252,10 @@ export async function POST(request: NextRequest) {
     // Create workout entries
     const createdEntries: any[] = [];
     const errors: any[] = [];
+    let temporary = false;
 
     for (const entryData of entries) {
       try {
-        const { prisma } = await import('@/core/database');
         let targetUserId = session.user.id;
         let coachId: string | undefined = session.user.role === UserRole.TRAINER ? session.user.id : undefined;
 
@@ -278,24 +290,21 @@ export async function POST(request: NextRequest) {
           // This allows trainers and admins to log their own workouts
         }
 
-        const data = Object.fromEntries(
-          Object.entries(entryData).filter(([, v]) => v !== undefined)
-        ) as any;
-        if (sessionId) data.sessionId = sessionId;
-
-        const entry = await createWorkoutLogEntry(
-          targetUserId,
-          data,
-          coachId
-        );
+        const entry = await saveSet(targetUserId, { ...entryData, sessionId }, coachId);
         createdEntries.push(entry);
-
-        await checkFirstWorkoutBonus(targetUserId);
+        // The set is saved; a problem with the bonus must not say otherwise
+        await checkFirstWorkoutBonus(targetUserId).catch((e) => console.error('First workout bonus:', e));
       } catch (error) {
         console.error('Error creating workout entry:', error);
+        // P2003 and P2025: the exercise does not exist. Any other database error may pass, so it is
+        // answered as a server fault and the app sends the set again later.
+        const code = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : null;
+        const unknownExercise = code === 'P2003' || code === 'P2025';
+        const ours = error instanceof Error && error.constructor === Error;
+        temporary ||= !unknownExercise && !ours;
         errors.push({
           entry: entryData,
-          error: error instanceof Error ? error.message : 'Unknown error',
+          error: unknownExercise ? 'This exercise does not exist' : ours ? error.message : 'This set could not be saved',
         });
       }
     }
@@ -316,7 +325,7 @@ export async function POST(request: NextRequest) {
           errors,
           message: 'Failed to create any workout entries',
         },
-        { status: 400 }
+        { status: temporary ? 503 : 400 }
       );
     } else {
       return NextResponse.json({
@@ -328,16 +337,9 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     console.error('Error creating workout entries:', error);
-    // Return a 400 with details for validation issues instead of 500
-    if (error instanceof ZodError) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.issues },
-        { status: 400 }
-      );
-    }
-    if (error instanceof Error && error.message.toLowerCase().includes('validation')) {
-      return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }

@@ -11,11 +11,12 @@ import { prisma } from '@/core/database'
 import { appUrl } from '@/lib/app-url'
 
 interface RouteContext {
-  params: { platform: string }
+  params: Promise<{ platform: string }>
 }
 
 // GET /api/social/auth/[platform] - Get OAuth authorization URL
-export async function GET(request: NextRequest, { params }: RouteContext) {
+export async function GET(request: NextRequest, props: RouteContext) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
@@ -90,7 +91,8 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 }
 
 // POST /api/social/auth/[platform] - Handle OAuth callback or disconnect
-export async function POST(request: NextRequest, { params }: RouteContext) {
+export async function POST(request: NextRequest, props: RouteContext) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
@@ -223,7 +225,8 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
 }
 
 // DELETE /api/social/auth/[platform] - Disconnect platform
-export async function DELETE(_request: NextRequest, { params }: RouteContext) {
+export async function DELETE(_request: NextRequest, props: RouteContext) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {

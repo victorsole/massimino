@@ -1,4 +1,5 @@
 import { prisma } from '@/core/database'
+import { myPlans, terms, type MyPlan } from '@/services/payments/my_plans'
 
 export interface Offer {
   id: string
@@ -11,31 +12,34 @@ export interface Offer {
   features: string[]
   /** False when the coach has no Stripe account yet: people ask for it instead */
   payOnline: boolean
+  /** The person looking already pays for this plan */
+  taken: boolean
 }
 
 export type CoachingState = 'visitor' | 'self' | 'none' | 'pending' | 'coached'
 
-const EVERY: Record<string, string> = { WEEKLY: 'per week', MONTHLY: 'per month', QUARTERLY: 'every 3 months', YEARLY: 'per year' }
-
 /** What a coach sells: the active plans and packages, with the cheapest first. */
-export async function trainerOffers(trainerId: string): Promise<Offer[]> {
+export async function trainerOffers(trainerId: string, viewerId?: string): Promise<Offer[]> {
   const where = { trainerId, status: 'ACTIVE' as const }
-  const [profile, plans, packages] = await Promise.all([
+  const [profile, plans, packages, mine] = await Promise.all([
     prisma.trainer_profiles.findUnique({ where: { userId: trainerId }, select: { businessAddress: true } }),
     prisma.trainer_subscriptions.findMany({ where, orderBy: { price: 'asc' } }),
     prisma.package_deals.findMany({ where, orderBy: { price: 'asc' } }),
+    viewerId ? myPlans(viewerId) : ([] as MyPlan[]),
   ])
   const stripe = Boolean((profile?.businessAddress as { stripeAccountId?: string } | null)?.stripeAccountId)
   return [
     ...plans.map((p) => ({
       id: p.id, kind: 'plan' as const, name: p.name, description: p.description, price: p.price, features: p.features,
-      terms: EVERY[p.interval.toUpperCase()] ?? p.interval.toLowerCase(),
+      terms: terms(p.interval),
       payOnline: stripe && Boolean(p.molliePriceId),
+      taken: mine.some((plan) => plan.planId === p.id),
     })),
     ...packages.map((p) => ({
       id: p.id, kind: 'package' as const, name: p.name, description: p.description, price: p.price, features: p.features,
       terms: `${p.sessionsIncluded} ${p.sessionsIncluded === 1 ? 'session' : 'sessions'}, valid ${p.validityDays} days`,
       payOnline: stripe,
+      taken: false,
     })),
   ]
 }

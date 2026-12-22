@@ -50,7 +50,7 @@ export const meetingDetailsSchema = z
   .object({
     title: z.string().trim().min(1, 'Please give the meeting a title.').max(120, 'The title is too long.'),
     notes: z.string().trim().max(1000, 'The notes are too long.').default(''),
-    startsAt: z.coerce.date({ invalid_type_error: 'Please choose a date and time.' }),
+    startsAt: z.coerce.date('Please choose a date and time.'),
     minutes: z.number().int().min(10, 'The meeting is too short.').max(480, 'The meeting is too long.'),
     online: z.boolean(),
     link: z.string().trim().max(500).default(''),

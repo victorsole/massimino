@@ -5,6 +5,7 @@
 
 import { mayEditLibrary } from '@/services/trainer/library_access';
 import { NextRequest, NextResponse } from 'next/server';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
@@ -21,8 +22,9 @@ import { updateExerciseVariationSchema } from '@/core/utils/workout-validation';
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string; variationId: string } }
+  props: { params: Promise<{ id: string; variationId: string }> }
 ) {
+  const params = await props.params;
   try {
     const variation = await getExerciseVariationById(params.variationId);
 
@@ -49,8 +51,9 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string; variationId: string } }
+  props: { params: Promise<{ id: string; variationId: string }> }
 ) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -88,9 +91,9 @@ export async function PUT(
   } catch (error) {
     console.error('Error updating exercise variation:', error);
 
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }
@@ -108,8 +111,9 @@ export async function PUT(
 
 export async function DELETE(
   _request: NextRequest,
-  { params }: { params: { id: string; variationId: string } }
+  props: { params: Promise<{ id: string; variationId: string }> }
 ) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {

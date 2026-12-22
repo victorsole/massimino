@@ -601,9 +601,8 @@ export async function DELETE(request: NextRequest) {
 
     switch (action) {
       case 'cancel-subscription':
-        const reason = searchParams.get('reason');
         if (!(await owns(session.user.id, 'plan', id))) return notFound();
-        await TrainerPaymentService.cancelSubscription(id, reason ?? undefined);
+        await TrainerPaymentService.cancelSubscription(id);
 
         return NextResponse.json({
           success: true,

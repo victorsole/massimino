@@ -380,7 +380,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
 
   function renderMarkdown(text: string) {
     const lines = text.split(/\r?\n/)
-    const elements: JSX.Element[] = []
+    const elements: React.JSX.Element[] = []
     let list: string[] = []
     let olist: string[] = []
     let para: string[] = []

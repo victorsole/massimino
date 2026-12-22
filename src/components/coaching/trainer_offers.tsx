@@ -56,6 +56,13 @@ export function TrainerOffers({ trainerId, trainerName, state: initial, offers }
   const offerAction = (offer: Offer) => {
     if (state === 'self') return null
     if (state === 'visitor') return <SignInLink label="Sign in to get this" />
+    if (offer.taken) {
+      return (
+        <p className="text-sm text-gray-600">
+          You have this plan. <Link href="/settings" className="font-medium text-brand-primary underline">Manage it</Link>
+        </p>
+      )
+    }
     if (offer.payOnline) {
       return (
         <Button disabled={busy !== null} onClick={() => pay(offer)}>

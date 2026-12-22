@@ -12,7 +12,8 @@ const bodySchema = z.object({
   featured: z.boolean().optional(),
 })
 
-export async function POST(req: NextRequest, { params }: { params: { media_id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ media_id: string }> }) {
+  const params = await props.params;
   const session = await getServerSession(authOptions)
   if (!session?.user?.id || (session.user as any)?.role !== 'ADMIN') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

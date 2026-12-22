@@ -24,7 +24,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default async function AuthorizePage({ searchParams }: { searchParams: Params }) {
+export default async function AuthorizePage(props: { searchParams: Promise<Params> }) {
+  const searchParams = await props.searchParams;
   // One value per parameter; a repeated parameter is taken as absent
   const params: Record<string, string> = {};
   for (const [key, value] of Object.entries(searchParams)) if (typeof value === 'string') params[key] = value;

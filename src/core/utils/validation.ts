@@ -164,7 +164,7 @@ export const PostCreationSchema = z.object({
       'Too many line breaks in content'
     ),
   
-  communityId: z.string().uuid('Invalid community ID').optional(),
+  communityId: z.guid('Invalid community ID').optional(),
   
   tags: z.array(z.string().regex(ValidationPatterns.HASHTAG))
     .max(10, 'Maximum 10 tags allowed')
@@ -191,9 +191,9 @@ export const CommentCreationSchema = z.object({
       'Comment contains potentially inappropriate contact information'
     ),
   
-  postId: z.string().uuid('Invalid post ID'),
+  postId: z.guid('Invalid post ID'),
   
-  parentId: z.string().uuid('Invalid parent comment ID').optional(),
+  parentId: z.guid('Invalid parent comment ID').optional(),
 });
 
 /**
@@ -205,7 +205,7 @@ export const DirectMessageSchema = z.object({
     .max(ContentLimits.MESSAGE.max, 'Message is too long')
     .transform(str => str.trim()),
   
-  recipientId: z.string().uuid('Invalid recipient ID'),
+  recipientId: z.guid('Invalid recipient ID'),
   
   attachments: z.array(z.object({
     type: z.enum(['IMAGE', 'DOCUMENT']),
@@ -250,7 +250,7 @@ export const CommunityCreationSchema = z.object({
  * Report submission validation
  */
 export const ReportSubmissionSchema = z.object({
-  reportedUserId: z.string().uuid('Invalid user ID'),
+  reportedUserId: z.guid('Invalid user ID'),
   
   category: z.nativeEnum(ViolationType),
   
@@ -261,11 +261,11 @@ export const ReportSubmissionSchema = z.object({
   
   evidence: z.object({
     screenshots: z.array(z.string().url()).max(5).optional(),
-    messageIds: z.array(z.string().uuid()).max(10).optional(),
+    messageIds: z.array(z.guid()).max(10).optional(),
     additionalContext: z.string().max(500).optional(),
   }).optional(),
   
-  contentId: z.string().uuid().optional(),
+  contentId: z.guid().optional(),
   contentType: z.enum(['POST', 'COMMENT', 'MESSAGE', 'PROFILE']).optional(),
 });
 
@@ -273,7 +273,7 @@ export const ReportSubmissionSchema = z.object({
  * Moderation action validation
  */
 export const ModerationActionSchema = z.object({
-  userId: z.string().uuid('Invalid user ID'),
+  userId: z.guid('Invalid user ID'),
   
   action: z.nativeEnum(PrismaModerationAction),
   
@@ -292,9 +292,9 @@ export const ModerationActionSchema = z.object({
   violationType: z.nativeEnum(ViolationType),
   
   evidence: z.object({
-    contentId: z.string().uuid().optional(),
+    contentId: z.guid().optional(),
     screenshots: z.array(z.string().url()).optional(),
-    moderationLogId: z.string().uuid().optional(),
+    moderationLogId: z.guid().optional(),
   }).optional(),
 });
 

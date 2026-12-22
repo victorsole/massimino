@@ -1,19 +1,13 @@
-import OpenAI from 'openai'
+import { openaiClient } from './clients'
 import { prisma } from '@/core/database'
 import fs from 'fs/promises'
 import path from 'path'
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  organization: process.env.OPENAI_ORG_ID,
-  project: process.env.OPENAI_PROJECT,
-})
 
 export async function embedDocument(content: string): Promise<number[]> {
   if (!process.env.OPENAI_API_KEY) {
     throw new Error('OPENAI_API_KEY not configured. Embedding requires an OpenAI API key.')
   }
-  const res = await openai.embeddings.create({
+  const res = await openaiClient().embeddings.create({
     model: 'text-embedding-3-small',
     input: content,
   })
@@ -77,19 +71,12 @@ export async function searchKnowledgeBase(query: string, limit = 5): Promise<{ d
   return deduped.slice(0, limit)
 }
 
-// Server-only knowledge files (never served from public/). Walked recursively.
-const LOCAL_KB_ROOTS = [
-  'data/knowledge',
-]
-
 async function searchLocalDocs(query: string, limit: number): Promise<{ documentName: string; content: string; similarity: number }[]> {
   const baseDir = process.cwd()
-  const files: string[] = []
-  for (const rel of LOCAL_KB_ROOTS) {
-    const dir = path.join(baseDir, rel)
-    const list = await safeWalk(dir)
-    files.push(...list.filter((f) => f.endsWith('.md')))
-  }
+  // Server-only knowledge files (never served from public/). The folder is written out here:
+  // a path the build cannot read would ship the whole project with the server code.
+  const list = await safeWalk(path.join(process.cwd(), 'data', 'knowledge'))
+  const files = list.filter((f) => f.endsWith('.md'))
 
   // Keep it light: cap scanned files
   const toScan = files.slice(0, 80)

@@ -4,12 +4,11 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
-import type { Session } from 'next-auth';
-import { prisma } from '@/core/database';
-import { canSeeTemplate } from '@/services/workout/template_access';
+import { canOpenProgramme } from '@/services/workout/template_access';
 import {
   getTrainingProgramById,
   updateTrainingProgram,
@@ -25,29 +24,17 @@ import {
   updateProgramProgressSchema
 } from '@/core/utils/workout-validation';
 
-const mayOpen = (program: { id: string; isPublic: boolean; isActive: boolean; createdBy: string }, session: Session | null) =>
-  canSeeTemplate(program, session, async () =>
-    Boolean(
-      await prisma.program_subscriptions.findFirst({
-        where: { programId: program.id, userId: session!.user.id },
-        select: { id: true },
-      })
-    )
-  );
-
 // ============================================================================
 // GET /api/workout/programs/[id]
 // ============================================================================
 
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(_request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const program = await getTrainingProgramById(params.id);
     const session = await getServerSession(authOptions);
 
-    if (!program || !(await mayOpen(program, session))) {
+    if (!program || !(await canOpenProgramme(program, session))) {
       return NextResponse.json(
         { error: 'Program not found' },
         { status: 404 }
@@ -68,10 +55,8 @@ export async function GET(
 // PUT /api/workout/programs/[id]
 // ============================================================================
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -86,7 +71,7 @@ export async function PUT(
 
     if (body.action === 'purchase' || body.action === 'subscribe') {
       const wanted = await getTrainingProgramById(params.id);
-      if (!wanted || !(await mayOpen(wanted, session))) {
+      if (!wanted || !(await canOpenProgramme(wanted, session))) {
         return NextResponse.json({ error: 'Program not found' }, { status: 404 });
       }
       // There is no payment step yet: never hand over something that has a price
@@ -164,9 +149,9 @@ export async function PUT(
   } catch (error) {
     console.error('Error updating training program:', error);
 
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }
@@ -182,10 +167,8 @@ export async function PUT(
 // DELETE /api/workout/programs/[id]
 // ============================================================================
 
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(_request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {

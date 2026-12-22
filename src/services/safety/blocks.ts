@@ -1,3 +1,4 @@
+import { RUNNING } from '@/services/payments/my_plans'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/core/database'
 
@@ -60,7 +61,7 @@ export async function blockUser(userId: string, blockedId: string): Promise<{ pa
     }
     await clearNotifications(tx, userId, blockedId)
     const plan = await tx.trainer_subscription_active.findFirst({
-      where: { clientId: userId, status: 'ACTIVE', trainer_subscriptions: { trainerId: blockedId } },
+      where: { clientId: userId, status: { in: RUNNING }, endDate: null, trainer_subscriptions: { trainerId: blockedId } },
       select: { id: true },
     })
     return { paidPlan: plan !== null }

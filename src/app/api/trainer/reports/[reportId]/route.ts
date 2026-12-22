@@ -13,10 +13,8 @@ import { prisma } from '@/core/database';
 // GET - Fetch specific progress report
 // ============================================================================
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { reportId: string } }
-) {
+export async function GET(_request: Request, props: { params: Promise<{ reportId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 
@@ -104,10 +102,8 @@ export async function GET(
 // PUT - Update progress report
 // ============================================================================
 
-export async function PUT(
-  request: Request,
-  { params }: { params: { reportId: string } }
-) {
+export async function PUT(request: Request, props: { params: Promise<{ reportId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 
@@ -215,10 +211,8 @@ export async function PUT(
 // DELETE - Delete progress report
 // ============================================================================
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { reportId: string } }
-) {
+export async function DELETE(_request: Request, props: { params: Promise<{ reportId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 
@@ -281,10 +275,8 @@ export async function DELETE(
 // PATCH - Client feedback on progress report
 // ============================================================================
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { reportId: string } }
-) {
+export async function PATCH(request: Request, props: { params: Promise<{ reportId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 

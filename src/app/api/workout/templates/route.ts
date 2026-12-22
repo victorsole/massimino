@@ -4,9 +4,11 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
+import { exerciseIdFor } from '@/services/workout/library';
 import {
   getWorkoutTemplates,
   createWorkoutTemplate,
@@ -26,7 +28,8 @@ export async function GET(request: NextRequest) {
     // Check for specific query types
     const searchQuery = searchParams.get('search');
     const myTemplates = searchParams.get('my');
-    const publicOnly = searchParams.get('public') === 'true';
+    // Lists and searches only ever show public ones; your own come with ?my=true
+    const publicOnly = true;
 
     // Handle my templates request (requires auth)
     if (myTemplates === 'true') {
@@ -87,14 +90,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if user is a trainer or admin
-    if (session.user.role !== UserRole.TRAINER && session.user.role !== UserRole.ADMIN) {
-      return NextResponse.json(
-        { error: 'Only trainers and admins can create templates' },
-        { status: 403 }
-      );
-    }
-
     // Parse request body
     const body = await request.json();
 
@@ -102,8 +97,16 @@ export async function POST(request: NextRequest) {
     const validatedData = createWorkoutTemplateSchema.parse(body);
 
     // Create template
+    // Everyone can keep their own routines; publishing and selling them is for trainers
+    const mayPublish = session.user.role === UserRole.TRAINER || session.user.role === UserRole.ADMIN;
+    // An exercise that is not in the library is kept under its own name
+    const exercises = await Promise.all(
+      validatedData.exercises.map(async (e) => ({ ...e, exerciseId: await exerciseIdFor(e.exerciseId) }))
+    );
     const template = await createWorkoutTemplate({
       ...validatedData,
+      exercises,
+      ...(!mayPublish && { isPublic: false, price: undefined }),
       createdBy: session.user.id
     });
 
@@ -115,9 +118,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating workout template:', error);
 
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }

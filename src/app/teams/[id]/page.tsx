@@ -3,7 +3,6 @@ import React, { cache } from 'react';
 import { TeamService } from '@/services/teams/team_service';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import fs from 'fs';
 import path from 'path';
 import { getServerSession } from 'next-auth';
@@ -12,22 +11,9 @@ import { Users, Music, ArrowLeft, CheckCircle, Dumbbell, Clock, Target } from 'l
 import { teamColours } from '@/types/teams';
 import { isBlocked } from '@/services/safety/blocks';
 import { ReportTrainer } from '@/components/safety/report_trainer';
-
-// Dynamic imports for client components
-const TeamMembersLogs = dynamic(
-  () => import('@/components/teams/team_members_logs').then(mod => mod.TeamMembersLogs),
-  { ssr: false, loading: () => <div className="p-4 text-gray-500">Loading...</div> }
-);
-
-const TeamJoinButton = dynamic(
-  () => import('@/components/teams/team_join_button').then(mod => mod.TeamJoinButton),
-  { ssr: false, loading: () => <div className="h-10 w-24 bg-white/20 animate-pulse rounded-lg"></div> }
-);
-
-const TeamShareButton = dynamic(
-  () => import('@/components/teams/team_share_button').then(mod => mod.TeamShareButton),
-  { ssr: false, loading: () => <div className="h-10 w-24 bg-white/20 animate-pulse rounded-lg"></div> }
-);
+import { TeamJoinButton } from '@/components/teams/team_join_button';
+import { TeamMembersLogs } from '@/components/teams/team_members_logs';
+import { TeamShareButton } from '@/components/teams/team_share_button';
 
 // Read once per request, shared by the metadata and the page
 const get_team_details = cache(async (team_id: string): Promise<any> => TeamService.getById(team_id).catch(() => null));

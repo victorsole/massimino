@@ -314,7 +314,7 @@ Remember that information you share in public areas of the Platform may be visib
 
 function renderSimpleMarkdown(md: string) {
   const lines = md.split(/\r?\n/)
-  const elements: JSX.Element[] = []
+  const elements: React.JSX.Element[] = []
   let listBuffer: string[] = []
   let skippedTopH1 = false
 

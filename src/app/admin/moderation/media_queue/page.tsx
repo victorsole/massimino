@@ -23,7 +23,8 @@ async function moderate(mediaId: string, action: string, payload: any = {}) {
   }
 }
 
-export default async function MediaQueuePage({ searchParams }: { searchParams?: Record<string, string | string[]> }) {
+export default async function MediaQueuePage(props: { searchParams?: Promise<Record<string, string | string[]>> }) {
+  const searchParams = await props.searchParams;
   const session = await getServerSession(authOptions)
   if (!session?.user || session.user.role !== 'ADMIN') {
     return <div className="p-6">Unauthorized</div>
@@ -157,5 +158,5 @@ export default async function MediaQueuePage({ searchParams }: { searchParams?: 
         </div>
       </div>
     </div>
-  )
+  );
 }

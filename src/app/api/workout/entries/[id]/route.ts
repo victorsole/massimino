@@ -4,14 +4,11 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
-import { 
-  getWorkoutLogEntry,
-  updateWorkoutLogEntry,
-  deleteWorkoutLogEntry,
-  addCoachFeedback
-} from '@/core/database';
+import { getWorkoutLogEntry, deleteWorkoutLogEntry, addCoachFeedback } from '@/core/database';
+import { changeSet } from '@/services/workout/sets';
 import { 
   updateWorkoutLogEntrySchema,
   addCoachFeedbackRequestSchema
@@ -22,10 +19,8 @@ import { UserRole } from '@prisma/client';
 // GET /api/workout/entries/[id]
 // ============================================================================
 
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(_request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Get user session
     const session = await getServerSession(authOptions);
@@ -62,10 +57,8 @@ export async function GET(
 // PUT /api/workout/entries/[id]
 // ============================================================================
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Get user session
     const session = await getServerSession(authOptions);
@@ -80,17 +73,7 @@ export async function PUT(
     const body = await request.json();
 
     // Validate request body
-    const validatedData = updateWorkoutLogEntrySchema.parse(body);
-    const cleanedData = Object.fromEntries(
-      Object.entries(validatedData).filter(([, v]) => v !== undefined)
-    ) as typeof validatedData;
-
-    // Update workout entry
-    const updatedEntry = await updateWorkoutLogEntry(
-      id,
-      session.user.id,
-      cleanedData as any
-    );
+    const updatedEntry = await changeSet(id, session.user.id, updateWorkoutLogEntrySchema.parse(body));
 
     if (!updatedEntry) {
       return NextResponse.json(
@@ -107,9 +90,9 @@ export async function PUT(
   } catch (error) {
     console.error('Error updating workout entry:', error);
     
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }
@@ -125,10 +108,8 @@ export async function PUT(
 // DELETE /api/workout/entries/[id]
 // ============================================================================
 
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(_request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Get user session
     const session = await getServerSession(authOptions);
@@ -168,10 +149,8 @@ export async function DELETE(
 // PATCH /api/workout/entries/[id]/feedback
 // ============================================================================
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     // Get user session
     const session = await getServerSession(authOptions);
@@ -215,9 +194,9 @@ export async function PATCH(
   } catch (error) {
     console.error('Error adding coach feedback:', error);
     
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }

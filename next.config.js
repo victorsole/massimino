@@ -7,17 +7,21 @@ const siteUrl =
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // No files written into the repository by the development server
+    agentRules: false,
     experimental: {
+      agentUpgrade: false,
       serverActions: {
         bodySizeLimit: '12mb',
       },
-      // Server-only knowledge files read at runtime with fs (Massichat, workout suggestions).
-      // They live outside public/ so they are never served; ship them with the API functions.
-      outputFileTracingIncludes: {
-        '/api/**/*': ['./data/knowledge/**/*'],
-      },
     },
-    // Note: outputFileTracingRoot and serverExternalPackages are not used on Next 14
+    // Server-only knowledge files read at runtime with fs (Massichat, workout suggestions).
+    // They live outside public/ so they are never served; ship them with the API functions.
+    outputFileTracingIncludes: {
+      '/api/**/*': ['./data/knowledge/**/*'],
+    },
+    // Without this, Next.js guesses the root from any other lockfile it finds in a parent folder
+    outputFileTracingRoot: __dirname,
   
     // Security headers for safety-first approach
     async headers() {
@@ -38,10 +42,10 @@ const nextConfig = {
       const cspValue = [
         "default-src 'self'",
         "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://connect.facebook.net https://accounts.google.com https://apis.google.com " + adHosts,
-        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+        "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: https: https://i.ytimg.com https://*.tile.openstreetmap.org",
-        "font-src 'self' https://cdn.jsdelivr.net",
-        "connect-src 'self' https://api.openai.com https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://www.facebook.com https://graph.facebook.com https://www.linkedin.com https://api.linkedin.com https://cdn.jsdelivr.net https://*.tile.openstreetmap.org " + adHosts,
+        "font-src 'self'",
+        "connect-src 'self' https://api.openai.com https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://www.facebook.com https://graph.facebook.com https://www.linkedin.com https://api.linkedin.com https://*.tile.openstreetmap.org " + adHosts,
         "frame-src 'self' https://accounts.google.com https://www.facebook.com https://staticxx.facebook.com https://www.linkedin.com " + adHosts,
         "form-action 'self' https://accounts.google.com https://www.facebook.com https://www.linkedin.com",
         "worker-src 'self' blob:",
@@ -193,12 +197,6 @@ const nextConfig = {
     typescript: {
       // Type checking is handled by CI/CD pipeline
       ignoreBuildErrors: false,
-    },
-  
-    // ESLint configuration
-    eslint: {
-      // Lint during builds
-      ignoreDuringBuilds: false,
     },
   };
   

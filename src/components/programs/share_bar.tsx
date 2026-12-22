@@ -56,8 +56,8 @@ export function ShareBar({ programName, programUrl, seo }: ShareBarProps) {
   };
 
   return (
-    <div className="bg-white border-b border-gray-200 py-3 px-6">
-      <div className="max-w-[1200px] mx-auto flex items-center justify-between">
+    <div className="border-b bg-card px-4 py-3 sm:px-6">
+      <div className="max-w-[1200px] mx-auto flex items-center flex-wrap justify-between gap-2">
         <span className="text-sm font-semibold text-gray-500">
           Share this program
         </span>
@@ -90,7 +90,7 @@ export function ShareBar({ programName, programUrl, seo }: ShareBarProps) {
             onClick={handleCopyLink}
             icon={copied ? 'mdi-check' : 'mdi-link-variant'}
             label={copied ? 'Copied!' : 'Copy Link'}
-            className="bg-[#fcf8f2] text-gray-700 border border-gray-200"
+            className="bg-brand-secondary text-gray-700 border border-gray-200"
           />
         </div>
       </div>
@@ -108,11 +108,13 @@ interface ShareButtonProps {
 function ShareButton({ onClick, icon, label, className }: ShareButtonProps) {
   return (
     <button
+      type="button"
       onClick={onClick}
       title={label}
-      className={`w-9 h-9 rounded-lg flex items-center justify-center transition-transform hover:scale-110 ${className}`}
+      aria-label={label}
+      className={`h-11 w-11 rounded-lg flex items-center justify-center transition-transform hover:scale-110 ${className}`}
     >
-      <span className={`mdi ${icon} text-lg`} />
+      <span className={`mdi ${icon} text-lg`} aria-hidden />
     </button>
   );
 }

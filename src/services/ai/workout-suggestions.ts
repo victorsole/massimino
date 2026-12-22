@@ -1,14 +1,9 @@
 // src/services/ai/workout-suggestions.ts
 
-import OpenAI from 'openai';
+import { openaiClient } from './clients';
 import { prisma } from '@/core/database';
 import fs from 'fs';
 import path from 'path';
-
-// Initialize OpenAI using existing configuration
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 interface WorkoutSuggestionRequest {
   userId: string;
@@ -81,7 +76,7 @@ export async function generateWorkoutSuggestions(
     const prompt = createWorkoutPrompt(request, recentWorkouts, availableExercises);
 
     // Generate suggestions using OpenAI
-    const response = await openai.chat.completions.create({
+    const response = await openaiClient().chat.completions.create({
       model: 'gpt-3.5-turbo',
       messages: [
         {

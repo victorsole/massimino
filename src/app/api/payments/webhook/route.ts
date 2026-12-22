@@ -28,7 +28,7 @@ const PLATFORM_FEE_RATE = 0.15;
 export async function POST(request: Request) {
   try {
     const body = await request.text();
-    const headersList = headers();
+    const headersList = await headers();
     const signature = headersList.get('stripe-signature');
 
     if (!signature) {
@@ -337,7 +337,8 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   console.log('Invoice payment succeeded:', invoice.id, 'subscription:', stripeSubscriptionId);
 
   const activeSub = await prisma.trainer_subscription_active.findFirst({
-    where: { mollieSubscriptionId: stripeSubscriptionId, status: 'ACTIVE' },
+    // Whatever its state: a late payment that goes through after a failed one is money earned too
+    where: { mollieSubscriptionId: stripeSubscriptionId },
     include: { trainer_subscriptions: true },
   });
 
@@ -347,7 +348,7 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   const amount = invoice.amount_paid || 0;
 
   // Already recorded: a second delivery of the same invoice
-  if (invoice.id && await prisma.trainer_earnings.findUnique({ where: { id: earningId(invoice.id) }, select: { id: true } })) return;
+  if (invoice.id && (await prisma.trainer_earnings.findUnique({ where: { id: earningId(invoice.id) }, select: { id: true } }))) return;
 
   if (amount > 0) {
     const platformFee = Math.round(amount * PLATFORM_FEE_RATE);
@@ -578,9 +579,10 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
       where: { id: activeSub.id },
       data: {
         status: newStatus as any,
+        // Without either sign it goes on, also after someone took a cancellation back in Stripe
         ...(subscription.cancel_at
           ? { endDate: new Date(subscription.cancel_at * 1000) }
-          : {}),
+          : subscription.cancel_at_period_end ? {} : { endDate: null }),
         updatedAt: new Date(),
       },
     });
@@ -591,7 +593,8 @@ async function handleSubscriptionCancelled(subscription: Stripe.Subscription) {
   console.log('Subscription cancelled:', subscription.id);
 
   const activeSub = await prisma.trainer_subscription_active.findFirst({
-    where: { mollieSubscriptionId: subscription.id },
+    // Counted once, also when Stripe delivers the event twice
+    where: { mollieSubscriptionId: subscription.id, status: { not: 'CANCELLED' } },
   });
 
   if (activeSub) {

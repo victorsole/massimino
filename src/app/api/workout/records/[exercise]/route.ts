@@ -3,10 +3,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: { exercise: string } }
-) {
+export async function GET(_request: NextRequest, props: { params: Promise<{ exercise: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {

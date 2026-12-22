@@ -41,7 +41,7 @@ export function ReportOrBlock({ userId, name, roomId, onBlocked }: Props) {
     }
     notify(
       body.data.paidPlan
-        ? `${name} is blocked. You still pay for a plan with them: write to hello@beresol.eu to stop it.`
+        ? `${name} is blocked. You still pay for a plan with them: you can cancel it in Settings.`
         : `${name} is blocked. You can change this in Settings.`,
       'success',
     )

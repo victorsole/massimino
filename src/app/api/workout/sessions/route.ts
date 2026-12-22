@@ -4,11 +4,13 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { 
   getWorkoutSessions,
   createWorkoutSession,
+  changeWorkoutSession,
   completeWorkoutSession,
   deleteWorkoutSession,
   finalise_session_with_gamification,
@@ -16,10 +18,12 @@ import {
 } from '@/core/database';
 import { 
   createWorkoutSessionSchema,
+  updateWorkoutSessionSchema,
   workoutSessionFilterOptionsSchema,
   paginationSchema
 } from '@/core/utils/workout-validation';
 import { UserRole } from '@prisma/client';
+import { advanceProgramme, linkToProgramme } from '@/services/workout/today';
 
 // ============================================================================
 // GET /api/workout/sessions
@@ -50,6 +54,12 @@ export async function GET(request: NextRequest) {
 
     // Parse filters
     let filters = {};
+    // A stretch of days, YYYY-MM-DD each: all its workouts, not the last 20
+    const [from, to] = [searchParams.get('from'), searchParams.get('to')];
+    const isDay = (day: string | null): day is string => day !== null && /^\d{4}-\d{2}-\d{2}$/.test(day);
+    if (isDay(from) && isDay(to)) {
+      filters = { dateRange: { start: new Date(from), end: new Date(to) } };
+    }
     if (dateRangeParam) {
       try {
         const { start, end } = JSON.parse(dateRangeParam);
@@ -81,7 +91,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Parse pagination
-    let pagination = { page: 1, limit: 20 };
+    let pagination = { page: 1, limit: isDay(from) && isDay(to) ? 400 : 20 };
     if (paginationParam) {
       try {
         const parsedPagination = JSON.parse(paginationParam);
@@ -362,6 +372,9 @@ export async function POST(request: NextRequest) {
 
     // Create workout session
     const workoutSession = await createWorkoutSession(ownerUserId, data, coachId);
+    if (typeof body.subscriptionId === 'string' && ownerUserId === session.user.id) {
+      await linkToProgramme(session.user.id, body.subscriptionId, workoutSession.id);
+    }
 
     return NextResponse.json({
       success: true,
@@ -371,9 +384,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating workout session:', error);
     
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }
@@ -386,7 +399,34 @@ export async function POST(request: NextRequest) {
 }
 
 // ============================================================================
-// PATCH /api/workout/sessions/complete
+// PUT /api/workout/sessions - rename, annotate or move one of your workouts
+// ============================================================================
+
+export async function PUT(request: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const changed = await changeWorkoutSession(
+      session.user.id,
+      updateWorkoutSessionSchema.parse(await request.json())
+    );
+    if (!changed) {
+      return NextResponse.json({ error: 'Workout session not found' }, { status: 404 });
+    }
+    return NextResponse.json({ success: true, session: changed });
+  } catch (error) {
+    if (isInvalidInput(error)) {
+      return NextResponse.json({ error: inputProblem(error), details: error.issues }, { status: 400 });
+    }
+    console.error('Error changing workout session:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+// ============================================================================
+// PATCH /api/workout/sessions - finish a workout
 // ============================================================================
 
 export async function PATCH(request: NextRequest) {
@@ -431,6 +471,21 @@ export async function PATCH(request: NextRequest) {
       endTime = new Date();
     }
 
+    // Sent twice (a phone that lost its connection): answer as the first time, award nothing again
+    const done = await prisma.workout_sessions.findFirst({
+      where: { id: sessionId, userId: session.user.id, isComplete: true },
+    });
+    if (done) {
+      return NextResponse.json({
+        success: true,
+        session: done,
+        gamification: { experience_points: { total: done.experiencePoints }, achievements_earned: done.achievementsEarned },
+        // Does nothing when the programme already moved on
+        programme: await advanceProgramme(session.user.id, sessionId),
+        message: 'Workout session completed successfully',
+      });
+    }
+
     // Complete workout session
     const completedSession = await completeWorkoutSession(sessionId, session.user.id, endTime);
 
@@ -449,6 +504,8 @@ export async function PATCH(request: NextRequest) {
     const { experience_points: xp, achievements_earned: awarded } =
       await finalise_session_with_gamification(sessionId);
 
+    const programme = await advanceProgramme(session.user.id, sessionId);
+
     // Reload session to include updated XP/achievements if the awarder updated them
     const updated = await prisma.workout_sessions.findUnique({ where: { id: sessionId } });
 
@@ -459,6 +516,7 @@ export async function PATCH(request: NextRequest) {
         experience_points: xp,
         achievements_earned: awarded,
       },
+      programme,
       message: 'Workout session completed successfully',
     });
   } catch (error) {

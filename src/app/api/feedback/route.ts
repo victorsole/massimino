@@ -14,7 +14,7 @@ const baseSchema = z.object({
   appVersion: z.string().max(50).optional(),
   platform: z.enum(['IOS', 'ANDROID', 'WEB']).optional(),
   userAgent: z.string().max(500).optional(),
-  context: z.record(z.any()).optional(),
+  context: z.record(z.string(), z.any()).optional(),
   labels: z.array(z.string()).max(10).optional(),
   severity: z.enum(['P0', 'P1', 'P2', 'P3']).optional(),
 })

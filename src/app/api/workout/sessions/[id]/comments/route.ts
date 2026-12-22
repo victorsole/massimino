@@ -18,7 +18,7 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const params = await Promise.resolve(context.params);
+    const params = await context.params;
     const sessionId = params.id;
     if (!(await mayCommentOnSession(session.user, sessionId))) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
@@ -70,7 +70,7 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const params = await Promise.resolve(context.params);
+    const params = await context.params;
     const sessionId = params.id;
     if (!(await mayCommentOnSession(session.user, sessionId))) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });

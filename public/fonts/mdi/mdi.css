@@ -1,6 +1,7 @@
-/* Material Design Icons 7.4.47 (Apache-2.0, pictogrammers.com), self-hosted.
-   Subset: only the icons the app uses. Regenerate when a new mdi-* class is added. */
-@font-face{font-family:"Material Design Icons";src:url("/fonts/mdi/materialdesignicons-webfont.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:block}
+/* Material Design Icons 7.4.47 (Apache-2.0, pictogrammers.com), self-hosted: only the icons the app uses.
+   For another mdi-* class, add its line here and cut the font again from @mdi/font (pip install fonttools brotli):
+   pyftsubset materialdesignicons-webfont.woff2 --flavor=woff2 --unicodes=<every code in this file> */
+@font-face{font-family:"Material Design Icons";src:url("/fonts/mdi/mdi-massimino.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:block}
 .mdi:before{display:inline-block;font:normal normal normal 24px/1 "Material Design Icons";font-size:inherit;text-rendering:auto;line-height:inherit;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .mdi-account:before{content:"\F0004"}
 .mdi-account-circle:before{content:"\F0009"}
@@ -75,3 +76,4 @@
 .mdi-twitter:before{content:"\F0544"}
 .mdi-weight-lifter:before{content:"\F115D"}
 .mdi-yoga:before{content:"\F117C"}
+.mdi-video:before{content:"\F0567"}

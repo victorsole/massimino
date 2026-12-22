@@ -185,7 +185,7 @@ By using Massimino, you acknowledge that you have read, understood, and agree to
 
 function renderSimpleMarkdown(md: string) {
   const lines = md.split(/\r?\n/)
-  const elements: JSX.Element[] = []
+  const elements: React.JSX.Element[] = []
   let listBuffer: string[] = []
   let skippedTopH1 = false
 

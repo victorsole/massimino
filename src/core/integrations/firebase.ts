@@ -21,18 +21,10 @@ export async function getFirestore(): Promise<any | null> {
   if (!cfg) return null
 
   try {
-    const admin: any = await import('firebase-admin')
-    const apps = admin.getApps?.() || []
-    if (!apps.length) {
-      admin.initializeApp({
-        credential: admin.credential.cert({
-          projectId: cfg.projectId,
-          clientEmail: cfg.clientEmail,
-          privateKey: cfg.privateKey,
-        } as any),
-      })
-    }
-    firestoreSingleton = admin.firestore()
+    const { cert, getApps, initializeApp } = await import('firebase-admin/app')
+    const { getFirestore: firestore } = await import('firebase-admin/firestore')
+    const app = getApps()[0] ?? initializeApp({ credential: cert(cfg) })
+    firestoreSingleton = firestore(app)
     return firestoreSingleton
   } catch (err) {
     console.warn('Firebase Admin not available or failed to initialize:', err)

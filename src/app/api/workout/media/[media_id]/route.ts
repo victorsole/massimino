@@ -11,7 +11,8 @@ const updateSchema = z.object({
   status: z.string().optional(),
 })
 
-export async function PUT(req: NextRequest, { params }: { params: { media_id: string } }) {
+export async function PUT(req: NextRequest, props: { params: Promise<{ media_id: string }> }) {
+  const params = await props.params;
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const body = await req.json().catch(() => null)
@@ -26,7 +27,8 @@ export async function PUT(req: NextRequest, { params }: { params: { media_id: st
   return NextResponse.json({ success: true, media: updated })
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { media_id: string } }) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ media_id: string }> }) {
+  const params = await props.params;
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const ok = await deleteExerciseMediaDB(params.media_id, session.user.id)

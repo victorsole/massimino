@@ -2,6 +2,7 @@
 'use client';
 
 import { BlockedPeople } from '@/components/safety/blocked_people';
+import { MyPlans } from '@/components/payments/my_plans';
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -31,9 +32,7 @@ interface Settings {
   profileVisibility: 'PUBLIC' | 'PRIVATE' | 'TRAINERS_ONLY';
   showOnlineStatus: boolean;
   showLastSeen: boolean;
-  autoBlockFlaggedUsers: boolean;
   requireVerifiedTrainers: boolean;
-  contentFilterStrength: 'LOW' | 'MEDIUM' | 'HIGH';
   safetyAlerts: boolean;
   moderationNotifications: boolean;
 }
@@ -280,18 +279,6 @@ export default function SettingsPage() {
           <CardContent className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <Label htmlFor="autoBlockFlaggedUsers" className="font-medium">Auto-Block Flagged Users</Label>
-                <p className="text-sm text-gray-500">Automatically block users flagged for bad behavior</p>
-              </div>
-              <Switch
-                id="autoBlockFlaggedUsers"
-                checked={settings.autoBlockFlaggedUsers}
-                onCheckedChange={(checked) => updateSetting('autoBlockFlaggedUsers', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div>
                 <Label htmlFor="requireVerifiedTrainers" className="font-medium">Require Verified Trainers</Label>
                 <p className="text-sm text-gray-500">Only accept coaching from verified trainers</p>
               </div>
@@ -304,31 +291,11 @@ export default function SettingsPage() {
 
             <Separator />
 
-            <div className="flex items-center justify-between">
-              <div>
-                <Label htmlFor="contentFilterStrength" className="font-medium">Content Filter Strength</Label>
-                <p className="text-sm text-gray-500">How strictly to filter potentially harmful content</p>
-              </div>
-              <Select
-                value={settings.contentFilterStrength}
-                onValueChange={(value) => updateSetting('contentFilterStrength', value)}
-              >
-                <SelectTrigger className="w-32">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="LOW">Low</SelectItem>
-                  <SelectItem value="MEDIUM">Medium</SelectItem>
-                  <SelectItem value="HIGH">High</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Separator />
-
             <BlockedPeople />
           </CardContent>
         </Card>
+
+        <MyPlans />
 
         {/* Notification Settings */}
         <Card>

@@ -314,7 +314,7 @@ export function ownerOf(caller: Caller): string {
  * handler, checks the result for private data and adds the common headers.
  */
 export function publicRoute<P = Record<string, string>>(handler: Handler<P>, options: RouteOptions = {}) {
-  return async (req: NextRequest, ctx: { params: P }) => {
+  return async (req: NextRequest, ctx: { params: Promise<P> }) => {
     let rateHeaders: Record<string, string> = {};
     try {
       const caller = await identifyCaller(req);
@@ -345,7 +345,7 @@ export function publicRoute<P = Record<string, string>>(handler: Handler<P>, opt
         );
       }
 
-      const body = await handler(req, ctx, caller);
+      const body = await handler(req, { params: await ctx.params }, caller);
 
       const leak = findLeak(body, '$', Boolean(options.scope));
       if (leak) {

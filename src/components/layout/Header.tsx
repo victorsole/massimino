@@ -5,7 +5,7 @@
 import { MassiminoLogo } from '@/components/brand/massimino_logo';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
@@ -70,6 +70,15 @@ interface HeaderProps {
   } | undefined;
 }
 
+const watchConnection = (changed: () => void) => {
+  window.addEventListener('online', changed);
+  window.addEventListener('offline', changed);
+  return () => {
+    window.removeEventListener('online', changed);
+    window.removeEventListener('offline', changed);
+  };
+};
+
 export default function Header({ user, sessionLoading = false }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -80,6 +89,7 @@ export default function Header({ user, sessionLoading = false }: HeaderProps) {
     xp_to_next_level: number;
     current_level_xp: number;
   } | null>(null);
+  const online = useSyncExternalStore(watchConnection, () => navigator.onLine, () => true);
   const pathname = usePathname();
   const isHome = pathname === '/';
   const [scrolled, setScrolled] = useState(false);
@@ -412,6 +422,9 @@ export default function Header({ user, sessionLoading = false }: HeaderProps) {
             ) : sessionLoading ? (
               // Session not known yet: do not offer "Sign In" to someone who may be signed in
               <div className="h-9 w-[168px]" aria-hidden="true" />
+            ) : !online ? (
+              // Nobody can sign in now, and without a connection we cannot tell who already is
+              <span className={`px-3 text-sm ${overHero ? 'text-white' : 'text-muted-foreground'}`}>Offline</span>
             ) : (
               <div className="flex items-center gap-1 sm:gap-2">
                 <Link href="/login">

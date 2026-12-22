@@ -14,6 +14,44 @@ const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'satur
 
 // In training order: the database does not keep the order of the keys
 const WORKOUT_PARTS = ['warm_up', 'activation', 'skill_development', 'resistance_training', 'athletes_choice', 'cool_down'];
+const PART_NAMES: Record<string, string> = {
+  warm_up: 'Warm-up', activation: 'Activation', skill_development: 'Skill development', resistance_training: 'Resistance training',
+  athletes_choice: 'Your choice', main_workout: 'Main workout', cool_down: 'Cool-down',
+};
+/**
+ * The exercises of these parts of a workout, each knowing which part it is from. The ones done
+ * back to back ("supersets", or a circuit written as one exercise) share the same `superset`.
+ */
+const inParts = (workout: any, parts: string[]): any[] =>
+  parts.flatMap((part) => {
+    const section = PART_NAMES[part];
+    const alone = (workout[part]?.exercises ?? []).flatMap((e: any, i: number) =>
+      Array.isArray(e.circuit)
+        ? e.circuit.map((c: any) => ({ sets: e.sets, rest_seconds: e.rest_seconds, notes: e.notes, ...c, superset: `${part} circuit ${i}` }))
+        : [e]
+    );
+    const together = (workout[part]?.supersets ?? []).flatMap((s: any, i: number) =>
+      (s.exercises ?? []).map((e: any) => ({ ...e, superset: `${part} ${i}` }))
+    );
+    return [...alone, ...together].map((e) => ({ ...e, section }));
+  });
+
+/** A session written as lines. "3 rounds:" opens a circuit, and "30s rest" closes it. */
+function fromLines(lines: string[]): any[] {
+  const exercises: any[] = [];
+  let rounds: { sets: string; superset: string } | null = null;
+  lines.forEach((line, i) => {
+    const opens = line.match(/^(\d+) rounds?\s*:\s*$/i);
+    const rest = line.match(/^(\d+)\s*(s|sec|min)\w*\s+rest$/i);
+    if (opens) rounds = { sets: opens[1]!, superset: `rounds ${i}` };
+    else if (rest) {
+      const last = exercises[exercises.length - 1];
+      if (last) last.rest_seconds = Number(rest[1]) * (/^m/i.test(rest[2]!) ? 60 : 1);
+      rounds = null;
+    } else exercises.push({ exercise_name: line, ...rounds });
+  });
+  return exercises;
+}
 
 const storedWeeks = (programme: Programme): { phase: any; microcycle: any }[] =>
   (programme.program_phases ?? [])
@@ -65,11 +103,9 @@ export function templateSessionsForWeek(data: any, week: number): TemplateSessio
       return {
         day_name: `Workout ${workout.workout_number}`,
         focus: workout.phase_name,
-        exercises: WORKOUT_PARTS.map((part) => workout.workout_structure[part]).flatMap((part: any) =>
-          (Array.isArray(part?.exercises) ? part.exercises : []).map((e: any) =>
-            // A stretch is written as 1 repetition with "30 sec" as its tempo
-            e.reps === 1 && /\d+\s*(sec|min)/i.test(e.tempo ?? '') ? { ...e, reps: e.tempo } : e
-          )
+        exercises: inParts(workout.workout_structure, WORKOUT_PARTS).map((e: any) =>
+          // A stretch is written as 1 repetition with "30 sec" as its tempo
+          e.reps === 1 && /\d+\s*(sec|min)/i.test(e.tempo ?? '') ? { ...e, reps: e.tempo, tempo: null } : e
         ),
       };
     });
@@ -82,7 +118,7 @@ export function templateSessionsForWeek(data: any, week: number): TemplateSessio
     return entry.sessions.map((s: any) => ({
       day_name: s.name,
       focus: s.goal || entry.theme,
-      exercises: (s.components ?? s.details ?? []).map((text: string) => ({ exercise_name: text })),
+      exercises: fromLines(s.components ?? s.details ?? []),
     }));
   }
   if (entry?.workout_a || entry?.workout_b) {
@@ -97,7 +133,7 @@ export function templateSessionsForWeek(data: any, week: number): TemplateSessio
     return [{
       day_name: data.name,
       focus: data.training_type,
-      exercises: [data.warm_up, data.main_workout, data.cool_down].flatMap((part) => part?.exercises ?? []),
+      exercises: inParts(data, ['warm_up', 'main_workout', 'cool_down']),
     }];
   }
 
@@ -123,6 +159,13 @@ export function lastWeek(programme: Programme): number {
 
 const sessionsInWeek = (programme: Programme, week: number): number =>
   storedWeek(programme, week)?.microcycle.workouts.length ?? templateSessionsForWeek(programme.templateData, week).length;
+
+/** The days of a week that have a session: 1, 2, 3, 5, 6, 7 when the fourth is for rest. */
+export function trainingDays(programme: Programme, week: number): number[] {
+  const stored = storedWeek(programme, week);
+  if (stored) return stored.microcycle.workouts.map((w: any) => w.dayNumber).sort((a: number, b: number) => a - b);
+  return templateSessionsForWeek(programme.templateData, week).map((_, i) => i + 1);
+}
 
 /** Workouts from the first week to the last; 0 when the programme has no end or no sessions. */
 export function totalWorkouts(programme: Programme): number {

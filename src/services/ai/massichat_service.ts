@@ -1,20 +1,7 @@
-import OpenAI from 'openai'
+import { mistralClient, openaiClient } from './clients'
 import { prisma } from '@/core/database'
 import { buildUserContext } from './context_builder'
 import { searchKnowledgeBase } from './vector_search'
-
-// Mistral (primary) — OpenAI-compatible API
-const mistral = new OpenAI({
-  apiKey: process.env.MISTRAL_API_KEY,
-  baseURL: 'https://api.mistral.ai/v1',
-})
-
-// OpenAI (fallback)
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  organization: process.env.OPENAI_ORG_ID,
-  project: process.env.OPENAI_PROJECT,
-})
 
 type Provider = 'mistral' | 'openai'
 
@@ -181,7 +168,7 @@ When proposing a workout:
   ]
 
   async function callMistral() {
-    const completion = await mistral.chat.completions.create({
+    const completion = await mistralClient().chat.completions.create({
       model: process.env.MISTRAL_MODEL || 'mistral-small-latest',
       messages: chatMessages,
       temperature: 0.4,
@@ -191,7 +178,7 @@ When proposing a workout:
   }
 
   async function callOpenAI() {
-    const completion = await openai.chat.completions.create({
+    const completion = await openaiClient().chat.completions.create({
       model: 'gpt-4o-mini',
       messages: chatMessages,
       temperature: 0.4,
@@ -401,7 +388,7 @@ async function requestWorkoutJson(args: {
     { role: 'user', content: `${args.userMessage}\n\n${instruction}` },
   ]
 
-  const client = args.provider === 'mistral' ? mistral : openai
+  const client = args.provider === 'mistral' ? mistralClient() : openaiClient()
   const model = args.provider === 'mistral'
     ? (process.env.MISTRAL_MODEL || 'mistral-small-latest')
     : (args.modelUsed || 'gpt-4o-mini')

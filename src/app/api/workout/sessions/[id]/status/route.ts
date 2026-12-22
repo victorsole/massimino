@@ -9,10 +9,8 @@ import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { notifySessionCompleted } from '@/lib/notifications/training-notifications';
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 

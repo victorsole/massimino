@@ -1,5 +1,6 @@
 "use client";
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,7 +19,7 @@ function Submit({ label }: { label?: string }) {
 }
 
 export default function CreateGymIntegrationForm({ action }: { action: ServerAction }) {
-  const [state, formAction] = useFormState(async (_prev: any, formData: FormData) => {
+  const [state, formAction] = useActionState(async (_prev: any, formData: FormData) => {
     try {
       const res = await action(formData);
       return res ?? {};

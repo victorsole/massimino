@@ -329,7 +329,7 @@ export function TrainerMassichatInterface({ trainerId, sessionId, athleteId, onW
 
   function renderMarkdown(text: string) {
     const lines = text.split(/\r?\n/);
-    const elements: JSX.Element[] = [];
+    const elements: React.JSX.Element[] = [];
     let list: string[] = [];
     let para: string[] = [];
 

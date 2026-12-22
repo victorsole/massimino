@@ -5,6 +5,7 @@
 
 import { mayEditLibrary } from '@/services/trainer/library_access';
 import { NextRequest, NextResponse } from 'next/server';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { 
   getExercises,
   createExercise,
@@ -243,9 +244,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating exercise:', error);
     
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }

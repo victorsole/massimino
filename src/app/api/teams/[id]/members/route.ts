@@ -17,10 +17,8 @@ import { appUrl } from '@/lib/app-url';
 // GET - Fetch team members
 // ============================================================================
 
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     const teamId = params.id;
@@ -98,10 +96,8 @@ export async function GET(
 // POST - Join team
 // ============================================================================
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 
@@ -255,10 +251,8 @@ export async function POST(
 // DELETE - Leave team
 // ============================================================================
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 

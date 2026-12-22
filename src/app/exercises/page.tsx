@@ -2,6 +2,7 @@
 
 'use client';
 
+import { useSession } from 'next-auth/react';
 import { save } from '@/lib/save'
 import { notify } from '@/lib/notify'
 import { exerciseImageUrl } from '@/lib/exercise-image';
@@ -111,7 +112,7 @@ export default function ExercisesPage() {
   const [linkSearch, setLinkSearch] = useState('');
   const [linkResults, setLinkResults] = useState<Exercise[]>([]);
 
-  // Fetch exercises and user library on mount (with AbortController for StrictMode cleanup)
+  // Fetch exercises on mount (with AbortController for StrictMode cleanup)
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
@@ -139,6 +140,18 @@ export default function ExercisesPage() {
       }
     };
 
+    loadExercises();
+
+    return () => controller.abort();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A library of one's own needs an account
+  const { status } = useSession();
+  useEffect(() => {
+    if (status !== 'authenticated') return;
+    const controller = new AbortController();
+    const signal = controller.signal;
     const loadMyExercises = async () => {
       try {
         const r = await fetch('/api/workout/my_exercises', { signal });
@@ -154,13 +167,9 @@ export default function ExercisesPage() {
         }
       }
     };
-
-    loadExercises();
     loadMyExercises();
-
     return () => controller.abort();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [status]);
 
   // Fetch filter metadata (stats) after exercises are loaded
   const statsLoadedRef = useRef(false);

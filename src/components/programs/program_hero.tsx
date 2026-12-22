@@ -2,10 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import type { ProgrammeOverview } from '@/services/workout/overview';
 import {
   ProgramCategory,
-  ProgramMetadata,
-  AthleteInfo,
   PROGRAM_CATEGORY_COLORS,
   getProgramHeroImage,
 } from '@/types/program';
@@ -72,12 +72,7 @@ function resolveHeroQuery(programId: string, programName?: string): string | nul
 }
 
 interface ProgramHeroProps {
-  programId: string;
-  metadata: ProgramMetadata;
-  category: ProgramCategory;
-  athleteInfo?: AthleteInfo | null;
-  isFollowing?: boolean;
-  onFollow?: () => void;
+  programme: ProgrammeOverview;
 }
 
 const CATEGORY_ICONS: Record<ProgramCategory, string> = {
@@ -96,17 +91,10 @@ const CATEGORY_LABELS: Record<ProgramCategory, string> = {
   modality: 'Training Modality',
 };
 
-export function ProgramHero({
-  programId,
-  metadata,
-  category,
-  athleteInfo,
-  isFollowing = false,
-  onFollow,
-}: ProgramHeroProps) {
-  const heroImage = getProgramHeroImage(programId);
-  const colors = PROGRAM_CATEGORY_COLORS[category];
-  const pexelsQuery = resolveHeroQuery(programId, metadata.program_name);
+export function ProgramHero({ programme }: ProgramHeroProps) {
+  const heroImage = getProgramHeroImage(programme.id);
+  const colors = PROGRAM_CATEGORY_COLORS[programme.category];
+  const pexelsQuery = resolveHeroQuery(programme.id, programme.name);
   const [pexelsImage, setPexelsImage] = useState<{ src: string; photographer: string } | null>(null);
 
   useEffect(() => {
@@ -134,13 +122,13 @@ export function ProgramHero({
           {pexelsImage ? (
             <img
               src={pexelsImage.src}
-              alt={metadata.program_name}
+              alt=""
               className="w-full h-full object-cover"
             />
           ) : (
             <Image
               src={bgImage}
-              alt={metadata.program_name}
+              alt=""
               fill
               className="object-cover"
               priority
@@ -159,18 +147,18 @@ export function ProgramHero({
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-4"
           style={{ background: colors.badge_bg }}
         >
-          <span className={`mdi ${CATEGORY_ICONS[category]} text-sm`} />
-          {CATEGORY_LABELS[category]}
+          <span className={`mdi ${CATEGORY_ICONS[programme.category]} text-sm`} />
+          {CATEGORY_LABELS[programme.category]}
         </div>
 
         {/* Title */}
         <h1 className="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight">
-          {metadata.program_name}
+          {programme.name}
         </h1>
 
         {/* Subtitle / Description */}
         <div className="text-base md:text-lg opacity-95 max-w-xl mb-5 space-y-2">
-          {metadata.description.split('\n').map((line, idx) => (
+          {programme.description.split('\n').map((line, idx) => (
             <p key={idx} className={line.startsWith('•') ? 'pl-2' : ''}>
               {line}
             </p>
@@ -179,23 +167,15 @@ export function ProgramHero({
 
         {/* Meta Info */}
         <div className="flex flex-wrap gap-4 mb-6">
-          <MetaItem icon="mdi-calendar-sync">
-            {metadata.duration_weeks} Weeks
-          </MetaItem>
-          <MetaItem icon="mdi-clock-outline">
-            {metadata.session_duration_minutes.min}-{metadata.session_duration_minutes.max} min
-          </MetaItem>
-          <MetaItem icon="mdi-shield-star">
-            {metadata.level}
-          </MetaItem>
-          <MetaItem icon="mdi-dumbbell">
-            {metadata.settings.join(' / ')}
-          </MetaItem>
+          <MetaItem icon="mdi-calendar-sync">{programme.duration}</MetaItem>
+          {programme.facts.minutes && <MetaItem icon="mdi-clock-outline">{programme.facts.minutes}</MetaItem>}
+          <MetaItem icon="mdi-shield-star">{programme.level}</MetaItem>
+          {programme.facts.places.length > 0 && <MetaItem icon="mdi-dumbbell">{programme.facts.places.join(' / ')}</MetaItem>}
         </div>
 
         {/* Actions */}
         <div className="flex flex-wrap gap-3">
-          {isFollowing ? (
+          {programme.following ? (
             <>
               <span
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold"
@@ -207,27 +187,27 @@ export function ProgramHero({
                 <span className="mdi mdi-check" />
                 Following
               </span>
-              <a
+              <Link
                 href="/workout-log?tab=my-programs"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-white text-[#254967] hover:bg-[#fcf8f2] transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-white text-brand-primary hover:bg-brand-secondary transition-all hover:-translate-y-0.5"
               >
                 <span className="mdi mdi-dumbbell" />
                 Go to My Programs
-              </a>
+              </Link>
             </>
           ) : (
-            <button
-              onClick={onFollow}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-white text-[#254967] hover:bg-[#fcf8f2] transition-all hover:-translate-y-0.5"
+            <Link
+              href={`/workout-log/programs/${programme.id}/join`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-brand-primary transition-all hover:-translate-y-0.5 hover:bg-brand-secondary"
             >
-              <span className="mdi mdi-plus" />
+              <span className="mdi mdi-plus" aria-hidden />
               Start Program
-            </button>
+            </Link>
           )}
         </div>
 
         {pexelsImage && (
-          <p className="mt-6 text-white/30 text-xs">
+          <p className="mt-6 text-white/80 text-xs">
             Photo by {pexelsImage.photographer} on Pexels
           </p>
         )}

@@ -14,7 +14,6 @@ import {
   createProduct,
   createPrice,
   createSubscriptionCheckout,
-  cancelStripeSubscription,
   createRefund,
   getAccountBalance,
   isAccountReady,
@@ -22,6 +21,7 @@ import {
 } from '@/core/integrations/stripe';
 import { randomUUID } from 'crypto';
 import { sendEmail } from '@/services/email/email_service';
+import { endPlan } from '@/services/payments/my_plans';
 
 // ============================================================================
 // HELPERS
@@ -139,34 +139,10 @@ export class TrainerSubscriptionService {
     return mapSubscription(sub);
   }
 
-  static async cancelTrainerSubscription(subscriptionId: string, _reason?: string): Promise<void> {
-    await prisma.trainer_subscriptions.update({
-      where: { id: subscriptionId },
-      data: { status: 'CANCELLED', updatedAt: new Date() },
-    });
-
-    // Cancel all active subscriber subscriptions in Stripe
-    const activeSubs = await prisma.trainer_subscription_active.findMany({
-      where: { subscriptionId, status: 'ACTIVE' },
-    });
-
-    for (const sub of activeSubs) {
-      if (sub.mollieSubscriptionId) {
-        // mollieSubscriptionId is reused for stripeSubscriptionId
-        const profile = await prisma.trainer_subscriptions.findUnique({ where: { id: subscriptionId } });
-        if (profile) {
-          const trainerProfile = await prisma.trainer_profiles.findUnique({ where: { userId: profile.trainerId } });
-          const stripeAccountId = (trainerProfile?.businessAddress as any)?.stripeAccountId;
-          if (stripeAccountId) {
-            // If Stripe refuses, stop here: marking it cancelled would hide that the athlete is still charged
-            await cancelStripeSubscription(sub.mollieSubscriptionId, stripeAccountId, false);
-          }
-        }
-      }
-      await prisma.trainer_subscription_active.update({
-        where: { id: sub.id },
-        data: { status: 'CANCELLED', endDate: new Date(), updatedAt: new Date() },
-      });
+  static async cancelTrainerSubscription(subscriptionId: string): Promise<void> {
+    const { stopped, refused } = await endPlan(subscriptionId);
+    if (refused) {
+      throw new PaymentRefused(`Nobody new can take this plan, but Stripe did not stop ${refused} of ${stopped + refused} payments. End it again to retry.`);
     }
   }
 

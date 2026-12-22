@@ -5,6 +5,7 @@
 
 import { mayEditLibrary } from '@/services/trainer/library_access';
 import { NextRequest, NextResponse } from 'next/server';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
@@ -18,10 +19,8 @@ import { createExerciseVariationSchema } from '@/core/utils/workout-validation';
 // GET /api/workout/exercises/[id]/variations
 // ============================================================================
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const { searchParams } = new URL(request.url);
     const difficulty = searchParams.get('difficulty');
@@ -43,10 +42,8 @@ export async function GET(
 // POST /api/workout/exercises/[id]/variations
 // ============================================================================
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -79,9 +76,9 @@ export async function POST(
   } catch (error) {
     console.error('Error creating exercise variation:', error);
 
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }

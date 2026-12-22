@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Share2, Link2, Copy, QrCode, Check, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { appUrl } from '@/lib/app-url';
 
 interface TeamShareButtonProps {
   teamId: string;
@@ -53,7 +54,7 @@ export function TeamShareButton({
   };
 
   const copyLinkToClipboard = async () => {
-    const linkToCopy = shareableLink || `${window.location.origin}/teams/${teamId}`;
+    const linkToCopy = shareableLink || `${appUrl()}/teams/${teamId}`;
     try {
       await navigator.clipboard.writeText(linkToCopy);
       setLinkCopied(true);
@@ -64,7 +65,7 @@ export function TeamShareButton({
   };
 
   const shareLink = async () => {
-    const linkToShare = shareableLink || `${window.location.origin}/teams/${teamId}`;
+    const linkToShare = shareableLink || `${appUrl()}/teams/${teamId}`;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -88,7 +89,7 @@ export function TeamShareButton({
     }
   };
 
-  const currentLink = shareableLink || `${window.location.origin}/teams/${teamId}`;
+  const currentLink = shareableLink || `${appUrl()}/teams/${teamId}`;
 
   return (
     <>

@@ -1,217 +1,98 @@
-'use client';
+import { AlertTriangle, BarChart3, Dumbbell, OctagonAlert } from 'lucide-react';
+import type { ProgrammeOverview } from '@/services/workout/overview';
+import type { SafetyList } from '@/lib/programme_facts';
+import { PROGRAM_CATEGORY_COLORS } from '@/types/program';
 
-import React from 'react';
-import {
-  ProgramMetadata,
-  ProgramPrerequisites,
-  AthleteInfo,
-  ProgramCategory,
-  PROGRAM_CATEGORY_COLORS,
-} from '@/types/program';
-
-interface ProgramSidebarProps {
-  metadata: ProgramMetadata;
-  prerequisites?: ProgramPrerequisites;
-  redFlagsToStop?: string[];
-  athleteInfo?: AthleteInfo | null;
-  category: ProgramCategory;
+/** The stop signs come first on a phone too: they are read before the first session. */
+export function ProgramSafety({ lists }: { lists: SafetyList[] }) {
+  return lists.map((list) => {
+    const stop = list.tone === 'stop';
+    const Icon = stop ? OctagonAlert : AlertTriangle;
+    return (
+      <section
+        key={list.title}
+        className={`rounded-card border p-4 text-sm ${stop ? 'border-red-300 bg-red-50 text-red-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}
+      >
+        <h2 className="mb-2 flex items-center gap-2 font-semibold">
+          <Icon className="h-4 w-4 shrink-0" aria-hidden />
+          {list.title}
+        </h2>
+        <ul className="list-disc space-y-1 pl-5">
+          {list.items.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+      </section>
+    );
+  });
 }
 
-export function ProgramSidebar({
-  metadata,
-  prerequisites,
-  redFlagsToStop,
-  athleteInfo,
-  category,
-}: ProgramSidebarProps) {
-  const colors = PROGRAM_CATEGORY_COLORS[category];
+export function ProgramSidebar({ programme }: { programme: ProgrammeOverview }) {
+  const { athlete, facts } = programme;
+  const colours = PROGRAM_CATEGORY_COLORS[programme.category];
+  const weeks = programme.duration.replace(/\s*weeks?\b.*$/i, '');
+  const stats = [
+    [weeks !== programme.duration && weeks, weeks === '1' ? 'Week' : 'Weeks'],
+    [programme.perWeek, programme.perWeek === '1' ? 'Workout a week' : 'Workouts a week'],
+    [facts.minutes?.replace(' min', ''), 'Minutes'],
+    [programme.workouts || null, 'Workouts in total'],
+  ].filter(([value]) => value);
 
   return (
     <aside className="space-y-5">
-      {/* Athlete Card (for celebrity programs) */}
-      {athleteInfo && (
-        <AthleteCard athleteInfo={athleteInfo} colors={colors} />
+      {athlete && (
+        <section
+          className="rounded-card p-5 text-white"
+          style={{ background: `linear-gradient(135deg, ${colours.gradient_start.replace('0.82', '1')} 0%, ${colours.gradient_end.replace('0.82', '1')} 100%)` }}
+        >
+          <h2 className="text-base font-bold">{athlete.name}</h2>
+          {athlete.achievements && <p className="text-sm opacity-90">{athlete.achievements}</p>}
+          {athlete.training_philosophy && (
+            <p className="mt-3 border-l-2 border-white/40 pl-3.5 text-sm italic">{athlete.training_philosophy}</p>
+          )}
+        </section>
       )}
 
-      {/* Red Flags (for lifestyle/medical programs) */}
-      {redFlagsToStop && redFlagsToStop.length > 0 && (
-        <RedFlagsCard redFlags={redFlagsToStop} />
+      {stats.length > 0 && (
+        <section className="rounded-card bg-card p-5 shadow-sm">
+          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+            <BarChart3 className="h-4 w-4" aria-hidden />
+            In numbers
+          </h2>
+          <dl className="grid grid-cols-2 gap-3">
+            {stats.map(([value, label]) => (
+              <div key={String(label)} className="flex flex-col-reverse rounded-field bg-brand-secondary p-3 text-center">
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="text-2xl font-bold tabular-nums text-brand-primary">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
 
-      {/* Prerequisites */}
-      {prerequisites && (
-        <PrerequisitesCard prerequisites={prerequisites} />
+      {facts.equipment.length + facts.extras.length > 0 && (
+        <section className="rounded-card bg-card p-5 shadow-sm">
+          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+            <Dumbbell className="h-4 w-4" aria-hidden />
+            Equipment
+          </h2>
+          <Items items={facts.equipment} className="border-brand-primary text-brand-primary" />
+          {facts.extras.length > 0 && (
+            <>
+              <h3 className="mb-2 mt-4 text-xs text-muted-foreground">Useful, not needed</h3>
+              <Items items={facts.extras} className="border-transparent" />
+            </>
+          )}
+        </section>
       )}
 
-      {/* Program Stats */}
-      <StatsCard metadata={metadata} />
-
-      {/* Equipment */}
-      <EquipmentCard equipment={metadata.equipment} />
+      <ProgramSafety lists={facts.safety.filter((list) => list.tone === 'care')} />
     </aside>
   );
 }
 
-function AthleteCard({
-  athleteInfo,
-  colors,
-}: {
-  athleteInfo: AthleteInfo;
-  colors: { gradient_start: string; gradient_end: string };
-}) {
-  const initials = athleteInfo.name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-
-  return (
-    <div
-      className="rounded-xl p-5 text-white"
-      style={{
-        background: `linear-gradient(135deg, ${colors.gradient_start.replace('0.82', '1')} 0%, ${colors.gradient_end.replace('0.82', '1')} 100%)`,
-      }}
-    >
-      <div className="flex items-center gap-3.5 mb-3.5">
-        <div className="w-13 h-13 rounded-full bg-white/20 flex items-center justify-center text-lg font-bold">
-          {initials}
-        </div>
-        <div>
-          <div className="text-base font-bold">{athleteInfo.name}</div>
-          <div className="text-xs opacity-90">{athleteInfo.achievements}</div>
-        </div>
-      </div>
-      {athleteInfo.training_philosophy && (
-        <p className="text-sm italic opacity-90 border-l-2 border-white/40 pl-3.5">
-          "{athleteInfo.training_philosophy}"
-        </p>
-      )}
-    </div>
-  );
-}
-
-function RedFlagsCard({ redFlags }: { redFlags: string[] }) {
-  return (
-    <div className="bg-red-50 border border-red-400 rounded-xl p-4">
-      <div className="flex items-center gap-2 font-semibold text-sm text-red-800 mb-3">
-        <span className="mdi mdi-alert-octagon text-lg" />
-        Stop Immediately If
-      </div>
-      <ul className="space-y-1.5">
-        {redFlags.slice(0, 5).map((flag, index) => (
-          <li
-            key={index}
-            className="flex items-center gap-2 text-xs text-red-800"
-          >
-            <span className="mdi mdi-close-circle text-sm" />
-            {flag}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function PrerequisitesCard({
-  prerequisites,
-}: {
-  prerequisites: ProgramPrerequisites;
-}) {
-  const allPrereqs = [
-    ...(prerequisites.required || []),
-    ...(prerequisites.recommended || []).slice(0, 2),
-  ];
-
-  return (
-    <div className="bg-amber-50 border border-amber-400 rounded-xl p-4">
-      <div className="flex items-center gap-2 font-semibold text-sm text-amber-800 mb-3">
-        <span className="mdi mdi-alert-outline text-lg" />
-        Prerequisites
-      </div>
-      <ul className="space-y-1.5">
-        {allPrereqs.map((prereq, index) => (
-          <li
-            key={index}
-            className="flex items-center gap-2 text-xs text-amber-800"
-          >
-            <span className="mdi mdi-check-circle text-sm" />
-            {prereq}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function StatsCard({ metadata }: { metadata: ProgramMetadata }) {
-  return (
-    <div className="bg-white rounded-xl shadow-sm p-5">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 mb-4">
-        <span className="mdi mdi-chart-box text-base" />
-        Program Stats
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <StatItem value={metadata.duration_weeks} label="Weeks" />
-        <StatItem value={metadata.frequency_per_week} label="Days/Week" />
-        <StatItem value={metadata.session_duration_minutes.max} label="Max Minutes" />
-        <StatItem value={metadata.total_workouts} label="Workouts" />
-      </div>
-    </div>
-  );
-}
-
-function StatItem({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="text-center p-3 bg-[#fcf8f2] rounded-lg">
-      <div className="text-2xl font-bold text-[#254967]">{value}</div>
-      <div className="text-xs text-gray-500 uppercase tracking-wide">{label}</div>
-    </div>
-  );
-}
-
-function EquipmentCard({
-  equipment,
-}: {
-  equipment: ProgramMetadata['equipment'];
-}) {
-  return (
-    <div className="bg-white rounded-xl shadow-sm p-5">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 mb-4">
-        <span className="mdi mdi-dumbbell text-base" />
-        Equipment
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {equipment.required.map((item, index) => (
-          <span
-            key={index}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#fcf8f2] rounded-lg text-xs border border-[#254967] text-[#254967]"
-          >
-            <span className="mdi mdi-check text-sm" />
-            {item}
-          </span>
-        ))}
-        {equipment.recommended?.map((item, index) => (
-          <span
-            key={`rec-${index}`}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#fcf8f2] rounded-lg text-xs"
-          >
-            <span className="mdi mdi-minus text-sm text-muted-foreground" />
-            {item}
-          </span>
-        ))}
-        {equipment.optional?.map((item, index) => (
-          <span
-            key={`opt-${index}`}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#fcf8f2] rounded-lg text-xs"
-          >
-            <span className="mdi mdi-minus text-sm text-muted-foreground" />
-            {item}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default ProgramSidebar;
+const Items = ({ items, className }: { items: string[]; className: string }) => (
+  <ul className="flex flex-wrap gap-2">
+    {items.map((item) => (
+      <li key={item} className={`rounded-field border bg-brand-secondary px-3 py-2 text-xs ${className}`}>{item}</li>
+    ))}
+  </ul>
+);

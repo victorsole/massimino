@@ -1,6 +1,18 @@
 import type { Session } from 'next-auth'
 import { prisma } from '@/core/database'
 
+/** The same for a programme, which people can also follow. */
+export const canOpenProgramme = (
+  programme: { id: string; isPublic: boolean; isActive: boolean; createdBy: string },
+  session: Session | null
+): Promise<boolean> =>
+  canSeeTemplate(programme, session, async () =>
+    Boolean(await prisma.program_subscriptions.findFirst({
+      where: { programId: programme.id, userId: session!.user.id },
+      select: { id: true },
+    }))
+  )
+
 /**
  * Who may open a template or programme that is not public: its author, administrators,
  * the author's athletes, and anyone who already follows it (passed as `follows`).

@@ -11,7 +11,7 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "noImplicitAny": false,
     "noImplicitReturns": false,
@@ -54,7 +54,8 @@
     "src/**/*",
     "prisma/**/*",
     "tests/**/*",
-    "config/**/*"
+    "config/**/*",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "**/* 2.*",

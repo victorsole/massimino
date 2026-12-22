@@ -4,10 +4,8 @@ import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { parseISO, startOfWeek, endOfWeek } from 'date-fns';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { week_number: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ week_number: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {

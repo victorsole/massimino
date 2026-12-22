@@ -14,10 +14,8 @@ import crypto from 'crypto';
 // GET - Fetch challenge participants
 // ============================================================================
 
-export async function GET(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function GET(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     const { challengeId } = params;
@@ -115,10 +113,8 @@ export async function GET(
 // POST - Join challenge
 // ============================================================================
 
-export async function POST(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function POST(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 
@@ -240,10 +236,8 @@ export async function POST(
 // DELETE - Leave challenge
 // ============================================================================
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function DELETE(_request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 

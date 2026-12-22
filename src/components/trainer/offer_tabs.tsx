@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { notify } from '@/lib/notify';
+import { confirmAction, notify } from '@/lib/notify';
+import { save as send } from '@/lib/save';
 
 interface Plan {
   id: string;
@@ -63,6 +64,17 @@ export function PlansTab({ plans: subs, onChanged }: { plans: Plan[]; onChanged:
     setEditing(plan.id);
     setForm({ name: plan.name, description: plan.description || '', price: String(plan.price / 100), interval: plan.interval, features: plan.features.length ? plan.features : [''] });
     setOpen(true);
+  };
+
+  const end = async (plan: Plan) => {
+    const paying = plan.activeSubscribers;
+    const sure = await confirmAction(
+      `End "${plan.name}"? Nobody new can take it.${paying ? ` ${paying === 1 ? 'The athlete who pays' : `The ${paying} athletes who pay`} for it will be told, and keep${paying === 1 ? 's' : ''} it until the end of the period already paid.` : ''}`,
+      { confirmLabel: 'End the plan', cancelLabel: 'Keep it' },
+    );
+    if (!sure) return;
+    if (await send(`/api/payments/trainer?action=cancel-subscription&id=${encodeURIComponent(plan.id)}`, 'DELETE')) notify(`"${plan.name}" has ended.`, 'success');
+    onChanged();
   };
 
   const save = async () => {
@@ -210,9 +222,14 @@ export function PlansTab({ plans: subs, onChanged }: { plans: Plan[]; onChanged:
                   <span className="text-sm font-medium text-gray-700">{sub.activeSubscribers}</span>
                   <span className="text-xs text-muted-foreground">subscribers</span>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => startEdit(sub)} className="text-gray-500 hover:text-brand-primary">
-                  <Edit className="h-3.5 w-3.5 mr-1" /> Edit
-                </Button>
+                <div className="flex gap-1">
+                  {sub.status !== 'CANCELLED' && (
+                    <Button variant="ghost" aria-label={`End ${sub.name}`} onClick={() => void end(sub)} className="text-gray-600 hover:text-red-700">End</Button>
+                  )}
+                  <Button variant="ghost" aria-label={`Edit ${sub.name}`} onClick={() => startEdit(sub)} className="text-gray-600 hover:text-brand-primary">
+                    <Edit className="h-3.5 w-3.5 mr-1" /> Edit
+                  </Button>
+                </div>
               </div>
             </div>
           ))}

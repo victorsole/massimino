@@ -53,11 +53,12 @@ async function getUserByUsername(username: string) {
 /**
  * Generate metadata for SEO
  */
-export async function generateMetadata({
-  params
-}: {
-  params: { username: string }
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ username: string }>
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const user = await getUserByUsername(params.username)
 
   if (!user) {
@@ -115,11 +116,12 @@ export async function generateMetadata({
 
 // ===== PAGE COMPONENT =====
 
-export default async function BioPage({
-  params
-}: {
-  params: { username: string }
-}) {
+export default async function BioPage(
+  props: {
+    params: Promise<{ username: string }>
+  }
+) {
+  const params = await props.params;
   const user = await getUserByUsername(params.username)
 
   // 404 if user not found

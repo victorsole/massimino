@@ -17,10 +17,10 @@ import { isBlocked } from '@/services/safety/blocks';
 import { ReportTrainer } from '@/components/safety/report_trainer';
 
 interface TrainerPageProps {
-  params: {
+  params: Promise<{
     username: string;
-  };
-  searchParams?: { success?: string; canceled?: string };
+  }>;
+  searchParams?: Promise<{ success?: string; canceled?: string }>;
 }
 
 async function getTrainerByUsername(username: string) {
@@ -68,7 +68,8 @@ async function getTrainerByUsername(username: string) {
   }
 }
 
-export async function generateMetadata({ params }: TrainerPageProps): Promise<Metadata> {
+export async function generateMetadata(props: TrainerPageProps): Promise<Metadata> {
+  const params = await props.params;
   const trainer = await getTrainerByUsername(params.username);
 
   if (!trainer) {
@@ -105,7 +106,9 @@ export async function generateMetadata({ params }: TrainerPageProps): Promise<Me
   };
 }
 
-export default async function TrainerPage({ params, searchParams }: TrainerPageProps) {
+export default async function TrainerPage(props: TrainerPageProps) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const trainer = await getTrainerByUsername(params.username);
 
   if (!trainer) {
@@ -119,7 +122,7 @@ export default async function TrainerPage({ params, searchParams }: TrainerPageP
   if (session?.user?.id && (await isBlocked(session.user.id, trainer.id))) notFound();
   const [state, offers] = await Promise.all([
     coachingState(session?.user?.id, trainer.id),
-    trainerOffers(trainer.id),
+    trainerOffers(trainer.id, session?.user?.id),
   ]);
 
   // Fetch derived data: owned teams and recent workout logs

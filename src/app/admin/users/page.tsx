@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { prisma } from '@/core/database'
 import { bioProfileUrl } from '@/lib/bio-url'
 
-type PageProps = { searchParams?: { q?: string; page?: string } }
+type PageProps = { searchParams?: Promise<{ q?: string; page?: string }> }
 
 const ROLES = ['CLIENT', 'TRAINER', 'ADMIN'] as const
 const STATUSES = ['ACTIVE', 'SUSPENDED', 'BANNED', 'PENDING'] as const
@@ -176,7 +176,8 @@ async function RedemptionManagement() {
   )
 }
 
-export default async function AdminUsersPage({ searchParams }: PageProps) {
+export default async function AdminUsersPage(props: PageProps) {
+  const searchParams = await props.searchParams;
   const q = searchParams?.q?.trim() || ''
   const page = Math.max(parseInt(searchParams?.page || '1', 10) || 1, 1)
   const pageSize = 20

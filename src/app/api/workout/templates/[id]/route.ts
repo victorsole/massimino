@@ -4,9 +4,11 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { inputProblem, isInvalidInput } from '@/lib/validation/input';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { UserRole } from '@prisma/client';
+import { exerciseIdFor } from '@/services/workout/library';
 import { canSeeTemplate } from '@/services/workout/template_access';
 import {
   getWorkoutTemplateById,
@@ -21,10 +23,8 @@ import { updateWorkoutTemplateSchema, rateTemplateSchema } from '@/core/utils/wo
 // GET /api/workout/templates/[id]
 // ============================================================================
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const template = await getWorkoutTemplateById(params.id);
 
@@ -49,10 +49,8 @@ export async function GET(
 // PUT /api/workout/templates/[id]
 // ============================================================================
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
@@ -113,7 +111,15 @@ export async function PUT(
     const validatedData = updateWorkoutTemplateSchema.parse(body);
 
     // Update template
-    const updatedTemplate = await updateWorkoutTemplate(params.id, validatedData);
+    const mayPublish = session.user.role === UserRole.TRAINER || session.user.role === UserRole.ADMIN;
+    const exercises = validatedData.exercises && await Promise.all(
+      validatedData.exercises.map(async (e) => ({ ...e, exerciseId: await exerciseIdFor(e.exerciseId) }))
+    );
+    const updatedTemplate = await updateWorkoutTemplate(params.id, {
+      ...validatedData,
+      exercises,
+      ...(!mayPublish && { isPublic: undefined, price: undefined }),
+    });
 
     return NextResponse.json({
       success: true,
@@ -123,9 +129,9 @@ export async function PUT(
   } catch (error) {
     console.error('Error updating workout template:', error);
 
-    if (error instanceof Error && error.message.includes('validation')) {
+    if (isInvalidInput(error)) {
       return NextResponse.json(
-        { error: 'Invalid request data', details: error.message },
+        { error: inputProblem(error), details: error.issues },
         { status: 400 }
       );
     }
@@ -141,10 +147,8 @@ export async function PUT(
 // DELETE /api/workout/templates/[id]
 // ============================================================================
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {

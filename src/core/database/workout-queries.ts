@@ -16,13 +16,10 @@ import {
   WorkoutFilterOptions,
   WorkoutSortOptions,
   WorkoutPagination,
-  WorkoutLogEntryFormData,
   WorkoutSessionFormData,
-  calculateAverageWeight,
-  calculateTrainingVolume,
-  generateOrder,
-  OrderGenerationContext
 } from '@/types/workout';
+import { recomputeSessionTotals } from '@/services/workout/sets';
+import type { UpdateWorkoutSessionInput } from '@/core/utils/workout-validation';
 import { get_exercise_recommendations } from '@/services/ai/workout-suggestions';
 import { localDateTimeToUtc } from '@/lib/dates';
 
@@ -106,9 +103,7 @@ export async function getUserWorkoutsUnified(
         },
       },
     },
-    orderBy: {
-      [sort.field]: sort.direction,
-    },
+    orderBy: [{ [sort.field]: sort.direction }, { createdAt: sort.direction }],
     skip: offset,
     take: limit,
   });
@@ -205,9 +200,7 @@ export async function getWorkoutLogEntries(
         },
       },
     },
-    orderBy: {
-      [sort.field]: sort.direction,
-    },
+    orderBy: [{ [sort.field]: sort.direction }, { createdAt: sort.direction }],
     skip: offset,
     take: limit,
   });
@@ -281,114 +274,6 @@ export async function getWorkoutLogEntry(
 }
 
 /**
- * Create a new workout log entry
- */
-export async function createWorkoutLogEntry(
-  userId: string,
-  data: WorkoutLogEntryFormData,
-  coachId?: string
-): Promise<WorkoutLogEntry> {
-  // Calculate training volume
-  const averageWeight = calculateAverageWeight(data.weight);
-  const trainingVolume = calculateTrainingVolume(
-    1, // Single set
-    data.reps,
-    averageWeight,
-    data.unit
-  );
-
-  // Check for personal records
-  const is_weight_pr = await check_personal_record(
-    userId,
-    data.exerciseId,
-    averageWeight,
-    data.reps,
-    data.unit
-  );
-
-  const is_volume_pr = await check_volume_record(
-    userId,
-    data.exerciseId,
-    trainingVolume
-  );
-
-  // Entry is a PR if it's either a weight PR or volume PR
-  const is_personal_record = is_weight_pr || is_volume_pr;
-
-  // Generate order based on set type
-  const context: OrderGenerationContext = {
-    currentSetType: data.setType,
-    currentGroupNumber: data.setNumber,
-    currentSubOrder: 'A',
-    totalEntries: 0,
-  };
-
-  const order = generateOrder(data.setType, context);
-
-  // Create entry and update exercise usage metrics in a transaction
-  return prisma.$transaction(async (tx) => {
-    const entry = await tx.workout_log_entries.create({
-      data: {
-        id: crypto.randomUUID(),
-        userId,
-        coachId: coachId ?? null,
-        date: new Date(data.date),
-        exerciseId: data.exerciseId,
-        order,
-        setNumber: data.setNumber,
-        setType: data.setType,
-        reps: data.reps,
-        weight: data.weight,
-        unit: data.unit,
-        ...(data.intensity !== undefined && { intensity: data.intensity }),
-        ...(data.intensityType !== undefined && { intensityType: data.intensityType }),
-        ...(data.tempo !== undefined && { tempo: data.tempo }),
-        ...(data.restSeconds !== undefined && { restSeconds: data.restSeconds }),
-        trainingVolume,
-        personalRecord: is_personal_record,
-        ...(data.sessionId && { sessionId: data.sessionId }),
-        ...(data.userComments !== undefined && { userComments: data.userComments }),
-        ...(data.coachFeedback !== undefined && { coachFeedback: data.coachFeedback }),
-        updatedAt: new Date(),
-      },
-    });
-
-    await tx.exercises.update({
-      where: { id: data.exerciseId },
-      data: {
-        usageCount: { increment: 1 },
-        lastUsed: new Date(),
-      },
-    });
-
-    return entry;
-  }).then(async (entry) => {
-    if (entry.sessionId) await recomputeSessionTotals(entry.sessionId);
-    return entry;
-  });
-}
-
-/**
- * Recalculate a session's totals from the sets linked to it.
- * Called whenever a set is created, edited or deleted.
- */
-export async function recomputeSessionTotals(sessionId: string): Promise<void> {
-  const agg = await prisma.workout_log_entries.aggregate({
-    where: { sessionId },
-    _count: { _all: true },
-    _sum: { reps: true, trainingVolume: true },
-  });
-  await prisma.workout_sessions.updateMany({
-    where: { id: sessionId },
-    data: {
-      totalSets: agg._count._all,
-      totalReps: agg._sum.reps ?? 0,
-      totalVolume: agg._sum.trainingVolume ?? 0,
-    },
-  });
-}
-
-/**
  * Delete a workout session and the sets logged in it.
  * Only the athlete or the coach who ran it may delete it.
  * Returns false when the session does not exist or is not theirs.
@@ -408,70 +293,6 @@ export async function deleteWorkoutSession(id: string, userId: string): Promise<
     prisma.workout_sessions.delete({ where: { id } }),
   ]);
   return true;
-}
-
-/**
- * Update a workout log entry
- */
-export async function updateWorkoutLogEntry(
-  id: string,
-  userId: string,
-  data: Partial<WorkoutLogEntryFormData>
-): Promise<WorkoutLogEntry | null> {
-  // Get existing entry
-  const existing = await prisma.workout_log_entries.findFirst({
-    where: { id, userId },
-  });
-
-  if (!existing) {
-    return null;
-  }
-
-  // Calculate new training volume if weight or reps changed
-  let trainingVolume = existing.trainingVolume;
-  if (data.weight || data.reps) {
-    const newWeight = data.weight || existing.weight;
-    const newReps = data.reps || existing.reps;
-    const averageWeight = calculateAverageWeight(newWeight);
-    trainingVolume = calculateTrainingVolume(
-      1,
-      newReps,
-      averageWeight,
-      data.unit || existing.unit
-    );
-  }
-
-  const updated = await prisma.workout_log_entries.update({
-    where: { id },
-    data: {
-      ...(data.date && { date: new Date(data.date) }),
-      ...(data.exerciseId && { exerciseId: data.exerciseId }),
-      ...(data.setNumber && { setNumber: data.setNumber }),
-      ...(data.setType && { setType: data.setType }),
-      ...(data.reps && { reps: data.reps }),
-      ...(data.weight && { weight: data.weight }),
-      ...(data.unit && { unit: data.unit }),
-      ...(data.intensity && { intensity: data.intensity }),
-      ...(data.intensityType && { intensityType: data.intensityType }),
-      ...(data.tempo && { tempo: data.tempo }),
-      ...(data.restSeconds && { restSeconds: data.restSeconds }),
-      ...(trainingVolume !== undefined && { trainingVolume }),
-      ...(data.userComments && { userComments: data.userComments }),
-      ...(data.coachFeedback && { coachFeedback: data.coachFeedback }),
-    },
-  });
-
-  // If exercise changed, update usage metrics for the new exercise
-  if (data.exerciseId && data.exerciseId !== existing.exerciseId) {
-    await prisma.exercises.update({
-      where: { id: data.exerciseId },
-      data: { usageCount: { increment: 1 }, lastUsed: new Date() },
-    });
-  }
-
-  if (updated.sessionId) await recomputeSessionTotals(updated.sessionId);
-
-  return updated;
 }
 
 /**
@@ -942,10 +763,10 @@ export async function getWorkoutSessions(
         include: {
           exercises: true,
         },
-        orderBy: { order: 'asc' },
+        orderBy: [{ createdAt: 'asc' }, { setNumber: 'asc' }],
       },
     },
-    orderBy: { date: 'desc' },
+    orderBy: [{ date: 'desc' }, { startTime: 'desc' }],
     skip: offset,
     take: limit,
   });
@@ -1029,9 +850,23 @@ export async function getWorkoutSession(
  */
 export async function createWorkoutSession(
   userId: string | null,
-  data: WorkoutSessionFormData & { athleteInvitationId?: string; athleteInvitationEmail?: string },
+  data: WorkoutSessionFormData & {
+    id?: string;
+    assessmentId?: string;
+    athleteInvitationId?: string;
+    athleteInvitationEmail?: string;
+  },
   coachId?: string
 ): Promise<WorkoutSession> {
+  if (data.id) {
+    const already = await prisma.workout_sessions.findUnique({ where: { id: data.id } });
+    if (already && already.userId === userId) return already;
+    if (already) throw new Error('This session could not be created');
+  }
+  // Only an assessment of the same person can be linked
+  const assessment = data.assessmentId && userId
+    ? await prisma.assessments.findFirst({ where: { id: data.assessmentId, clientId: userId }, select: { id: true } })
+    : null;
   const startTime = localDateTimeToUtc(data.date, data.startTime, data.timezoneOffset);
   const endTime = data.endTime ? localDateTimeToUtc(data.date, data.endTime, data.timezoneOffset) : null;
 
@@ -1042,8 +877,9 @@ export async function createWorkoutSession(
 
   return prisma.workout_sessions.create({
     data: {
-      id: crypto.randomUUID(),
+      id: data.id ?? crypto.randomUUID(),
       userId,
+      assessmentId: assessment?.id ?? null,
       athleteInvitationId: data.athleteInvitationId ?? null,
       athleteInvitationEmail: data.athleteInvitationEmail ?? null,
       coachId: coachId ?? null,
@@ -1056,53 +892,6 @@ export async function createWorkoutSession(
       ...(data.location !== undefined && { location: data.location }),
       isTemplate: data.isTemplate || false,
       updatedAt: new Date(),
-    },
-  });
-}
-
-/**
- * Update a workout session
- */
-export async function updateWorkoutSession(
-  id: string,
-  userId: string,
-  data: Partial<WorkoutSessionFormData>
-): Promise<WorkoutSession | null> {
-  const existing = await prisma.workout_sessions.findFirst({
-    where: { id, userId },
-  });
-
-  if (!existing) {
-    return null;
-  }
-
-  let startTime = existing.startTime;
-  let endTime = existing.endTime;
-  let duration = existing.duration;
-
-  if (data.date && data.startTime) {
-    startTime = localDateTimeToUtc(data.date, data.startTime, data.timezoneOffset);
-  }
-
-  if (data.date && data.endTime) {
-    endTime = localDateTimeToUtc(data.date, data.endTime, data.timezoneOffset);
-  }
-
-  if (startTime && endTime) {
-    duration = Math.floor((endTime.getTime() - startTime.getTime()) / 1000);
-  }
-
-  return prisma.workout_sessions.update({
-    where: { id },
-    data: {
-      ...(data.date && { date: new Date(data.date) }),
-      ...(startTime && { startTime }),
-      ...(endTime && { endTime }),
-      ...(duration !== undefined && { duration }),
-      ...(data.title && { title: data.title }),
-      ...(data.notes && { notes: data.notes }),
-      ...(data.location && { location: data.location }),
-      ...(data.isTemplate !== undefined && { isTemplate: data.isTemplate }),
     },
   });
 }
@@ -1123,35 +912,74 @@ export async function completeWorkoutSession(
     return null;
   }
 
-  const endTimeToUse = endTime || new Date();
-  const duration = Math.floor((endTimeToUse.getTime() - session.startTime.getTime()) / 1000);
+  // Finishing twice (a phone that sends it again) changes nothing
+  if (session.isComplete) return session;
 
-  // Totals come from the sets linked to this session; older sessions logged
-  // before sets were linked fall back to that day's sets
-  const linked = await prisma.workout_log_entries.findMany({
+  // Older sessions were logged before sets were linked to them: take that day's loose sets
+  const linked = await prisma.workout_log_entries.count({ where: { sessionId: id } });
+  if (linked === 0) {
+    await prisma.workout_log_entries.updateMany({
+      where: { userId, date: session.date, sessionId: null },
+      data: { sessionId: id },
+    });
+  }
+  await recomputeSessionTotals(id);
+
+  // A workout left open ends with its last set, not two days later
+  const last = await prisma.workout_log_entries.findFirst({
     where: { sessionId: id },
+    orderBy: { createdAt: 'desc' },
+    select: { createdAt: true },
   });
-  const entries = linked.length > 0
-    ? linked
-    : await prisma.workout_log_entries.findMany({
-        where: { userId, date: session.date, sessionId: null },
-      });
-
-  const totalVolume = entries.reduce((sum, entry) => sum + (entry.trainingVolume || 0), 0);
-  const totalSets = entries.length;
-  const totalReps = entries.reduce((sum, entry) => sum + entry.reps, 0);
+  const asked = endTime ?? new Date();
+  const forgotten = last !== null && asked.getTime() - last.createdAt.getTime() > 3 * 60 * 60 * 1000;
+  const end = forgotten ? new Date(Math.max(last.createdAt.getTime(), session.startTime.getTime())) : asked;
 
   return prisma.workout_sessions.update({
     where: { id },
     data: {
-      endTime: endTimeToUse,
-      duration,
+      endTime: end,
+      duration: Math.max(0, Math.floor((end.getTime() - session.startTime.getTime()) / 1000)),
       isComplete: true,
-      totalVolume,
-      totalSets,
-      totalReps,
+      updatedAt: new Date(),
     },
   });
+}
+
+/** Rename, annotate or move a workout. Null when it is not theirs. */
+export async function changeWorkoutSession(
+  userId: string,
+  { id, date, minutes, assessmentId, ...fields }: UpdateWorkoutSessionInput
+): Promise<WorkoutSession | null> {
+  const session = await prisma.workout_sessions.findFirst({ where: { id, userId } });
+  if (!session) return null;
+  // Only an assessment of the same person can be linked
+  const assessment = assessmentId
+    ? await prisma.assessments.findFirst({ where: { id: assessmentId, clientId: userId }, select: { id: true } })
+    : null;
+
+  // Moving it keeps the time of day
+  const days = date ? new Date(date).getTime() - session.date.getTime() : 0;
+  const startTime = new Date(session.startTime.getTime() + days);
+  const duration = minutes ? minutes * 60 : session.duration;
+  const [changed] = await prisma.$transaction([
+    prisma.workout_sessions.update({
+      where: { id },
+      data: {
+        ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
+        ...(date && { date: new Date(date) }),
+        ...(assessment && { assessmentId: assessment.id }),
+        startTime,
+        duration,
+        ...(session.endTime && { endTime: new Date(startTime.getTime() + (duration ?? 0) * 1000) }),
+        updatedAt: new Date(),
+      },
+    }),
+    ...(date
+      ? [prisma.workout_log_entries.updateMany({ where: { sessionId: id }, data: { date: new Date(date) } })]
+      : []),
+  ]);
+  return changed;
 }
 
 // ============================================================================
@@ -1241,14 +1069,11 @@ export async function addCoachFeedback(
   coachId: string,
   feedback: string
 ): Promise<WorkoutLogEntry | null> {
+  const mine = await prisma.workout_log_entries.findFirst({ where: { id: entryId, coachId }, select: { id: true } });
+  if (!mine) return null;
   return prisma.workout_log_entries.update({
-    where: {
-      id: entryId,
-      coachId, // Ensure coach owns this entry
-    },
-    data: {
-      coachFeedback: feedback,
-    },
+    where: { id: entryId },
+    data: { coachFeedback: feedback, updatedAt: new Date() },
   });
 }
 
@@ -1444,6 +1269,20 @@ export async function getWorkoutTemplateById(id: string) {
   });
 }
 
+/** One exercise of a template as the table stores it; its place in the list is its order. */
+const templateExercise = (exercise: any, index: number) => ({
+  id: crypto.randomUUID(),
+  exerciseId: exercise.exerciseId as string,
+  order: index + 1,
+  sets: exercise.sets as number,
+  reps: exercise.reps as string,
+  weight: exercise.weight ?? null,
+  restTime: exercise.restTime ?? null,
+  notes: exercise.notes ?? null,
+  isSuperset: exercise.isSuperset ?? false,
+  supersetGroup: exercise.supersetGroup ?? null,
+});
+
 /**
  * Create workout template
  */
@@ -1466,17 +1305,7 @@ export async function createWorkoutTemplate(data: any) {
         connect: { id: data.createdBy }
       },
       workout_template_exercises: {
-        create: data.exercises?.map((exercise: any) => ({
-          exerciseId: exercise.exerciseId,
-          order: exercise.order,
-          sets: exercise.sets,
-          reps: exercise.reps,
-          weight: exercise.weight,
-          restTime: exercise.restTime,
-          notes: exercise.notes,
-          isSuperset: exercise.isSuperset || false,
-          supersetGroup: exercise.supersetGroup
-        })) || []
+        create: data.exercises?.map(templateExercise) || []
       }
     },
     include: {
@@ -1489,20 +1318,34 @@ export async function createWorkoutTemplate(data: any) {
  * Update workout template
  */
 export async function updateWorkoutTemplate(id: string, data: any) {
-  return prisma.workout_templates.update({
-    where: { id },
-    data: {
-      ...(data.name && { name: data.name }),
-      ...(data.description && { description: data.description }),
-      ...(data.category && { category: data.category }),
-      ...(data.difficulty && { difficulty: data.difficulty }),
-      ...(data.duration && { duration: data.duration }),
-      ...(data.equipment && { equipment: data.equipment }),
-      ...(data.isPublic !== undefined && { isPublic: data.isPublic }),
-      ...(data.price !== undefined && { price: data.price }),
-      ...(data.tags && { tags: data.tags })
-    }
-  });
+  const exercises = data.exercises as { exerciseId: string }[] | undefined;
+  const [updated] = await prisma.$transaction([
+    prisma.workout_templates.update({
+      where: { id },
+      data: {
+        ...(data.name && { name: data.name }),
+        ...(data.description !== undefined && { description: data.description }),
+        ...(data.category && { category: data.category }),
+        ...(data.difficulty && { difficulty: data.difficulty }),
+        ...(data.duration && { duration: data.duration }),
+        ...(data.equipment && { equipment: data.equipment }),
+        ...(data.isPublic !== undefined && { isPublic: data.isPublic }),
+        ...(data.price !== undefined && { price: data.price }),
+        ...(data.tags && { tags: data.tags }),
+        updatedAt: new Date(),
+      },
+    }),
+    // A new list of exercises replaces the old one
+    ...(exercises
+      ? [
+          prisma.workout_template_exercises.deleteMany({ where: { templateId: id } }),
+          prisma.workout_template_exercises.createMany({
+            data: exercises.map((e, i) => ({ ...templateExercise(e, i), templateId: id })),
+          }),
+        ]
+      : []),
+  ]);
+  return updated;
 }
 
 /**
@@ -3300,73 +3143,4 @@ export async function finalise_session_with_gamification(
     experience_points: xp_breakdown,
     achievements_earned: new_achievements
   };
-}
-
-// ============================================================================
-// PERSONAL RECORDS DETECTION
-// ============================================================================
-
-/**
- * Check if a workout entry is a personal record for weight
- * @param userId - User ID
- * @param exerciseId - Exercise ID
- * @param weight - Weight lifted (numeric value)
- * @param reps - Number of reps
- * @param unit - 'KG' or 'LB'
- * @returns true if this is a PR, false otherwise
- */
-async function check_personal_record(
-  userId: string,
-  exerciseId: string,
-  weight: number,
-  reps: number,
-  unit: string
-): Promise<boolean> {
-  if (weight <= 0) return false; // bodyweight sets have no weight record
-
-  const in_kg = (value: number, from: string) => (from === 'LB' ? value * 0.45359237 : value);
-  const previous_sets = await prisma.workout_log_entries.findMany({
-    where: { userId, exerciseId, reps: { gte: reps } },
-    select: { weight: true, unit: true }
-  });
-
-  // Heaviest set for the same or more reps; sets may have been logged in either unit
-  return previous_sets.every(
-    (set) => in_kg(weight, unit) > in_kg(calculateAverageWeight(set.weight), set.unit)
-  );
-}
-
-/**
- * Check if a workout entry is a volume record
- * @param userId - User ID
- * @param exerciseId - Exercise ID
- * @param volume - Training volume (weight × reps)
- * @returns true if this is a volume PR, false otherwise
- */
-async function check_volume_record(
-  userId: string,
-  exerciseId: string,
-  volume: number
-): Promise<boolean> {
-  // Find the highest training volume for this exercise
-  const previous_best = await prisma.workout_log_entries.findFirst({
-    where: {
-      userId,
-      exerciseId
-    },
-    orderBy: {
-      trainingVolume: 'desc'
-    },
-    select: {
-      trainingVolume: true
-    }
-  });
-
-  if (!previous_best || !previous_best.trainingVolume) {
-    // First time doing this exercise - it's a volume PR!
-    return true;
-  }
-
-  // Is current volume higher than previous best?
-  return volume > previous_best.trainingVolume;
 }

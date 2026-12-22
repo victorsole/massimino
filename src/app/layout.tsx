@@ -4,6 +4,7 @@ import './globals.css'
 import type { Metadata } from 'next'
 import Layout from '@/components/layout/Layout'
 import SessionProvider from '@/components/providers/SessionProvider'
+import { WorkoutKeeper } from '@/components/workout-log/workout_keeper'
 import Script from 'next/script'
 import { Inter, Inter_Tight } from 'next/font/google'
 import { ConsentGatedScripts } from '@/components/layout/consent_gated_scripts'
@@ -99,6 +100,7 @@ export default function RootLayout({
           <Layout>
             {children}
           </Layout>
+          <WorkoutKeeper />
         </SessionProvider>
         {/* Service worker: production only. In development the chunk URLs are not hashed,
             so a caching worker serves stale scripts and breaks hydration; there we remove
@@ -110,9 +112,10 @@ export default function RootLayout({
             __html: process.env.NODE_ENV === 'production'
               ? `
               if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js');
-                });
+                // This script often runs after the load event, and then the event never comes
+                var register = function() { navigator.serviceWorker.register('/sw.js'); };
+                if (document.readyState === 'complete') register();
+                else window.addEventListener('load', register);
               }
             `
               : `

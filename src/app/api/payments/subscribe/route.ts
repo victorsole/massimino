@@ -9,6 +9,7 @@ import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { ownUrl } from '@/lib/own_url';
 import { isBlocked } from '@/services/safety/blocks';
+import { RUNNING } from '@/services/payments/my_plans';
 import { createSubscriptionCheckout } from '@/core/integrations/stripe';
 
 // ============================================================================
@@ -63,9 +64,10 @@ export async function POST(request: NextRequest) {
     // Paying twice for the same plan would start a second Stripe subscription
     const current = await prisma.trainer_subscription_active.findUnique({
       where: { subscriptionId_clientId: { subscriptionId, clientId: session.user.id } },
-      select: { status: true },
+      select: { status: true, endDate: true },
     });
-    if (current?.status === 'ACTIVE') {
+    const running = RUNNING.some((status) => status === current?.status);
+    if (running && !(current?.endDate && current.endDate < new Date())) {
       return NextResponse.json({ error: 'You already have this plan' }, { status: 409 });
     }
 

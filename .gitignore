@@ -59,3 +59,6 @@ public/uploads/credentials/
 
 # Mockups (design prototypes, not production code)
 mockups/
+
+# Written by Next.js, different for development and build
+next-env.d.ts

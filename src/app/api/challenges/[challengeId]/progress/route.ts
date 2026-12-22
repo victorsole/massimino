@@ -13,10 +13,8 @@ import crypto from 'crypto';
 // GET - Fetch challenge progress for participant
 // ============================================================================
 
-export async function GET(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function GET(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 
@@ -99,10 +97,8 @@ export async function GET(
 // POST - Update challenge progress
 // ============================================================================
 
-export async function POST(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function POST(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 

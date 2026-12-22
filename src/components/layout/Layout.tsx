@@ -7,6 +7,7 @@ import Header from './Header';
 import Footer from './Footer';
 import DynamicBackground from './dynamic_background';
 import { CookieConsent } from '@/components/ui/cookie_consent';
+import { MenuButton } from './menu_button';
 import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 
@@ -100,35 +101,13 @@ export default function Layout({ children }: LayoutProps) {
         ) : (
           <Header user={session?.user || undefined} sessionLoading={status === 'loading' && !!pathname && !isPublicRoute(pathname)} />
         )}
-        <main className={shell ? 'flex-1 p-4 sm:p-5 md:p-6 lg:p-8' : 'flex-1'}>
+        <main className={shell ? 'flex-1 p-4 pb-24 sm:p-5 sm:pb-24 md:p-6 lg:p-8' : 'flex-1'}>
           {children}
         </main>
         {shell ? null : <Footer />}
       </div>
 
-      {/* Mobile FAB (app shell only) */}
-      {shell ? (
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="fixed bottom-5 right-5 w-14 h-14 rounded-full bg-[#2b5069] text-white shadow-lg shadow-[#2b5069]/25 z-[60] flex items-center justify-center md:hidden hover:bg-[#1e3a4d] active:scale-95 transition-all"
-          aria-label="Toggle menu"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            {sidebarOpen ? (
-              <>
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </>
-            ) : (
-              <>
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </>
-            )}
-          </svg>
-        </button>
-      ) : null}
+      {shell && <MenuButton open={sidebarOpen} onToggle={() => setSidebarOpen(!sidebarOpen)} />}
 
       <CookieConsent />
     </div>

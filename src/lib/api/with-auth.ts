@@ -45,14 +45,13 @@ type Handler<P> = (
 export function withAuth<P = Record<string, string>>(
   handler: Handler<P>
 ) {
-  // Next.js App Router always passes the route context object (with params) as
-  // the second argument; no default is required.
-  return async (req: NextRequest, routeCtx: RouteContext<P>) => {
+  // Next.js passes the params as a promise; handlers get them resolved.
+  return async (req: NextRequest, routeCtx: { params: Promise<P> }) => {
     const session = await getServerSession(authOptions)
     if (!session?.user?.id) {
       return fail('AUTH_REQUIRED', 'Authentication required', 401)
     }
-    return handler({ session: session as AuthContext['session'] }, req, routeCtx)
+    return handler({ session: session as AuthContext['session'] }, req, { params: await routeCtx.params })
   }
 }
 

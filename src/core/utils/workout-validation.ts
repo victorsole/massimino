@@ -4,11 +4,16 @@
  */
 
 import { z } from 'zod';
+import { forUpdate } from '@/lib/validation/input';
 import { SetType, WeightUnit, IntensityType } from '@prisma/client';
 
 // ============================================================================
 // BASE SCHEMAS
 // ============================================================================
+
+/** An id from the database. The tables use both UUIDs and CUIDs, so only its length is checked. */
+const idSchema = z.string().min(1).max(64);
+const exerciseIdSchema = z.string().min(1, 'Exercise is required').max(110, 'The name of an exercise can have up to 100 characters');
 
 /**
  * Date string validation (YYYY-MM-DD format)
@@ -96,9 +101,12 @@ const setTypeWithRegularSchema = z.union([
  * Base workout log entry schema
  */
 export const workoutLogEntryBaseSchema = z.object({
-  sessionId: z.string().optional(), // Allow cuid or uuid
+  // Chosen by the app, so a set sent twice after losing the connection is saved once
+  id: z.guid().optional(),
+  sessionId: idSchema.optional(),
   date: dateStringSchema,
-  exerciseId: z.string().min(1, 'Exercise is required'),
+  // An id of the library, or "name:Tandem stance hold" for one that is not in it
+  exerciseId: exerciseIdSchema,
   setNumber: z.number().int().positive('Set number must be a positive integer'),
   setType: setTypeWithRegularSchema,
   reps: z.number().int().positive('Reps must be a positive integer'),
@@ -111,9 +119,12 @@ export const workoutLogEntryBaseSchema = z.object({
   restSeconds: z.number().int().min(0, 'Rest time must be non-negative').optional(),
   userComments: z.string().max(500, 'Comments must be less than 500 characters').optional(),
   coachFeedback: z.string().max(1000, 'Coach feedback must be less than 1000 characters').optional(),
-  // Additional fields from UI
-  actualRPE: z.number().min(1).max(10).optional(),
-  formQuality: z.union([z.string(), z.number()]).optional(), // Accept both string and number
+  // Effort from 1 to 10 and technique from 1 to 5
+  actualRPE: z.number().int().min(1).max(10).optional(),
+  formQuality: z.number().int().min(1).max(5).optional(),
+  // Timed sets: a plank, a run
+  seconds: z.number().int().min(1).max(86400).optional(),
+  isWarmup: z.boolean().optional(),
 });
 
 /**
@@ -122,17 +133,25 @@ export const workoutLogEntryBaseSchema = z.object({
 export const createWorkoutLogEntrySchema = workoutLogEntryBaseSchema;
 
 /**
- * Update workout log entry schema (all fields optional)
+ * Update workout log entry schema (all fields optional; null empties the ones a person can clear)
  */
-export const updateWorkoutLogEntrySchema = workoutLogEntryBaseSchema.partial();
+export const updateWorkoutLogEntrySchema = workoutLogEntryBaseSchema.partial().extend({
+  intensity: z.string().nullable().optional(),
+  tempo: z.string().nullable().optional(),
+  restSeconds: z.number().int().min(0).nullable().optional(),
+  userComments: z.string().max(500, 'Comments must be less than 500 characters').nullable().optional(),
+  actualRPE: z.number().int().min(1).max(10).nullable().optional(),
+  formQuality: z.number().int().min(1).max(5).nullable().optional(),
+  seconds: z.number().int().min(1).max(86400).nullable().optional(),
+});
 
 /**
  * Workout log entry with calculated fields
  */
 export const workoutLogEntrySchema = workoutLogEntryBaseSchema.extend({
-  id: z.string().cuid(),
-  userId: z.string().cuid(),
-  coachId: z.string().cuid().optional(),
+  id: idSchema,
+  userId: idSchema,
+  coachId: idSchema.optional(),
   order: z.string(),
   trainingVolume: z.number().nonnegative().optional(),
   duration: durationStringSchema.optional(),
@@ -171,7 +190,7 @@ export const createExerciseSchema = z.object({
 /**
  * Update exercise schema
  */
-export const updateExerciseSchema = createExerciseSchema.partial().extend({
+export const updateExerciseSchema = forUpdate(createExerciseSchema).extend({
   isActive: z.boolean().optional(),
 });
 
@@ -179,7 +198,7 @@ export const updateExerciseSchema = createExerciseSchema.partial().extend({
  * Exercise with all fields
  */
 export const exerciseSchema = createExerciseSchema.extend({
-  id: z.string().cuid(),
+  id: idSchema,
   isActive: z.boolean(),
   usageCount: z.number().int().nonnegative(),
   lastUsed: z.date().optional(),
@@ -195,6 +214,8 @@ export const exerciseSchema = createExerciseSchema.extend({
  * Create workout session schema
  */
 export const createWorkoutSessionSchema = z.object({
+  // Chosen by the app, so a session started without a connection is created once
+  id: z.guid().optional(),
   date: dateStringSchema,
   title: z.string().max(100, 'Title must be less than 100 characters').optional(),
   notes: z.string().max(1000, 'Notes must be less than 1000 characters').optional(),
@@ -203,21 +224,31 @@ export const createWorkoutSessionSchema = z.object({
   endTime: timeStringSchema.optional(),
   // Browser's getTimezoneOffset() so wall-clock times can be stored as true UTC
   timezoneOffset: z.number().int().min(-840).max(840).optional(),
+  assessmentId: idSchema.optional(),
   isTemplate: z.boolean().default(false),
 });
 
 /**
  * Update workout session schema
  */
-export const updateWorkoutSessionSchema = createWorkoutSessionSchema.partial();
+export const updateWorkoutSessionSchema = z.object({
+  id: idSchema,
+  title: z.string().trim().max(100, 'The title can have up to 100 characters').nullable().optional(),
+  // Moving a workout to another day takes its sets along
+  date: dateStringSchema.optional(),
+  minutes: z.number().int().min(1).max(1440).optional(),
+  sessionNotes: z.string().trim().max(1000, 'The note can have up to 1000 characters').nullable().optional(),
+  effortLevel: z.number().int().min(1).max(10).nullable().optional(),
+  assessmentId: idSchema.optional(),
+});
 
 /**
  * Workout session with all fields
  */
 export const workoutSessionSchema = createWorkoutSessionSchema.extend({
-  id: z.string().cuid(),
-  userId: z.string().cuid(),
-  coachId: z.string().cuid().optional(),
+  id: idSchema,
+  userId: idSchema,
+  coachId: idSchema.optional(),
   startTime: z.date(),
   endTime: z.date().optional(),
   duration: z.number().int().nonnegative().optional(),
@@ -253,10 +284,10 @@ export const dateRangeSchema = z.object({
  */
 export const workoutFilterOptionsSchema = z.object({
   dateRange: dateRangeSchema.optional(),
-  exercises: z.array(z.string().cuid()).optional(),
+  exercises: z.array(idSchema).optional(),
   setTypes: z.array(setTypeSchema).optional(),
-  coachId: z.string().cuid().optional(),
-  userId: z.string().cuid().optional(),
+  coachId: idSchema.optional(),
+  userId: idSchema.optional(),
 });
 
 /**
@@ -283,7 +314,7 @@ export const paginationSchema = z.object({
  * Create multiple workout entries request
  */
 export const createWorkoutEntriesRequestSchema = z.object({
-  sessionId: z.string().uuid().optional(),
+  sessionId: z.guid().optional(),
   entries: z.array(createWorkoutLogEntrySchema).min(1, 'At least one entry is required'),
 });
 
@@ -291,7 +322,7 @@ export const createWorkoutEntriesRequestSchema = z.object({
  * Update workout entry request
  */
 export const updateWorkoutEntryRequestSchema = z.object({
-  id: z.string().cuid(),
+  id: idSchema,
   data: updateWorkoutLogEntrySchema,
 });
 
@@ -299,14 +330,13 @@ export const updateWorkoutEntryRequestSchema = z.object({
  * Delete workout entry request
  */
 export const deleteWorkoutEntryRequestSchema = z.object({
-  id: z.string().cuid(),
+  id: idSchema,
 });
 
 /**
  * Add coach feedback request
  */
 export const addCoachFeedbackRequestSchema = z.object({
-  entryId: z.string().cuid(),
   feedback: z.string().min(1, 'Feedback is required').max(1000, 'Feedback must be less than 1000 characters'),
 });
 
@@ -367,7 +397,7 @@ export const workoutStatsResponseSchema = z.object({
   totalReps: z.number().int().nonnegative(),
   averageWorkoutDuration: z.number().nonnegative(),
   mostUsedExercises: z.array(z.object({
-    exerciseId: z.string().cuid(),
+    exerciseId: idSchema,
     count: z.number().int().positive(),
     name: z.string(),
   })),
@@ -387,7 +417,7 @@ export const workoutStatsResponseSchema = z.object({
 export const validateWeightString = (weight: string): number[] => {
   const result = weightStringSchema.safeParse(weight);
   if (!result.success) {
-    throw new Error(result.error.errors[0]?.message ?? 'Invalid weight');
+    throw new Error(result.error.issues[0]?.message ?? 'Invalid weight');
   }
   
   return weight
@@ -403,7 +433,7 @@ export const validateWeightString = (weight: string): number[] => {
 export const validateIntensityString = (intensity: string): { value: number; type: 'percentage' | 'rpe' } => {
   const result = intensityStringSchema.safeParse(intensity);
   if (!result.success) {
-    throw new Error(result.error.errors[0]?.message ?? 'Invalid intensity');
+    throw new Error(result.error.issues[0]?.message ?? 'Invalid intensity');
   }
   
   // Check if it's a percentage
@@ -423,7 +453,7 @@ export const validateIntensityString = (intensity: string): { value: number; typ
 export const validateTempoString = (tempo: string): { eccentric: number; pause1: number; concentric: number; pause2: number } => {
   const result = tempoStringSchema.safeParse(tempo);
   if (!result.success) {
-    throw new Error(result.error.errors[0]?.message ?? 'Invalid tempo');
+    throw new Error(result.error.issues[0]?.message ?? 'Invalid tempo');
   }
   
   const [eccentric, pause1, concentric, pause2] = tempo.split('-').map(Number) as [number, number, number, number];
@@ -436,7 +466,7 @@ export const validateTempoString = (tempo: string): { eccentric: number; pause1:
 export const validateDateString = (date: string): Date => {
   const result = dateStringSchema.safeParse(date);
   if (!result.success) {
-    throw new Error(result.error.errors[0]?.message ?? 'Invalid date');
+    throw new Error(result.error.issues[0]?.message ?? 'Invalid date');
   }
   
   return new Date(date);
@@ -448,7 +478,7 @@ export const validateDateString = (date: string): Date => {
 export const validateTimeString = (time: string): Date => {
   const result = timeStringSchema.safeParse(time);
   if (!result.success) {
-    throw new Error(result.error.errors[0]?.message ?? 'Invalid time');
+    throw new Error(result.error.issues[0]?.message ?? 'Invalid time');
   }
   
   return new Date(`2000-01-01T${time}`);
@@ -490,7 +520,7 @@ export type WorkoutStatsResponse = z.infer<typeof workoutStatsResponseSchema>;
  * Workout template exercise schema
  */
 export const workoutTemplateExerciseSchema = z.object({
-  exerciseId: z.string().cuid('Invalid exercise ID'),
+  exerciseId: exerciseIdSchema,
   order: z.number().int().positive('Order must be positive'),
   sets: z.number().int().positive('Sets must be positive'),
   reps: z.string().min(1, 'Reps is required'),
@@ -498,7 +528,7 @@ export const workoutTemplateExerciseSchema = z.object({
   restTime: z.string().optional(),
   notes: z.string().max(200, 'Notes must be less than 200 characters').optional(),
   isSuperset: z.boolean().default(false),
-  supersetGroup: z.string().optional()
+  supersetGroup: z.string().max(20).optional()
 });
 
 /**
@@ -521,7 +551,7 @@ export const createWorkoutTemplateSchema = z.object({
 /**
  * Update workout template schema
  */
-export const updateWorkoutTemplateSchema = createWorkoutTemplateSchema.partial().omit({ exercises: true });
+export const updateWorkoutTemplateSchema = forUpdate(createWorkoutTemplateSchema);
 
 /**
  * Rate template schema
@@ -564,7 +594,7 @@ export const createTrainingProgramSchema = z.object({
 /**
  * Update training program schema
  */
-export const updateTrainingProgramSchema = createTrainingProgramSchema.partial().omit({ weeks: true });
+export const updateTrainingProgramSchema = forUpdate(createTrainingProgramSchema).omit({ weeks: true });
 
 /**
  * Rate program schema
@@ -602,7 +632,7 @@ export const createExerciseVariationSchema = z.object({
 /**
  * Update exercise variation schema
  */
-export const updateExerciseVariationSchema = createExerciseVariationSchema.partial().extend({
+export const updateExerciseVariationSchema = forUpdate(createExerciseVariationSchema).extend({
   isActive: z.boolean().optional()
 });
 
@@ -615,7 +645,7 @@ export const updateExerciseVariationSchema = createExerciseVariationSchema.parti
  */
 export const addProgressMetricSchema = z.object({
   metricType: z.string().min(1, 'Metric type is required'),
-  value: z.number({ invalid_type_error: 'Value must be a number' }),
+  value: z.number('Value must be a number'),
   unit: z.string().max(20, 'Unit must be less than 20 characters').optional(),
   bodyPart: z.string().max(50, 'Body part must be less than 50 characters').optional(),
   notes: z.string().max(500, 'Notes must be less than 500 characters').optional(),
@@ -627,9 +657,9 @@ export const addProgressMetricSchema = z.object({
  * Add personal record schema
  */
 export const addPersonalRecordSchema = z.object({
-  exerciseId: z.string().cuid('Invalid exercise ID'),
+  exerciseId: idSchema,
   recordType: z.string().min(1, 'Record type is required'),
-  value: z.number({ invalid_type_error: 'Value must be a number' }),
+  value: z.number('Value must be a number'),
   unit: z.string().min(1, 'Unit is required'),
   reps: z.number().int().positive('Reps must be positive').optional(),
   notes: z.string().max(500, 'Notes must be less than 500 characters').optional(),
@@ -652,7 +682,7 @@ export const enhancedCreateExerciseSchema = createExerciseSchema.extend({
 /**
  * Enhanced update exercise schema
  */
-export const enhancedUpdateExerciseSchema = enhancedCreateExerciseSchema.partial().extend({
+export const enhancedUpdateExerciseSchema = forUpdate(enhancedCreateExerciseSchema).extend({
   isActive: z.boolean().optional()
 });
 

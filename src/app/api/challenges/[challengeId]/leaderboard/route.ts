@@ -13,10 +13,8 @@ import crypto from 'crypto';
 // GET - Fetch challenge leaderboard
 // ============================================================================
 
-export async function GET(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function GET(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     const { challengeId } = params;
@@ -151,10 +149,8 @@ export async function GET(
 // POST - Update leaderboard entry (admin/creator only)
 // ============================================================================
 
-export async function POST(
-  request: Request,
-  { params }: { params: { challengeId: string } }
-) {
+export async function POST(request: Request, props: { params: Promise<{ challengeId: string }> }) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
 
