@@ -86,6 +86,27 @@ async function getTrainerProfiles(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
+/** The programmes anyone may read, at the address their own page names as the right one */
+async function getProgrammes(): Promise<MetadataRoute.Sitemap> {
+  try {
+    const programmes = await prisma.program_templates.findMany({
+      where: { isActive: true, isPublic: true },
+      select: { id: true, updatedAt: true },
+      orderBy: { name: 'asc' },
+      take: 5000,
+    })
+    return programmes.map((programme) => ({
+      url: `${BASE_URL}/workout-log/programs/${programme.id}`,
+      lastModified: programme.updatedAt,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    }))
+  } catch (error) {
+    console.warn('Sitemap: could not load programmes', error)
+    return []
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const exercisesLastModified = await getExercisesLastModified()
 
@@ -99,5 +120,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   })
 
-  return [...staticEntries, ...(await getTrainerProfiles())]
+  const [programmes, trainers] = await Promise.all([getProgrammes(), getTrainerProfiles()])
+  return [...staticEntries, ...programmes, ...trainers]
 }
