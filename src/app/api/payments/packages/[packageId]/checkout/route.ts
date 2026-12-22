@@ -8,6 +8,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { ownUrl } from '@/lib/own_url';
+import { isBlocked } from '@/services/safety/blocks';
 import { createCheckoutSession } from '@/core/integrations/stripe';
 
 // ============================================================================
@@ -46,6 +47,9 @@ export async function POST(
       return NextResponse.json({ error: 'Package is not active' }, { status: 400 });
     }
 
+    if (await isBlocked(session.user.id, pkg.trainerId)) {
+      return NextResponse.json({ error: 'This trainer is not available' }, { status: 404 });
+    }
     if (pkg.trainerId === session.user.id) {
       return NextResponse.json({ error: 'This is your own package' }, { status: 400 });
     }

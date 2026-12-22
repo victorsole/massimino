@@ -4,6 +4,7 @@ import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { nanoid } from 'nanoid';
 import { canMessage } from '@/services/messaging/can_message';
+import { isBlocked } from '@/services/safety/blocks';
 import { sendEmail } from '@/services/email/email_service';
 
 const MAX_MESSAGE_LENGTH = 1000;
@@ -125,13 +126,13 @@ export async function POST(
     });
 
     // The other person may have turned messages off since the room was opened.
-    // Whoever wrote to you first can always be answered.
+    // Whoever wrote to you first can always be answered, unless one of you blocked the other.
     if (otherParticipant && !(await canMessage(session.user.id, otherParticipant.userId))) {
       const theyWrote = await prisma.chat_messages.findFirst({
         where: { roomId, senderId: otherParticipant.userId, deletedAt: null },
         select: { id: true },
       });
-      if (!theyWrote) {
+      if (!theyWrote || (await isBlocked(session.user.id, otherParticipant.userId))) {
         return NextResponse.json({ error: 'This person does not accept messages from you' }, { status: 403 });
       }
     }

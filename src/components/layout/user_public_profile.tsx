@@ -14,6 +14,7 @@ import {
   Instagram, Music, Youtube, Facebook, Linkedin
 } from 'lucide-react'
 import Link from 'next/link'
+import { ReportOrBlock } from '@/components/safety/report_or_block'
 
 // Types
 interface PublicUserProfile {
@@ -517,6 +518,10 @@ export function UserPublicProfile({
                 </Button>
               )}
             </div>
+          )}
+
+          {!compact && !previewAs && session?.user?.id && session.user.id !== profile.id && (
+            <ReportOrBlock userId={profile.id} name={profile.name} onBlocked={() => window.location.assign('/massiminos')} />
           )}
 
           {/* Services: Tip Jar (85/15 split) */}

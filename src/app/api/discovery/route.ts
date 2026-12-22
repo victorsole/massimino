@@ -9,6 +9,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core/auth/config'
 import { prisma } from '@/core/database/client'
 import { effectiveVisibility } from '@/lib/profile_visibility'
+import { blockedIds } from '@/services/safety/blocks'
 
 // Owns the seeded programmes; not a person to discover
 const SYSTEM_ACCOUNT_NAME = 'Massimino System'
@@ -40,7 +41,8 @@ export async function GET(request: NextRequest) {
     // 3. Build where clause - show all active users
     // Users can opt-out by setting profileVisibility to PRIVATE
     const where: any = {
-      status: 'ACTIVE'
+      status: 'ACTIVE',
+      id: { notIn: [...(await blockedIds(session.user.id))] }
       // Removed enableDiscovery requirement - show all active users by default
       // Privacy is controlled by profileVisibility filter in step 5
     }

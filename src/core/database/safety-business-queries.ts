@@ -540,7 +540,7 @@ export async function getModerationStatistics(timeframe: 'day' | 'week' | 'month
 export async function createSafetyReport(data: {
   reporterId: string;
   reportedUserId: string;
-  violationType: ViolationTypeType;
+  violationType: Prisma.safety_reportsUncheckedCreateInput['violationType'];
   description: string;
   evidence?: any;
   contentId?: string;
@@ -564,12 +564,8 @@ export async function getPendingSafetyReports(params: {
   priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   limit?: number;
   offset?: number;
-}): Promise<Array<SafetyReport & {
-  reporter: { name: string | null; role: UserRoleType };
-  reportedUser: { name: string | null; role: UserRoleType; reputationScore: number };
-}>> {
-  // @ts-expect-error Prisma type mismatch with local types
-  return prisma.safety_reports.findMany({
+}) {
+  const reports = await prisma.safety_reports.findMany({
     where: {
       status: { in: ['PENDING', 'INVESTIGATING'] },
       ...(params.priority && { priority: params.priority }),
@@ -579,16 +575,22 @@ export async function getPendingSafetyReports(params: {
         select: { name: true, role: true },
       },
       users_safety_reports_reportedUserIdTousers: {
-        select: { name: true, role: true, reputationScore: true },
+        select: { name: true, role: true, reputationScore: true, email: true },
       },
     },
-    orderBy: [
-      { priority: 'desc' },
-      { createdAt: 'asc' },
-    ],
-    take: params.limit || 20,
-    skip: params.offset || 0,
+    orderBy: { createdAt: 'asc' },
   });
+  // The priority is text, so the database cannot put it in order of urgency
+  const urgency = ['URGENT', 'HIGH', 'MEDIUM', 'NORMAL', 'LOW'];
+  const offset = params.offset || 0;
+  return reports
+    .sort((a, b) => urgency.indexOf(a.priority) - urgency.indexOf(b.priority))
+    .slice(offset, offset + (params.limit || 20))
+    .map(({ users_safety_reports_reporterIdTousers: reporter, users_safety_reports_reportedUserIdTousers: reportedUser, ...report }) => ({
+      ...report,
+      reporter,
+      reportedUser,
+    }));
 }
 
 /**
@@ -598,19 +600,15 @@ export async function updateSafetyReport(
   reportId: string,
   updates: {
     status?: 'PENDING' | 'INVESTIGATING' | 'RESOLVED' | 'DISMISSED';
-    assignedTo?: string;
+    resolvedBy?: string;
     resolution?: string;
-    actionTaken?: string;
   }
 ): Promise<SafetyReport> {
   return prisma.safety_reports.update({
     where: { id: reportId },
     data: {
       ...updates,
-      ...(updates.status === 'RESOLVED' && { resolvedAt: new Date() }),
-      ...(updates.assignedTo && { 
-        status: updates.status || 'INVESTIGATING',
-      }),
+      ...((updates.status === 'RESOLVED' || updates.status === 'DISMISSED') && { resolvedAt: new Date() }),
     },
   }) as any;
 }
@@ -897,7 +895,7 @@ function determineUserRestrictions(
 /**
  * Determine priority for safety reports
  */
-function determinePriority(category: ViolationTypeType, description: string): 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT' {
+function determinePriority(category: Prisma.safety_reportsUncheckedCreateInput['violationType'], description: string): 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT' {
   // High priority categories
   if (category === ViolationType.THREAT || category === ViolationType.HATE_SPEECH || category === ViolationType.PRIVACY_VIOLATION) {
     return 'URGENT';

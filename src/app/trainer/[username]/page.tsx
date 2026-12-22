@@ -13,6 +13,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { TrainerOffers } from '@/components/coaching/trainer_offers';
 import { coachingState, trainerOffers } from '@/services/coaching/offers';
+import { isBlocked } from '@/services/safety/blocks';
+import { ReportTrainer } from '@/components/safety/report_trainer';
 
 interface TrainerPageProps {
   params: {
@@ -114,6 +116,7 @@ export default async function TrainerPage({ params, searchParams }: TrainerPageP
   const initials = trainerName.split(' ').map((n: string) => n[0]).join('').toUpperCase();
 
   const session = await getServerSession(authOptions);
+  if (session?.user?.id && (await isBlocked(session.user.id, trainer.id))) notFound();
   const [state, offers] = await Promise.all([
     coachingState(session?.user?.id, trainer.id),
     trainerOffers(trainer.id),
@@ -367,6 +370,8 @@ export default async function TrainerPage({ params, searchParams }: TrainerPageP
           </CardContent>
         </Card>
         )}
+
+        {state !== 'visitor' && state !== 'self' && <ReportTrainer userId={trainer.id} name={trainerName} />}
 
         {/* Footer */}
         <div className="text-center mt-8 pt-6 border-t border-slate-200">

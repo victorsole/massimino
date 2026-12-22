@@ -6,6 +6,7 @@
  * - Database operations, business rules, messaging, workout management, validation
  */
 
+import { isBlocked } from '@/services/safety/blocks';
 import { appUrl } from '@/lib/app-url';
 import {
   Team, TeamMember, TeamApplication, TeamMessage, TeamWorkoutLog,
@@ -345,8 +346,15 @@ export class TeamRepository {
   }
 }
 
+/** A team's coach reads its members' workouts, so nobody joins the team of someone they blocked, or who blocked them. */
+async function refuseBlocked(teamId: string, userId: string): Promise<void> {
+  const team = await prisma.teams.findUnique({ where: { id: teamId }, select: { trainerId: true } });
+  if (await isBlocked(userId, team?.trainerId)) throw new Error('This team is not available');
+}
+
 export class TeamMembershipService {
   static async applyToJoinTeam(teamId: string, userId: string, message?: string): Promise<TeamApplication> {
+    await refuseBlocked(teamId, userId);
     // Check if user already has a pending or approved application
     const existingApplication = await prisma.team_applications.findUnique({
       where: {
@@ -357,7 +365,8 @@ export class TeamMembershipService {
       }
     });
 
-    if (existingApplication) {
+    // Someone who was accepted and later left may ask again
+    if (existingApplication && existingApplication.status !== 'APPROVED') {
       throw new Error('You already have an application for this team');
     }
 
@@ -374,15 +383,17 @@ export class TeamMembershipService {
       throw new Error('You are already a member of this team');
     }
 
-    const application = await prisma.team_applications.create({
-      data: {
-        id: crypto.randomUUID(),
-        teamId,
-        userId,
-        message: message ?? null,
-        status: 'PENDING',
-        appliedAt: new Date()
-      },
+    const request = {
+      message: message ?? null,
+      status: 'PENDING' as const,
+      appliedAt: new Date(),
+      reviewedAt: null,
+      reviewedBy: null
+    };
+    const application = await prisma.team_applications.upsert({
+      where: { teamId_userId: { teamId, userId } },
+      create: { id: crypto.randomUUID(), teamId, userId, ...request },
+      update: request,
       include: {
         teams: true,
         users_team_applications_userIdTousers: {
@@ -401,6 +412,7 @@ export class TeamMembershipService {
   }
 
   static async inviteToTeam(teamId: string, userId: string, invitedBy: string): Promise<TeamMember> {
+    await refuseBlocked(teamId, userId);
     // Check if user is already a member
     const existingMember = await prisma.team_members.findFirst({
       where: {
@@ -409,7 +421,11 @@ export class TeamMembershipService {
       }
     });
 
-    if (existingMember) {
+    // Whoever left can come back; whoever the coach removed needs the coach to invite them
+    if (existingMember?.status === 'KICKED' && invitedBy === userId) {
+      throw new Error('This team is not available');
+    }
+    if (existingMember && !['LEFT', 'KICKED'].includes(existingMember.status)) {
       throw new Error('User is already a member of this team');
     }
 
@@ -427,18 +443,19 @@ export class TeamMembershipService {
     }
 
     // Create member
-    const member = await prisma.team_members.create({
-      data: {
-        id: crypto.randomUUID(),
-        teamId,
-        userId,
-        invitedBy,
-        status: 'ACTIVE',
-        joinedAt: new Date(),
-        canInviteOthers: false,
-        canComment: true,
-        canViewAllWorkouts: true
-      },
+    const membership = {
+      invitedBy,
+      status: 'ACTIVE' as const,
+      joinedAt: new Date(),
+      leftAt: null,
+      canInviteOthers: false,
+      canComment: true,
+      canViewAllWorkouts: true
+    };
+    const member = await prisma.team_members.upsert({
+      where: { teamId_userId: { teamId, userId } },
+      create: { id: crypto.randomUUID(), teamId, userId, ...membership },
+      update: membership,
       include: {
         users_team_members_userIdTousers: {
           select: {
@@ -484,6 +501,15 @@ export class TeamMembershipService {
       throw new Error('Team is full');
     }
 
+    const membership = {
+      status: 'ACTIVE' as const,
+      joinedAt: new Date(),
+      leftAt: null,
+      canInviteOthers: false,
+      canComment: true,
+      canViewAllWorkouts: true
+    };
+
     // Use transaction to ensure atomicity
     await prisma.$transaction([
       // Update application
@@ -496,17 +522,10 @@ export class TeamMembershipService {
         }
       }),
       // Create team member
-      prisma.team_members.create({
-        data: {
-          id: crypto.randomUUID(),
-          teamId: application.teamId,
-          userId: application.userId,
-          status: 'ACTIVE',
-          joinedAt: new Date(),
-          canInviteOthers: false,
-          canComment: true,
-          canViewAllWorkouts: true
-        }
+      prisma.team_members.upsert({
+        where: { teamId_userId: { teamId: application.teamId, userId: application.userId } },
+        create: { id: crypto.randomUUID(), teamId: application.teamId, userId: application.userId, ...membership },
+        update: membership
       }),
       // Update team member count
       prisma.teams.update({
@@ -1167,6 +1186,9 @@ export class TeamInvitationService {
       if (invite.status !== 'PENDING') {
         return { success: false, error: 'Invitation is no longer valid' };
       }
+      if (await isBlocked(params.userId, invite.teams.trainerId)) {
+        return { success: false, error: 'Invitation is no longer valid' };
+      }
 
       if (new Date() > invite.expiresAt) {
         await prisma.team_invites.update({
@@ -1201,18 +1223,19 @@ export class TeamInvitationService {
       // Use transaction to create member and update invite
       const result = await prisma.$transaction(async (tx) => {
         // Create team member
-        const member = await tx.team_members.create({
-          data: {
-            id: crypto.randomUUID(),
-            teamId: invite.teamId,
-            userId: params.userId,
-            status: 'ACTIVE',
-            invitedBy: invite.invitedBy,
-            joinedAt: new Date(),
-            canInviteOthers: false,
-            canComment: true,
-            canViewAllWorkouts: true
-          },
+        const membership = {
+          status: 'ACTIVE' as const,
+          invitedBy: invite.invitedBy,
+          joinedAt: new Date(),
+          leftAt: null,
+          canInviteOthers: false,
+          canComment: true,
+          canViewAllWorkouts: true
+        };
+        const member = await tx.team_members.upsert({
+          where: { teamId_userId: { teamId: invite.teamId, userId: params.userId } },
+          create: { id: crypto.randomUUID(), teamId: invite.teamId, userId: params.userId, ...membership },
+          update: membership,
           include: {
             users_team_members_userIdTousers: {
               select: {
@@ -1485,9 +1508,22 @@ export class TeamBusinessLogic {
     return { canCreate: true };
   }
 
-  static async canUserJoinTeam(_teamId: string, _userId: string): Promise<{ canJoin: boolean; reason?: string }> {
-    // Placeholder implementation
-    return { canJoin: false, reason: 'Team functionality not available until database migration is complete' };
+  static async canUserJoinTeam(teamId: string, userId: string): Promise<{ canJoin: boolean; reason?: string }> {
+    const team = await prisma.teams.findFirst({
+      where: { id: teamId, isActive: true },
+      select: {
+        trainerId: true,
+        memberCount: true,
+        maxMembers: true,
+        team_members: { where: { userId, status: 'ACTIVE' }, select: { id: true } }
+      }
+    });
+    if (!team) return { canJoin: false, reason: 'Team not found' };
+    if (team.trainerId === userId || team.team_members.length > 0) {
+      return { canJoin: false, reason: 'You are already a member of this team' };
+    }
+    if (team.memberCount >= team.maxMembers) return { canJoin: false, reason: 'Team is full' };
+    return { canJoin: true };
   }
 
   static async validateTeamRequirements(_teamId: string): Promise<{ isValid: boolean; issues: string[] }> {

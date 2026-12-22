@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core/auth/config';
 import { prisma } from '@/core/database';
 import crypto from 'crypto';
+import { mayComment } from '@/services/workout/comment_access';
 
 // GET - Fetch comments for entry or session
 export async function GET(request: NextRequest) {
@@ -21,6 +22,10 @@ export async function GET(request: NextRequest) {
         { error: 'Missing type or id parameter' },
         { status: 400 }
       );
+    }
+
+    if (!(await mayComment(session.user, commentable_type, commentable_id))) {
+      return NextResponse.json({ error: 'Workout not found' }, { status: 404 });
     }
 
     const comments = await prisma.comments.findMany({
@@ -74,6 +79,10 @@ export async function POST(request: NextRequest) {
         { error: 'Invalid commentable type' },
         { status: 400 }
       );
+    }
+
+    if (!(await mayComment(session.user, commentable_type, commentable_id))) {
+      return NextResponse.json({ error: 'Workout not found' }, { status: 404 });
     }
 
     // Create comment

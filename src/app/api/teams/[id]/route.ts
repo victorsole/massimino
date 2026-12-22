@@ -3,6 +3,7 @@
  * Handle all operations for a specific team: update, invite, join, members, messages, workout-logs
  */
 
+import { blockedIds, isBlocked } from '@/services/safety/blocks';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
@@ -32,7 +33,7 @@ export async function GET(
       // Get team details - public for discovery, full details for members
       const team = await TeamService.getById(teamId);
 
-      if (!team) {
+      if (!team || (session?.user?.id && (await isBlocked(session.user.id, team.trainerId)))) {
         return NextResponse.json(
           { success: false, error: 'Team not found' },
           { status: 404 }
@@ -110,7 +111,8 @@ export async function GET(
         );
       }
 
-      const messages = await TeamService.getMessages(teamId, page, limit);
+      const blocked = await blockedIds(session.user.id);
+      const messages = (await TeamService.getMessages(teamId, page, limit)).filter((m) => !blocked.has(m.userId));
 
       return NextResponse.json({
         success: true,
@@ -613,8 +615,8 @@ export async function POST(
         );
       }
 
-      // Add user as member (using invite with self as inviter for direct joins)
-      const member = await TeamService.invite(teamId, session.user.id, team.trainerId);
+      // A direct join: they invite themselves
+      const member = await TeamService.invite(teamId, session.user.id, session.user.id);
 
       return NextResponse.json({
         success: true,

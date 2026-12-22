@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
+import { blockedIds } from '@/services/safety/blocks';
 
 export const dynamic = 'force-dynamic'
 export const dynamicParams = true
@@ -99,9 +100,12 @@ export async function GET(request: Request) {
     }
 
     // Apply privacy controls
-    const processedLeaderboard = leaderboardData.map((entry: any, index: number) =>
-      applyPrivacyControls(entry, session?.user?.id, skip + index + 1, includeAnonymous)
-    );
+    const blocked = await blockedIds(session?.user?.id);
+    const processedLeaderboard = leaderboardData
+      .map((entry: any, index: number) =>
+        blocked.has(entry.userId) ? null : applyPrivacyControls(entry, session?.user?.id, skip + index + 1, includeAnonymous)
+      )
+      .filter((entry) => entry !== null);
 
     // Get user's position if they're logged in
     let userPosition: any = null;

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
 import { v4 as uuidv4 } from 'uuid';
+import { mayCommentOnSession } from '@/services/workout/comment_access';
 import { notifyCommentAdded } from '@/lib/notifications/training-notifications';
 
 // GET - Fetch comments for a session
@@ -19,6 +20,9 @@ export async function GET(
 
     const params = await Promise.resolve(context.params);
     const sessionId = params.id;
+    if (!(await mayCommentOnSession(session.user, sessionId))) {
+      return NextResponse.json({ error: 'Session not found' }, { status: 404 });
+    }
 
     const comments = await prisma.workout_session_comments.findMany({
       where: { sessionId },
@@ -68,6 +72,9 @@ export async function POST(
 
     const params = await Promise.resolve(context.params);
     const sessionId = params.id;
+    if (!(await mayCommentOnSession(session.user, sessionId))) {
+      return NextResponse.json({ error: 'Session not found' }, { status: 404 });
+    }
     const body = await request.json();
     const { content } = body;
 

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { notify } from '@/lib/notify';
+import { ReportOrBlock } from '@/components/safety/report_or_block';
 
 interface Participant {
   userId: string;
@@ -298,7 +299,18 @@ export function MessagesClient() {
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </Button>
                 <ConversationAvatar image={other(selected)?.userImage} group={selected.type === 'GROUP'} />
-                <h2 className="font-semibold text-brand-primary truncate">{nameOf(selected)}</h2>
+                <h2 className="min-w-0 flex-1 font-semibold text-brand-primary truncate">{nameOf(selected)}</h2>
+                {selected.type === 'DIRECT' && other(selected) && (
+                  <ReportOrBlock
+                    userId={other(selected)!.userId}
+                    name={nameOf(selected)}
+                    roomId={selected.id}
+                    onBlocked={() => {
+                      setConversations((prev) => prev.filter((c) => c.id !== selected.id));
+                      close();
+                    }}
+                  />
+                )}
               </CardHeader>
 
               <CardContent className="flex-1 overflow-y-auto p-4 space-y-2" aria-live="polite">

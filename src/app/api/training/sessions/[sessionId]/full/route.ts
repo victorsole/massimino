@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
+import { isBlocked } from '@/services/safety/blocks';
 
 export async function GET(
   request: NextRequest,
@@ -64,7 +65,7 @@ export async function GET(
         where: { id: workoutSession.athleteInvitationId },
       });
 
-      if (invitation && invitation.trainerId === trainerProfile.id) {
+      if (invitation && invitation.trainerId === session.user.id) {
         isAuthorized = true;
       }
     } else if (workoutSession.userId) {
@@ -73,11 +74,13 @@ export async function GET(
         where: {
           trainerId: trainerProfile.id,
           clientId: workoutSession.userId,
+          status: 'ACTIVE',
         },
       });
 
       // Also allow if the trainer is the coach assigned to this session
-      const isAssignedCoach = workoutSession.coachId === session.user.id;
+      const isAssignedCoach =
+        workoutSession.coachId === session.user.id && !(await isBlocked(session.user.id, workoutSession.userId));
 
       if (relationship || isAssignedCoach) {
         isAuthorized = true;

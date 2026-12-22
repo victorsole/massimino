@@ -10,6 +10,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { Users, Music, ArrowLeft, CheckCircle, Dumbbell, Clock, Target } from 'lucide-react';
 import { teamColours } from '@/types/teams';
+import { isBlocked } from '@/services/safety/blocks';
+import { ReportTrainer } from '@/components/safety/report_trainer';
 
 // Dynamic imports for client components
 const TeamMembersLogs = dynamic(
@@ -61,7 +63,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
   const session = await getServerSession(authOptions);
   const team = await get_team_details(id);
 
-  if (!team) {
+  if (!team || (session?.user?.id && (await isBlocked(session.user.id, team.trainerId)))) {
     return (
       <div className="min-h-screen bg-brand-secondary flex items-center justify-center px-4">
         <div className="text-center">
@@ -471,6 +473,8 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         {(isMember || isTrainer) && teamProgram?.training_days && teamProgram.training_days.length > 0 && (
           <TeamMembersLogs team_id={team.id} accent_colour={primary} />
         )}
+
+        {userId && !isTrainer && <ReportTrainer userId={team.trainerId} name={trainer.name || 'this trainer'} />}
       </div>
     </div>
   );

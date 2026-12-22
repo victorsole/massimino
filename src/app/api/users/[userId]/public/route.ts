@@ -11,6 +11,7 @@ import { authOptions } from '@/core/auth/config'
 import { prisma } from '@/core/database/client'
 import { effectiveVisibility } from '@/lib/profile_visibility'
 import { canMessage } from '@/services/messaging/can_message'
+import { isBlocked } from '@/services/safety/blocks'
 
 // ===== PRIVACY FUNCTIONS =====
 
@@ -40,30 +41,6 @@ function canViewProfile(
     default:
       return false
   }
-}
-
-/**
- * Check if user1 has blocked user2 or vice versa
- * TODO: Implement when BlockedUser model is added to Prisma schema
- */
-async function isBlocked(
-  _userId1: string,
-  _userId2: string | null
-): Promise<boolean> {
-  // Temporarily disabled - BlockedUser table doesn't exist yet
-  return false
-
-  // Future implementation:
-  // if (!userId2) return false
-  // const block = await prisma.blockedUser.findFirst({
-  //   where: {
-  //     OR: [
-  //       { blockerId: userId1, blockedId: userId2 },
-  //       { blockerId: userId2, blockedId: userId1 }
-  //     ]
-  //   }
-  // })
-  // return block !== null
 }
 
 /**

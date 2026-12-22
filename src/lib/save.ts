@@ -14,7 +14,8 @@ export async function save(url: string, method: 'POST' | 'PUT' | 'PATCH' | 'DELE
     window.location.assign(`/login?callbackUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`)
     return false
   }
-  const reason = (await res?.json().catch(() => null))?.error
+  const error = (await res?.json().catch(() => null))?.error
+  const reason = error?.message ?? error
   notify(typeof reason === 'string' ? reason : 'This could not be saved. Please try again.')
   return false
 }

@@ -6,6 +6,7 @@ import { linkAthlete } from './link_athlete';
 import { sendEmail } from '@/services/email/email_service';
 import { appUrl } from '@/lib/app-url';
 import { escapeHtml } from '@/lib/escape-html';
+import { blockedIds, isBlocked } from '@/services/safety/blocks';
 
 export interface AthleteInvitation {
   id: string;
@@ -83,6 +84,7 @@ export async function getMyAthletes(trainerId: string): Promise<MyAthletesData> 
   // Get athletes with profiles (existing clients)
   const withProfile = await prisma.trainer_clients.findMany({
     where: {
+      clientId: { notIn: [...(await blockedIds(trainerId))] },
       trainerId: trainerProfile.id,
       status: { in: ['ACTIVE', 'INACTIVE', 'PAUSED'] },
     },
@@ -165,6 +167,10 @@ export async function inviteAthlete(
 
   if (existingUser?.id === trainerId) {
     throw new Error('You cannot invite yourself');
+  }
+
+  if (await isBlocked(trainerId, existingUser?.id)) {
+    throw new Error('This person does not accept invitations from you');
   }
 
   const alreadyCoached = existingUser && await prisma.trainer_clients.findFirst({
@@ -418,7 +424,7 @@ export async function requestCoaching(
     prisma.coaching_requests.count({ where: { athleteId, requestedAt: { gte: new Date(Date.now() - 86_400_000) } } }),
   ]);
 
-  if (!trainer) throw new Error('This trainer is not available');
+  if (!trainer || (await isBlocked(athleteId, trainerId))) throw new Error('This trainer is not available');
   if (link) throw new Error('You are already being coached by this trainer');
   if (existing?.status === 'PENDING') throw new Error('You already have a pending request with this trainer');
   // A "no" stands for a month
@@ -476,6 +482,7 @@ export async function getAthleteWorkouts(
     where: {
       trainerId: trainerProfile.id,
       clientId: athleteId,
+      status: 'ACTIVE',
     },
   });
 
@@ -529,6 +536,7 @@ export async function getAthleteProgress(
     where: {
       trainerId: trainerProfile.id,
       clientId: athleteId,
+      status: 'ACTIVE',
     },
   });
 

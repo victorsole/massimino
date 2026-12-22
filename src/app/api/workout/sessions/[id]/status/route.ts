@@ -71,7 +71,7 @@ export async function PATCH(
         const invitation = await prisma.athlete_invitations.findUnique({
           where: { id: programSub.athleteInvitationId },
         });
-        hasTrainerAccess = invitation?.trainerId === trainerProfile.id;
+        hasTrainerAccess = invitation?.trainerId === session.user.id;
       }
 
       if (!isOwner && !hasTrainerAccess) {

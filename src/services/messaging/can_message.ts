@@ -1,15 +1,17 @@
 import { UserRole } from '@prisma/client';
 import { prisma } from '@/core/database';
+import { isBlocked } from '@/services/safety/blocks';
 
 /**
- * May `senderId` write to `recipientId`? Follows what the Settings page promises:
+ * May `senderId` write to `recipientId`? Never when one of them blocked the other. Otherwise
+ * it follows what the Settings page promises:
  *  - a coach and their active athlete can always write to each other;
  *  - other verified trainers can, unless the recipient turned "Trainer messages" off
  *    (anyone can become a trainer, so the certificate is what opens this);
  *  - anyone else only if the recipient turned "Direct messages" on.
  */
 export async function canMessage(senderId: string, recipientId: string): Promise<boolean> {
-  if (senderId === recipientId) return false;
+  if (senderId === recipientId || (await isBlocked(senderId, recipientId))) return false;
 
   const [sender, recipient, coachingLink] = await Promise.all([
     prisma.users.findUnique({

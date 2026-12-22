@@ -1,6 +1,7 @@
 // src/app/settings/page.tsx
 'use client';
 
+import { BlockedPeople } from '@/components/safety/blocked_people';
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -322,6 +323,10 @@ export default function SettingsPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            <Separator />
+
+            <BlockedPeople />
           </CardContent>
         </Card>
 

@@ -1625,6 +1625,18 @@ model safety_reports {
   @@index([status, priority])
 }
 
+/// Someone who does not want to see or hear from another person. Counts in both directions.
+model user_blocks {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   users    @relation("blocks_made", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   users    @relation("blocks_received", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
 model safety_settings {
   id                      String   @id
   userId                  String   @unique
@@ -2385,6 +2397,8 @@ model users {
   safety_reports_safety_reports_reportedUserIdTousers         safety_reports[]                 @relation("safety_reports_reportedUserIdTousers")
   safety_reports_safety_reports_reporterIdTousers             safety_reports[]                 @relation("safety_reports_reporterIdTousers")
   safety_settings                                             safety_settings?
+  blocks_made                                                 user_blocks[]                    @relation("blocks_made")
+  blocks_received                                             user_blocks[]                    @relation("blocks_received")
   sessions                                                    sessions[]
   subscriptions                                               subscriptions[]
   team_applications_team_applications_reviewedByTousers       team_applications[]              @relation("team_applications_reviewedByTousers")

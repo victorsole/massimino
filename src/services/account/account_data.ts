@@ -8,6 +8,7 @@ import { listMeetings } from '@/services/meetings/meetings'
 
 import { deleteUserUploads } from '@/services/storage/uploads'
 import crypto from 'crypto'
+import { listBlocked } from '@/services/safety/blocks'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/core/database'
 
@@ -33,7 +34,7 @@ const PROFILE_FIELDS = {
 
 export async function exportAccountData(userId: string) {
   const [profile, workoutSessions, workoutSets, nutritionLogs, nutritionPlans, bodyMetrics,
-    habitLogs, programmes, aiChats, media, meetings, assessments, progressMetrics, personalRecords, messages] = await Promise.all([
+    habitLogs, programmes, aiChats, media, meetings, assessments, progressMetrics, personalRecords, messages, blocked, reports] = await Promise.all([
     prisma.users.findUnique({ where: { id: userId }, select: PROFILE_FIELDS }),
     prisma.workout_sessions.findMany({ where: { userId } }),
     prisma.workout_log_entries.findMany({ where: { userId } }),
@@ -49,6 +50,11 @@ export async function exportAccountData(userId: string) {
     prisma.progress_metrics.findMany({ where: { userId } }),
     prisma.personal_records.findMany({ where: { userId } }),
     prisma.chat_messages.findMany({ where: { senderId: userId } }),
+    listBlocked(userId),
+    prisma.safety_reports.findMany({
+      where: { reporterId: userId },
+      select: { violationType: true, description: true, evidence: true, status: true, createdAt: true },
+    }),
   ])
   return {
     exportedAt: new Date().toISOString(),
@@ -68,6 +74,8 @@ export async function exportAccountData(userId: string) {
     progressMetrics,
     personalRecords,
     messages,
+    blocked,
+    reports,
   }
 }
 
@@ -117,6 +125,7 @@ export async function eraseAccount(userId: string): Promise<void> {
     prisma.email_verification_tokens.deleteMany({ where: { userId } }),
     prisma.accounts.deleteMany({ where: { userId } }),
     prisma.sessions.deleteMany({ where: { userId } }),
+    prisma.user_blocks.deleteMany({ where: { OR: [{ blockerId: userId }, { blockedId: userId }] } }),
     prisma.verificationtokens.deleteMany({
       where: { OR: [{ identifier: { endsWith: `:${userId}` } }, { identifier: { startsWith: `email-change:${userId}:` } }] },
     }),

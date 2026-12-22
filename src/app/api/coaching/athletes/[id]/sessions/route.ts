@@ -35,7 +35,7 @@ export async function GET(
           where: { userId: session.user.id },
         });
 
-        if (!trainerProfile || invitation.trainerId !== trainerProfile.id) {
+        if (!trainerProfile || invitation.trainerId !== session.user.id) {
           return NextResponse.json(
             { error: 'Not authorized to view this athlete\'s sessions' },
             { status: 403 }
@@ -57,6 +57,7 @@ export async function GET(
         where: {
           trainerId: trainerProfile.id,
           clientId: athleteId,
+          status: 'ACTIVE',
         },
       });
 

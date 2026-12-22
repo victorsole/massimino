@@ -42,6 +42,7 @@ export async function createSessionForAthlete(
     where: {
       trainerId: trainerProfile.id,
       clientId: athleteId,
+      status: 'ACTIVE',
     },
   });
 
@@ -241,6 +242,7 @@ export async function cloneProgramForAthlete(
     where: {
       trainerId: trainerProfile.id,
       clientId: athleteId,
+      status: 'ACTIVE',
     },
   });
 

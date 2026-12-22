@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
 
     if (invitation) {
       // This is a pending athlete - verify trainer owns the invitation
-      if (invitation.trainerId !== trainerProfile.id) {
+      if (invitation.trainerId !== session.user.id) {
         return NextResponse.json({ error: 'Not authorized for this invitation' }, { status: 403 });
       }
       isPendingAthlete = true;

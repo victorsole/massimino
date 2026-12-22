@@ -404,7 +404,7 @@ async function handleCreateReport(userId: string, body: any) {
     }
   });
 
-  if (!trainerClient) {
+  if (trainerClient?.status !== 'ACTIVE') {
     return NextResponse.json({
       error: 'Client not found or not associated with this trainer'
     }, { status: 404 });

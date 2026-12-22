@@ -127,7 +127,7 @@ export async function POST(request: Request) {
       }
     });
 
-    if (!trainerClient) {
+    if (trainerClient?.status !== 'ACTIVE') {
       return NextResponse.json({
         error: 'Client not found or not associated with this trainer'
       }, { status: 404 });

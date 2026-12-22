@@ -3,6 +3,7 @@
  * Handles device registration, notification sending, and notification history
  */
 
+import { blockedIds } from '@/services/safety/blocks';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
@@ -134,8 +135,13 @@ export async function GET(request: NextRequest) {
         });
 
         // Calculate unread counts and format response
+        // Conversations with someone blocked, in either direction, are put away until the block ends
+        const blocked = await blockedIds(session.user.id);
+        const visibleRooms = chatRooms.filter(
+          (room) => room.type !== 'DIRECT' || !room.chat_room_participants.some((p) => blocked.has(p.userId))
+        );
         const conversations = await Promise.all(
-          chatRooms.map(async (room) => {
+          visibleRooms.map(async (room) => {
             // Each message creates a notification that is marked read when the room is opened
             const unreadCount = await prisma.push_notifications.count({
               where: {

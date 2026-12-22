@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
+import { isBlocked } from '@/services/safety/blocks';
 import { v4 as uuidv4 } from 'uuid';
 import { notifyExercisesModified } from '@/lib/notifications/training-notifications';
 
@@ -59,10 +60,12 @@ export async function POST(
       where: {
         trainerId: trainerProfile.id,
         clientId: workoutSession.userId,
+        status: 'ACTIVE',
       },
     });
 
-    const isAssignedCoach = workoutSession.coachId === session.user.id;
+    const isAssignedCoach =
+        workoutSession.coachId === session.user.id && !(await isBlocked(session.user.id, workoutSession.userId));
 
     if (!relationship && !isAssignedCoach && session.user.role !== 'ADMIN') {
       return NextResponse.json(
@@ -175,10 +178,12 @@ export async function DELETE(
       where: {
         trainerId: trainerProfile.id,
         clientId: workoutSession.userId,
+        status: 'ACTIVE',
       },
     });
 
-    const isAssignedCoach = workoutSession.coachId === session.user.id;
+    const isAssignedCoach =
+        workoutSession.coachId === session.user.id && !(await isBlocked(session.user.id, workoutSession.userId));
 
     if (!relationship && !isAssignedCoach && session.user.role !== 'ADMIN') {
       return NextResponse.json(
