@@ -3,6 +3,7 @@
  * Handles CRUD operations for exercises
  */
 
+import { coverOf } from '@/lib/workout/guide';
 import { mayEditLibrary } from '@/services/trainer/library_access';
 import { NextRequest, NextResponse } from 'next/server';
 import { inputProblem, isInvalidInput } from '@/lib/validation/input';
@@ -149,7 +150,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Get exercises
-    const exercises = await getExercises(searchOptions);
+    const exercises = await getExercises({ ...searchOptions, short: searchParams.get('fields') === 'short' });
     if (!includeMediaCount && !includeCover) return NextResponse.json(exercises)
     // Optionally augment with media count and cover without changing existing behavior
     const { prisma } = await import('@/core/database')
@@ -161,32 +162,17 @@ export async function GET(request: NextRequest) {
       includeCover
         ? prisma.exercise_media.findMany({
             where: { globalExerciseId: { in: ids }, visibility: 'public', status: 'approved' },
-            orderBy: [
-              { provider: 'asc' }, // prefer 'exercisedb' lexicographically comes before others if we enforce below
-              { createdAt: 'desc' },
-            ],
+            select: { globalExerciseId: true, url: true },
           })
         : Promise.resolve([] as any[]),
     ])
     const countMap = new Map(counts.map((c: any) => [c.globalExerciseId, c._count.globalExerciseId]))
-    // pick first exercisedb provider if exists else first public
-    const coverMap = new Map<string, string>()
-    if (includeCover) {
-      const grouped = new Map<string, any[]>()
-      for (const m of covers as any[]) {
-        const arr = grouped.get(m.globalExerciseId) || []
-        arr.push(m)
-        grouped.set(m.globalExerciseId, arr)
-      }
-      for (const [gid, arr] of grouped) {
-        const preferred = arr.find(x => x.provider === 'exercisedb') || arr[0]
-        if (preferred?.url) coverMap.set(gid, preferred.url)
-      }
-    }
+    const mediaOf = new Map<string, string[]>()
+    for (const m of covers) mediaOf.set(m.globalExerciseId, [...(mediaOf.get(m.globalExerciseId) ?? []), m.url])
     const augmented = exercises.map((e: any) => ({
       ...e,
       ...(includeMediaCount ? { mediaCount: countMap.get(e.id) || 0 } : {}),
-      ...(includeCover ? { coverUrl: coverMap.get(e.id) || e.imageUrl || null } : {}),
+      ...(includeCover ? { coverUrl: coverOf([...(mediaOf.get(e.id) ?? []), e.imageUrl]) } : {}),
     }))
     return NextResponse.json(augmented)
   } catch (error) {

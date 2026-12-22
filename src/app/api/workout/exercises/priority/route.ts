@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90)
 
     const [exercises, mediaCounts] = await Promise.all([
-      prisma.exercises.findMany({ where: { isActive: true }, select: { id: true, name: true, category: true, muscleGroups: true, difficulty: true, createdAt: true } }),
+      prisma.exercises.findMany({ where: { isActive: true }, select: { id: true, name: true, category: true, muscleGroups: true, difficulty: true, createdAt: true, usageCount: true } }),
       prisma.exercise_media.groupBy({ by: ['globalExerciseId'], where: { status: 'approved', visibility: 'public' }, _count: { id: true } })
     ])
     const countMap = new Map<string, number>(mediaCounts.map(m => [m.globalExerciseId!, m._count.id]))
@@ -27,13 +27,14 @@ export async function GET(request: Request) {
         const diff = (e.difficulty || 'BEGINNER').toUpperCase()
         const dMod = diff === 'BEGINNER' ? 10 : diff === 'INTERMEDIATE' ? 5 : 0
         const recent = e.createdAt > ninetyDaysAgo ? 5 : 0
-        const score = (e as any).usageCount ? ((e as any).usageCount * 2 + dMod + recent) : (dMod + recent)
+        const score = e.usageCount * 2 + dMod + recent
         return { id: e.id, name: e.name, category: e.category, muscleGroups: e.muscleGroups, difficulty: e.difficulty, priorityScore: score }
       })
       .sort((a, b) => b.priorityScore - a.priorityScore)
       .slice(0, limit)
 
-    return NextResponse.json({ success: true, items })
+    const filled = exercises.filter((e) => countMap.has(e.id)).length
+    return NextResponse.json({ success: true, items, coverage: { filled, total: exercises.length } })
   } catch (e) {
     return NextResponse.json({ success: false, error: 'Failed to compute priority' }, { status: 500 })
   }

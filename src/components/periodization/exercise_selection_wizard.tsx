@@ -1,4 +1,5 @@
 'use client';
+import { textMatches } from '@/lib/workout/search';
 import { notify } from '@/lib/notify';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -81,7 +82,7 @@ export function ExerciseSelectionWizard({ programId, programName, slots }: Props
     setLoading(true);
     try {
       // Include media info for filtering and display
-      const res = await fetch('/api/workout/exercises?active=true&include=cover,mediaCount');
+      const res = await fetch('/api/workout/exercises?fields=short&include=cover,mediaCount');
       if (res.ok) {
         const data = await res.json();
         setExercises(data);
@@ -123,7 +124,7 @@ export function ExerciseSelectionWizard({ programId, programName, slots }: Props
     // Apply search query
     if (searchQuery) {
       filtered = filtered.filter(ex =>
-        ex.name.toLowerCase().includes(searchQuery.toLowerCase())
+        textMatches(searchQuery, ex.name)
       );
     }
 

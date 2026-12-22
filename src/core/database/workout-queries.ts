@@ -22,6 +22,7 @@ import { recomputeSessionTotals } from '@/services/workout/sets';
 import type { UpdateWorkoutSessionInput } from '@/core/utils/workout-validation';
 import { get_exercise_recommendations } from '@/services/ai/workout-suggestions';
 import { localDateTimeToUtc } from '@/lib/dates';
+import { searchWords, textMatches } from '@/lib/workout/search';
 
 // ============================================================================
 // WORKOUT LOG ENTRY QUERIES
@@ -404,6 +405,11 @@ export async function getWorkoutStats(
 // EXERCISE QUERIES
 // ============================================================================
 
+const SHORT = {
+  id: true, name: true, category: true, muscleGroups: true, equipment: true, difficulty: true,
+  bodyPart: true, movementPattern: true, type: true, tags: true, imageUrl: true,
+} as const;
+
 /**
  * Get all exercises with optional filtering
  */
@@ -425,6 +431,8 @@ export async function getExercises(options: {
   // Sorting
   sortBy?: 'name' | 'mediaCount' | 'usageCount';
   sortOrder?: 'asc' | 'desc';
+  /** Only what a list shows: without the instructions the library is a third of the size */
+  short?: boolean;
 } = {}): Promise<Exercise[]> {
   const where: any = {};
 
@@ -497,7 +505,8 @@ export async function getExercises(options: {
   return prisma.exercises.findMany({
     where,
     orderBy,
-  });
+    ...(options.short && { select: SHORT }),
+  }) as Promise<Exercise[]>;
 }
 
 /**
@@ -1171,17 +1180,23 @@ export async function searchExercises(
   query: string,
   limit: number = 10
 ): Promise<Exercise[]> {
-  return prisma.exercises.findMany({
-    where: {
-      name: {
-        contains: query,
-        mode: 'insensitive',
-      },
-      isActive: true,
-    },
+  const asked = searchWords(query);
+  if (asked.length === 0) return [];
+  // The database finds the letters anywhere; the words are checked after, the closest name first
+  const found = await prisma.exercises.findMany({
+    where: { isActive: true, AND: asked.map((word) => ({ name: { contains: word, mode: 'insensitive' as const } })) },
     orderBy: { usageCount: 'desc' },
-    take: limit,
+    take: 500,
   });
+  const plain = asked.join(' ');
+  const closeness = (name: string) => {
+    const words = searchWords(name).join(' ');
+    return words === plain ? 0 : words.startsWith(plain) ? 1 : 2;
+  };
+  return found
+    .filter((e) => textMatches(query, e.name))
+    .sort((a, b) => closeness(a.name) - closeness(b.name))
+    .slice(0, limit);
 }
 
 // ============================================================================

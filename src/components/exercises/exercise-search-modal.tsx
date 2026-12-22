@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { textMatches } from '@/lib/workout/search';
 import { Button } from '@/components/ui/button';
 import { Search, Dumbbell } from 'lucide-react';
 
@@ -41,7 +42,7 @@ export function ExerciseSearchModal({
   useEffect(() => {
     if (open && !initialLoaded) {
       setLoading(true);
-      fetch('/api/workout/exercises?limit=500', { cache: 'no-store' })
+      fetch('/api/workout/exercises?fields=short')
         .then(res => res.ok ? res.json() : [])
         .then(data => {
           setExercises(Array.isArray(data) ? data : []);
@@ -56,14 +57,8 @@ export function ExerciseSearchModal({
     if (!searchQuery.trim()) {
       return exercises.slice(0, 20); // Show first 20 when no search
     }
-    const query = searchQuery.toLowerCase();
     return exercises
-      .filter(ex =>
-        ex.name.toLowerCase().includes(query) ||
-        ex.category?.toLowerCase().includes(query) ||
-        ex.bodyPart?.toLowerCase().includes(query) ||
-        ex.muscleGroups?.some(mg => mg.toLowerCase().includes(query))
-      )
+      .filter(ex => textMatches(searchQuery, ex.name, ex.category, ex.bodyPart, ...(ex.muscleGroups ?? [])))
       .slice(0, 30); // Limit to 30 results
   }, [exercises, searchQuery]);
 

@@ -5,8 +5,11 @@
 import { useSession } from 'next-auth/react';
 import { save } from '@/lib/save'
 import { notify } from '@/lib/notify'
-import { exerciseImageUrl } from '@/lib/exercise-image';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { exerciseImageUrl, hideBrokenImage } from '@/lib/exercise-image';
+import { ExerciseGuide } from '@/components/workout-log/exercise_guide';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { textMatches } from '@/lib/workout/search';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,8 +27,8 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { Exercise } from '@/types/workout';
-import { motion, AnimatePresence } from 'framer-motion';
-import { heroVariants, fadeInVariants, staggerContainerVariants, staggerItemVariants, scaleVariants } from '@/lib/animations/variants';
+import { motion } from 'framer-motion';
+import { heroVariants, fadeInVariants, staggerContainerVariants, staggerItemVariants } from '@/lib/animations/variants';
 import { useReducedMotion } from '@/hooks/use_reduced_motion';
 
 interface ExerciseFilters {
@@ -53,21 +56,25 @@ interface ExerciseStats {
   tags: string[];
 }
 
+function Popup({ title, description, onClose, children }: { title: string; description?: string; onClose: () => void; children: React.ReactNode }) {
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="flex max-h-[92dvh] max-w-2xl flex-col gap-3 p-4 sm:p-6">
+        <DialogHeader>
+          <DialogTitle className="pr-6">{title}</DialogTitle>
+          <DialogDescription className={description ? undefined : 'sr-only'}>{description ?? 'About this exercise'}</DialogDescription>
+        </DialogHeader>
+        <div className="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1 pb-1">{children}</div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function ExercisesPage() {
   const prefersReducedMotion = useReducedMotion();
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [myExercises, setMyExercises] = useState<any[]>([]);
   const [filteredExercises, setFilteredExercises] = useState<Exercise[]>([]);
-  const [stats, setStats] = useState<ExerciseStats>({
-    totalExercises: 0,
-    categories: [],
-    muscleGroups: [],
-    equipment: [],
-    bodyParts: [],
-    movementPatterns: [],
-    types: [],
-    tags: [],
-  });
   const [filters, setFilters] = useState<ExerciseFilters>({
     search: '',
     category: 'all',
@@ -81,7 +88,12 @@ export default function ExercisesPage() {
     curatedOnly: true,
     mediaStatus: 'all',
   });
+  const [moreFilters, setMoreFilters] = useState(false);
   const [loading, setLoading] = useState(true);
+  /** Goes up to load everything again */
+  const [round, setRound] = useState(0);
+  /** Which list is on the screen: only the curated ones, or all; null before the first */
+  const [shownCurated, setShownCurated] = useState<boolean | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(20);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
@@ -112,39 +124,24 @@ export default function ExercisesPage() {
   const [linkSearch, setLinkSearch] = useState('');
   const [linkResults, setLinkResults] = useState<Exercise[]>([]);
 
-  // Fetch exercises on mount (with AbortController for StrictMode cleanup)
   useEffect(() => {
     const controller = new AbortController();
-    const signal = controller.signal;
-
-    const loadExercises = async () => {
-      try {
-        setLoading(true);
-        const params = new URLSearchParams();
-        if (filters.curatedOnly) params.set('curated', 'true');
-        const sep = params.toString() ? '&' : '?';
-        const response = await fetch(
-          `/api/workout/exercises${params.toString() ? `?${params.toString()}` : ''}${sep}include=cover,mediaCount`,
-          { signal }
-        );
-        if (response.ok && !signal.aborted) {
-          const data = await response.json();
-          setExercises(data);
-        }
-      } catch (error) {
-        if ((error as any)?.name !== 'AbortError') {
-          console.error('Error fetching exercises:', error);
-        }
-      } finally {
-        if (!signal.aborted) setLoading(false);
-      }
-    };
-
-    loadExercises();
-
+    setLoading(true);
+    fetch(`/api/workout/exercises?fields=short&include=cover,mediaCount${filters.curatedOnly ? '&curated=true' : ''}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`Exercises: ${res.status}`))))
+      .then((data) => {
+        setExercises(data);
+        setShownCurated(filters.curatedOnly);
+        setLoading(false);
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        console.error('Error fetching exercises:', error);
+        notify('The exercises could not be loaded. Please try again.');
+        setLoading(false);
+      });
     return () => controller.abort();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [filters.curatedOnly, round]);
 
   // A library of one's own needs an account
   const { status } = useSession();
@@ -171,86 +168,49 @@ export default function ExercisesPage() {
     return () => controller.abort();
   }, [status]);
 
-  // Fetch filter metadata (stats) after exercises are loaded
-  const statsLoadedRef = useRef(false);
-  useEffect(() => {
-    // Only fetch stats once when exercises first load
-    if (exercises.length === 0 || statsLoadedRef.current) return;
-    statsLoadedRef.current = true;
-
-    const controller = new AbortController();
-    const signal = controller.signal;
-
-    const loadStats = async () => {
-      try {
-        const [categoriesRes, muscleGroupsRes, equipmentRes, bodyPartsRes, movementPatternsRes, typesRes, tagsRes] = await Promise.all([
-          fetch('/api/workout/exercises?categories=true', { signal }),
-          fetch('/api/workout/exercises?muscleGroups=true', { signal }),
-          fetch('/api/workout/exercises?equipment=true', { signal }),
-          fetch('/api/workout/exercises?meta=bodyParts', { signal }),
-          fetch('/api/workout/exercises?meta=movementPatterns', { signal }),
-          fetch('/api/workout/exercises?meta=types', { signal }),
-          fetch('/api/workout/exercises?meta=tags', { signal }),
-        ]);
-
-        if (signal.aborted) return;
-
-        const categories = categoriesRes.ok ? await categoriesRes.json() : [];
-        const muscleGroups = muscleGroupsRes.ok ? await muscleGroupsRes.json() : [];
-        const equipment = equipmentRes.ok ? await equipmentRes.json() : [];
-        const bodyParts = bodyPartsRes.ok ? await bodyPartsRes.json() : [];
-        const movementPatterns = movementPatternsRes.ok ? await movementPatternsRes.json() : [];
-        const types = typesRes.ok ? await typesRes.json() : [];
-        const tags = tagsRes.ok ? await tagsRes.json() : [];
-
-        if (!signal.aborted) {
-          setStats(prevStats => ({
-            ...prevStats,
-            totalExercises: exercises.length,
-            categories,
-            muscleGroups,
-            equipment,
-            bodyParts,
-            movementPatterns,
-            types,
-            tags,
-          }));
-        }
-      } catch (error) {
-        if ((error as any)?.name !== 'AbortError') {
-          console.error('Error fetching stats:', error);
-        }
-      }
+  const source: any[] = activeTab === 'mine' ? myExercises : exercises;
+  const stats = useMemo<ExerciseStats>(() => {
+    const choices = (pick: (e: any) => string | string[] | null | undefined) => {
+      const seen = new Map<string, string>();
+      source.flatMap((e) => pick(e) ?? []).forEach((v: string) => v.trim() && !seen.has(v.toLowerCase()) && seen.set(v.toLowerCase(), v));
+      return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
     };
+    return {
+      totalExercises: source.length,
+      categories: choices((e) => e.category),
+      muscleGroups: choices((e) => e.muscleGroups),
+      equipment: choices((e) => e.equipment),
+      bodyParts: choices((e) => e.bodyPart),
+      movementPatterns: choices((e) => e.movementPattern),
+      types: choices((e) => e.type),
+      tags: choices((e) => e.tags),
+    };
+  }, [source]);
 
-    loadStats();
-    return () => controller.abort();
-  }, [exercises]);
-
-  // Deep-link support: /exercises?exerciseId=...&openMedia=1
+  // A link to one exercise (/exercises?exerciseId=...&openMedia=1) opens it, once
+  const linkOpened = useRef(false);
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    const exerciseId = url.searchParams.get('exerciseId');
-    const openMedia = url.searchParams.get('openMedia') === '1';
-    if (!exerciseId) return;
-    // Ensure All tab
-    if (activeTab !== 'all') setActiveTab('all');
-    const ex = (exercises as any[]).find(e => e.id === exerciseId);
-    if (ex) {
-      setSelectedExercise(ex as any);
+    if (linkOpened.current || shownCurated !== filters.curatedOnly) return;
+    const params = new URLSearchParams(window.location.search);
+    const exerciseId = params.get('exerciseId');
+    const found = exerciseId && exercises.find((e) => e.id === exerciseId);
+    if (found) {
+      linkOpened.current = true;
+      setActiveTab('all');
+      setSelectedExercise(found);
       setHighlightedId(exerciseId);
       setHighlightPulse(true);
       setTimeout(() => setHighlightPulse(false), 4000);
-      if (openMedia) {
+      if (params.get('openMedia') === '1') {
         setTargetRef({ type: 'global', id: exerciseId });
         setShowMediaModal(true);
       }
-    } else if (filters.curatedOnly) {
-      // If not found under curated, fetch full list by disabling curated filter
-      setFilters(prev => ({ ...prev, curatedOnly: false }));
+    } else if (exerciseId && filters.curatedOnly) {
+      setFilters((now) => ({ ...now, curatedOnly: false }));
+    } else {
+      linkOpened.current = true;
     }
-  }, [exercises, activeTab, filters.curatedOnly]);
+  }, [exercises, shownCurated, filters.curatedOnly]);
 
   // Auto-scroll highlighted card into view when it appears
   useEffect(() => {
@@ -286,73 +246,41 @@ export default function ExercisesPage() {
   useEffect(() => {
     filterExercises();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exercises, myExercises, filters, activeTab]);
+  }, [source, filters]);
 
-  // Standalone fetchExercises for the Refresh button (no AbortController needed for user-triggered actions)
-  const fetchExercises = useCallback(async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (filters.curatedOnly) params.set('curated', 'true');
-      const sep = params.toString() ? '&' : '?';
-      const response = await fetch(
-        `/api/workout/exercises${params.toString() ? `?${params.toString()}` : ''}${sep}include=cover,mediaCount`
-      );
-      if (response.ok) {
-        const data = await response.json();
-        setExercises(data);
-      }
-    } catch (error) {
-      console.error('Error fetching exercises:', error);
-    } finally {
-      setLoading(false);
+  // The closest names in the library while they type
+  useEffect(() => {
+    if (!linkModal || linkSearch.trim().length < 2) {
+      setLinkResults([]);
+      return;
     }
-  }, [filters.curatedOnly]);
+    const controller = new AbortController();
+    const wait = setTimeout(() => {
+      fetch(`/api/workout/exercises?search=${encodeURIComponent(linkSearch)}&limit=10`, { signal: controller.signal })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((data) => setLinkResults(Array.isArray(data) ? data : []))
+        .catch(() => {});
+    }, 200);
+    return () => {
+      clearTimeout(wait);
+      controller.abort();
+    };
+  }, [linkModal, linkSearch]);
 
   const filterExercises = () => {
-    const source = activeTab === 'mine' ? (myExercises as any[]) : (exercises as any[]);
-    let filtered = source;
-
-    if (filters.search) {
-      filtered = filtered.filter(exercise =>
-        exercise.name.toLowerCase().includes(filters.search.toLowerCase()) ||
-        exercise.category.toLowerCase().includes(filters.search.toLowerCase()) ||
-        exercise.muscleGroups.some(mg => mg.toLowerCase().includes(filters.search.toLowerCase())) ||
-        exercise.equipment.some(eq => eq.toLowerCase().includes(filters.search.toLowerCase()))
-      );
-    }
-
-    if (filters.category && filters.category !== 'all') {
-      filtered = filtered.filter(exercise => exercise.category === filters.category);
-    }
-
-    if (filters.muscleGroup && filters.muscleGroup !== 'all') {
-      filtered = filtered.filter(exercise => 
-        exercise.muscleGroups.includes(filters.muscleGroup)
-      );
-    }
-
-    if (filters.equipment && filters.equipment !== 'all') {
-      filtered = filtered.filter(exercise => 
-        exercise.equipment.includes(filters.equipment)
-      );
-    }
-
-    if (filters.difficulty && filters.difficulty !== 'all') {
-      filtered = filtered.filter(exercise => exercise.difficulty === filters.difficulty);
-    }
-    if (filters.bodyPart && filters.bodyPart !== 'all') {
-      filtered = (filtered as any[]).filter(exercise => (exercise.bodyPart || '').toLowerCase() === filters.bodyPart.toLowerCase());
-    }
-    if (filters.movementPattern && filters.movementPattern !== 'all') {
-      filtered = (filtered as any[]).filter(exercise => (exercise.movementPattern || '').toLowerCase() === filters.movementPattern.toLowerCase());
-    }
-    if (filters.type && filters.type !== 'all') {
-      filtered = (filtered as any[]).filter(exercise => (exercise.type || '').toLowerCase() === filters.type.toLowerCase());
-    }
-    if (filters.tag && filters.tag !== 'all') {
-      filtered = (filtered as any[]).filter(exercise => Array.isArray(exercise.tags) && exercise.tags.includes(filters.tag));
-    }
+    const same = (value: string | null | undefined, chosen?: string) => !chosen || chosen === 'all' || (value ?? '').toLowerCase() === chosen.toLowerCase();
+    const has = (values: string[] | null | undefined, chosen: string) => !chosen || chosen === 'all' || (values ?? []).some((v) => same(v, chosen));
+    let filtered = source.filter((e) =>
+      textMatches(filters.search, e.name, e.category, ...(e.muscleGroups ?? []), ...(e.equipment ?? []))
+      && same(e.category, filters.category)
+      && has(e.muscleGroups, filters.muscleGroup)
+      && has(e.equipment, filters.equipment)
+      && same(e.difficulty, filters.difficulty)
+      && same(e.bodyPart, filters.bodyPart)
+      && same(e.movementPattern, filters.movementPattern)
+      && same(e.type, filters.type)
+      && has(e.tags, filters.tag)
+    );
 
     // Media Status filter (global exercises only)
     if (activeTab === 'all' && filters.mediaStatus && filters.mediaStatus !== 'all') {
@@ -410,6 +338,8 @@ export default function ExercisesPage() {
       default: return 'bg-gray-100 text-gray-800';
     }
   };
+
+  const inUse = Object.entries(filters).filter(([name, value]) => !['search', 'curatedOnly'].includes(name) && value && value !== 'all').length;
 
   // Pagination
   const totalPages = Math.ceil(filteredExercises.length / itemsPerPage);
@@ -538,6 +468,12 @@ export default function ExercisesPage() {
               </div>
             </div>
 
+            {/* On phones the exercises come first; the other filters open with a button */}
+            <Button variant="outline" className="h-11 sm:hidden" aria-expanded={moreFilters} onClick={() => setMoreFilters((open) => !open)}>
+              <Filter className="mr-2 h-4 w-4" aria-hidden />
+              {moreFilters ? 'Fewer filters' : `More filters${inUse > 0 ? ` (${inUse} in use)` : ''}`}
+            </Button>
+            <div className={moreFilters ? 'contents' : 'hidden sm:contents'}>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Category</label>
               <Select
@@ -684,21 +620,22 @@ export default function ExercisesPage() {
                 </SelectContent>
               </Select>
             </div>
+            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-4">
             <div className="text-xs sm:text-sm text-gray-600">
-              Showing {filteredExercises.length} of {exercises.length} exercises
+              Showing {filteredExercises.length} of {source.length} exercises
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-2">
-                <input id="curatedOnly" type="checkbox" className="h-4 w-4" checked={filters.curatedOnly} onChange={(e)=>setFilters(prev=>({ ...prev, curatedOnly: e.target.checked }))} />
+              <div className="flex min-h-11 items-center gap-2">
+                <input id="curatedOnly" type="checkbox" className="h-5 w-5 accent-brand-primary sm:h-4 sm:w-4" checked={filters.curatedOnly} onChange={(e)=>setFilters(prev=>({ ...prev, curatedOnly: e.target.checked }))} />
                 <label htmlFor="curatedOnly" className="text-sm">Curated only</label>
               </div>
               <Button variant="outline" size="sm" onClick={clearFilters}>
                 Clear Filters
               </Button>
-              <Button variant="outline" size="sm" onClick={fetchExercises}>
+              <Button variant="outline" size="sm" onClick={() => setRound((n) => n + 1)}>
                 <RefreshCw className="h-4 w-4 mr-1 sm:mr-2" />
                 Refresh
               </Button>
@@ -741,20 +678,19 @@ export default function ExercisesPage() {
                     >
                     <Card
                       data-ex-id={exercise.id}
-                      className={`overflow-hidden group h-full ${highlightedId===exercise.id ? `ring-2 ring-indigo-500${highlightPulse ? ' animate-pulse' : ''}` : ''}`}
+                      className={`overflow-hidden group h-full ${highlightedId===exercise.id ? `ring-2 ring-brand-primary${highlightPulse ? ' animate-pulse' : ''}` : ''}`}
                     >
                       <div className="relative aspect-video bg-gray-50">
-                        {coverUrl ? (
+                        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">No image</div>
+                        {coverUrl && (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={coverUrl} alt={exercise.name} className="absolute inset-0 h-full w-full object-cover" />
-                        ) : (
-                          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">No image</div>
+                          <img src={coverUrl} alt={exercise.name} loading="lazy" onError={hideBrokenImage} className="absolute inset-0 h-full w-full bg-white object-cover" />
                         )}
                         <div className="absolute top-2 right-2 flex items-center gap-1">
                           {mediaCount !== undefined && mediaCount > 0 && (
                             <span className="rounded bg-green-600 text-white text-xs px-2 py-0.5 flex items-center gap-1">
-                              <Play className="h-3 w-3" />
-                              {mediaCount} {mediaCount === 1 ? 'video' : 'videos'}
+                              <ImageIcon className="h-3 w-3" aria-hidden />
+                              {mediaCount} media
                             </span>
                           )}
                           {mediaCount === 0 && (
@@ -823,6 +759,19 @@ export default function ExercisesPage() {
                   )
                 })}
               </motion.div>
+
+              {filteredExercises.length === 0 && (
+                <div className="py-10 text-center">
+                  <p className="text-muted-foreground">
+                    {activeTab === 'mine' && myExercises.length === 0 ? 'Exercises that you add or create are kept here.' : 'No exercises match.'}
+                  </p>
+                  {activeTab === 'all' && filters.curatedOnly ? (
+                    <Button className="mt-3 h-11" onClick={() => setFilters((now) => ({ ...now, curatedOnly: false }))}>Search the whole library</Button>
+                  ) : source.length > 0 && (
+                    <Button variant="outline" className="mt-3 h-11" onClick={clearFilters}>Clear Filters</Button>
+                  )}
+                </div>
+              )}
 
               {/* Pagination */}
               {totalPages > 1 && (
@@ -934,30 +883,8 @@ export default function ExercisesPage() {
       </Card>
 
       {/* Exercise Detail Modal */}
-      <AnimatePresence>
       {selectedExercise && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <motion.div
-            variants={!prefersReducedMotion ? scaleVariants : undefined}
-            initial={!prefersReducedMotion ? "hidden" : undefined}
-            animate={!prefersReducedMotion ? "visible" : undefined}
-            exit={!prefersReducedMotion ? "exit" : undefined}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="max-w-2xl w-full"
-          >
-          <Card className="max-h-[90vh] overflow-y-auto">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>{selectedExercise.name}</CardTitle>
-                <Button
-                  variant="outline"
-                  onClick={() => setSelectedExercise(null)}
-                >
-                  Close
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
+        <Popup title={selectedExercise.name} onClose={() => setSelectedExercise(null)}>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <h4 className="font-semibold mb-2">Category</h4>
@@ -995,26 +922,32 @@ export default function ExercisesPage() {
                 </div>
               </div>
 
-              {selectedExercise.instructions && (
-                <div>
-                  <h4 className="font-semibold mb-2">Instructions</h4>
-                  <p className="text-gray-700 whitespace-pre-wrap">
-                    {selectedExercise.instructions}
-                  </p>
-                </div>
-              )}
+              {activeTab === 'mine' ? (
+                <>
+                  {selectedExercise.instructions && (
+                    <div>
+                      <h4 className="font-semibold mb-2">Instructions</h4>
+                      <p className="text-gray-700 whitespace-pre-wrap">
+                        {selectedExercise.instructions}
+                      </p>
+                    </div>
+                  )}
 
-              {selectedExercise.safetyNotes && (
-                <div>
-                  <h4 className="font-semibold mb-2">Safety Notes</h4>
-                  <p className="text-red-700 whitespace-pre-wrap">
-                    {selectedExercise.safetyNotes}
-                  </p>
-                </div>
+                  {selectedExercise.safetyNotes && (
+                    <div>
+                      <h4 className="font-semibold mb-2">Safety Notes</h4>
+                      <p className="text-red-700 whitespace-pre-wrap">
+                        {selectedExercise.safetyNotes}
+                      </p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <ExerciseGuide exerciseId={selectedExercise.id} />
               )}
 
               <div className="flex space-x-2">
-                {selectedExercise.videoUrl && (
+                {activeTab === 'mine' && selectedExercise.videoUrl && (
                   <Button asChild>
                     <a href={selectedExercise.videoUrl} target="_blank" rel="noopener noreferrer">
                       <Play className="h-4 w-4 mr-2" />
@@ -1022,7 +955,7 @@ export default function ExercisesPage() {
                     </a>
                   </Button>
                 )}
-                {selectedExercise.imageUrl && (
+                {activeTab === 'mine' && selectedExercise.imageUrl && (
                   <Button variant="outline" asChild>
                     <a href={selectedExercise.imageUrl} target="_blank" rel="noopener noreferrer">
                       <ImageIcon className="h-4 w-4 mr-2" />
@@ -1032,22 +965,12 @@ export default function ExercisesPage() {
                 )}
                 <Button variant="outline" onClick={() => { setTargetRef({ type: activeTab==='mine' ? 'user' : 'global', id: (selectedExercise as any).id }); setShowMediaModal(true) }}>Add Media</Button>
               </div>
-            </CardContent>
-          </Card>
-          </motion.div>
-        </div>
+        </Popup>
       )}
-      </AnimatePresence>
 
       {/* Add Media Modal */}
       {showMediaModal && targetRef && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <Card className="max-w-md w-full">
-            <CardHeader>
-              <CardTitle>Add Media</CardTitle>
-              <CardDescription>Link Instagram/TikTok/YouTube URLs to this exercise.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
+        <Popup title="Add Media" description="Link Instagram/TikTok/YouTube URLs to this exercise." onClose={() => setShowMediaModal(false)}>
               <div>
                 <label className="text-sm block mb-1">Provider</label>
                 <Select value={mediaForm.provider} onValueChange={(v) => setMediaForm(prev => ({ ...prev, provider: v }))}>
@@ -1062,75 +985,51 @@ export default function ExercisesPage() {
               </div>
               <div>
                 <label className="text-sm block mb-1">URL</label>
-                <Input aria-label="https://" placeholder="https://..." value={mediaForm.url} onChange={(e) => setMediaForm(prev => ({ ...prev, url: e.target.value }))} />
+                <Input aria-label="Link, starting with https://" type="url" inputMode="url" placeholder="https://..." value={mediaForm.url} onChange={(e) => setMediaForm(prev => ({ ...prev, url: e.target.value }))} />
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => setShowMediaModal(false)}>Cancel</Button>
-                <Button onClick={async () => {
+                <Button disabled={!/^https:\/\/\S+\.\S+/.test(mediaForm.url.trim())} onClick={async () => {
                   const endpoint = targetRef.type === 'global' ? `/api/workout/exercises/${targetRef.id}/media` : `/api/workout/my_exercises/${targetRef.id}/media`
                   if (!(await save(endpoint, 'POST', mediaForm))) return
                   notify('Thank you. Your media was sent.')
+                  setMediaForm((now) => ({ ...now, url: '' }))
                   setShowMediaModal(false)
                 }}>Save</Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+        </Popup>
       )}
 
       {/* Link to Global Exercise Modal */}
       {linkModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <Card className="max-w-xl w-full">
-            <CardHeader>
-              <CardTitle>Link "{linkModal.name}" to a global exercise</CardTitle>
-              <CardDescription>Select the closest match from the global database.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
+        <Popup title={`Link "${linkModal.name}" to a global exercise`} description="Select the closest match from the global database." onClose={() => setLinkModal(null)}>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input aria-label="Search global exercises" className="pl-10" placeholder="Search global exercises..." value={linkSearch} onChange={async (e)=>{
-                  const v = e.target.value; setLinkSearch(v);
-                  if (v.trim().length >= 2) {
-                    const r = await fetch(`/api/workout/exercises?search=${encodeURIComponent(v)}&limit=10`);
-                    const data = r.ok ? await r.json() : [];
-                    setLinkResults(Array.isArray(data) ? data : []);
-                  } else {
-                    setLinkResults([]);
-                  }
-                }} />
+                <Input aria-label="Search global exercises" className="pl-10" placeholder="Search global exercises..." value={linkSearch} onChange={(e) => setLinkSearch(e.target.value)} />
               </div>
               <div className="max-h-64 overflow-auto border rounded">
                 {linkResults.length === 0 ? (
                   <div className="p-3 text-sm text-gray-500">No results. Try another search.</div>
                 ) : linkResults.map((ex: any) => (
-                  <div key={ex.id} className="p-3 hover:bg-gray-50 cursor-pointer border-b last:border-0" onClick={async ()=>{
+                  <button type="button" key={ex.id} className="block w-full border-b p-3 text-left last:border-0 hover:bg-accent focus-visible:bg-accent" onClick={async ()=>{
                     if (!(await save(`/api/workout/my_exercises/${linkModal.userExerciseId}`, 'PUT', { baseExerciseId: ex.id }))) return;
                     const res = await fetch('/api/workout/my_exercises'); if (res.ok) setMyExercises(await res.json());
                     setLinkModal(null);
                   }}>
                     <div className="font-medium">{ex.name}</div>
                     <div className="text-xs text-gray-500">{ex.category} • {(ex.muscleGroups||[]).slice(0,2).join(', ')}</div>
-                  </div>
+                  </button>
                 ))}
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={()=>setLinkModal(null)}>Cancel</Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+        </Popup>
       )}
 
       {/* Create Exercise Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <Card className="max-w-2xl w-full">
-            <CardHeader>
-              <CardTitle>Create Exercise</CardTitle>
-              <CardDescription>Add a custom exercise to My Exercise Library.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
+        <Popup title="Create Exercise" description="Add a custom exercise to My Exercise Library." onClose={() => setShowCreateModal(false)}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm">Name</label>
@@ -1182,7 +1081,7 @@ export default function ExercisesPage() {
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={()=>setShowCreateModal(false)}>Cancel</Button>
-                <Button onClick={async ()=>{
+                <Button disabled={!createForm.name.trim()} onClick={async ()=>{
                   const payload = {
                     name: createForm.name,
                     category: createForm.category || 'Other',
@@ -1193,18 +1092,14 @@ export default function ExercisesPage() {
                     safetyNotes: createForm.safetyNotes || undefined,
                     visibility: createForm.visibility,
                   };
-                  const res = await fetch('/api/workout/my_exercises', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                  if (res.ok) {
-                    const list = await fetch('/api/workout/my_exercises');
-                    if (list.ok) setMyExercises(await list.json());
-                    setShowCreateModal(false);
-                    setCreateForm({ name:'', category:'', muscleGroups:'', equipment:'', difficulty:'BEGINNER', instructions:'', safetyNotes:'', visibility:'private' });
-                  }
+                  if (!(await save('/api/workout/my_exercises', 'POST', payload))) return;
+                  const list = await fetch('/api/workout/my_exercises');
+                  if (list.ok) setMyExercises(await list.json());
+                  setShowCreateModal(false);
+                  setCreateForm({ name:'', category:'', muscleGroups:'', equipment:'', difficulty:'BEGINNER', instructions:'', safetyNotes:'', visibility:'private' });
                 }}>Create</Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+        </Popup>
       )}
     </div>
   );

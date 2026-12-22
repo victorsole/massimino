@@ -17,20 +17,28 @@ export function equipmentOf(equipment: string[]): string[] {
 const words = (text: string) =>
   text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
 
+/** Every word asked for begins a word of the text, in any order; "pullup" also finds "Pull-up". */
+export function textMatches(query: string, ...text: (string | null | undefined)[]): boolean {
+  const asked = words(query);
+  const there = words(text.filter(Boolean).join(' '));
+  const joined = asked.join('');
+  return asked.every((a) => there.some((t) => t.startsWith(a))) || (joined.length > 3 && words(text[0] ?? '').join('').includes(joined));
+}
+
+/** The words to look for in the database, which knows no accents or hyphens. */
+export const searchWords = words;
+
 /**
  * Exercises that match, best first. Words may come in any order and be cut short
  * ("bench inc" finds Incline Bench Press). What the person did lately comes first.
  */
 export function searchLibrary(all: LibraryExercise[], { query, muscle, equipment }: { query: string; muscle: string; equipment: string }): LibraryExercise[] {
   const asked = words(query);
-  const joined = asked.join('');
   return all
     .filter((e) => (!muscle || (musclesOf(e.muscles) as string[]).includes(muscle)) && (!equipment || equipmentOf(e.equipment).includes(equipment)))
     .flatMap((e) => {
+      if (!textMatches(query, e.name)) return [];
       const name = words(e.name);
-      // "pullup" finds "Pull-up"
-      const together = joined.length > 3 && name.join('').includes(joined);
-      if (!together && !asked.every((a) => name.some((n) => n.startsWith(a)))) return [];
       const starts = asked.length > 0 && name.join(' ').startsWith(asked.join(' '));
       return [{ e, starts, length: name.length, main: muscle !== '' && musclesOf(e.muscles)[0] === muscle }];
     })

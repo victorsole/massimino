@@ -1,7 +1,7 @@
 // src/app/exercises/contribute/page.tsx
 "use client"
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -20,29 +20,15 @@ export default function ContributePage() {
   const [mediaModalOpen, setMediaModalOpen] = useState(false)
   const [searchModalOpen, setSearchModalOpen] = useState(false)
 
-  useEffect(() => {
-    let ignore = false
-    async function run() {
-      setLoading(true)
-      try {
-        const [prioRes, exRes] = await Promise.all([
-          fetch('/api/workout/exercises/priority?limit=20', { cache: 'no-store' }),
-          fetch('/api/workout/exercises?include=mediaCount', { cache: 'no-store' }),
-        ])
-        const prio = prioRes.ok ? await prioRes.json() : { items: [] }
-        const ex = exRes.ok ? await exRes.json() : []
-        if (ignore) return
-        setPriority(prio.items || [])
-        const total = Array.isArray(ex) ? ex.length : 0
-        const filled = Array.isArray(ex) ? ex.filter((e: any) => (e.mediaCount || 0) > 0).length : 0
-        setCoverage({ filled, total })
-      } finally {
-        if (!ignore) setLoading(false)
-      }
-    }
-    run()
-    return () => { ignore = true }
+  const load = useCallback(async () => {
+    const res = await fetch('/api/workout/exercises/priority?limit=20', { cache: 'no-store' }).catch(() => null)
+    const data = res?.ok ? await res.json() : null
+    setPriority(data?.items ?? [])
+    setCoverage(data?.coverage ?? { filled: 0, total: 0 })
+    setLoading(false)
   }, [])
+
+  useEffect(() => { void load() }, [load])
 
   const pct = useMemo(() => coverage.total > 0 ? Math.round((coverage.filled / coverage.total) * 100) : 0, [coverage])
 
@@ -55,17 +41,6 @@ export default function ContributePage() {
     setSearchModalOpen(false)
     setSelectedExercise(exercise)
     setMediaModalOpen(true)
-  }
-
-  const handleMediaAdded = () => {
-    // Refresh coverage stats after media is added
-    fetch('/api/workout/exercises?include=mediaCount', { cache: 'no-store' })
-      .then(res => res.ok ? res.json() : [])
-      .then(ex => {
-        const total = Array.isArray(ex) ? ex.length : 0
-        const filled = Array.isArray(ex) ? ex.filter((e: any) => (e.mediaCount || 0) > 0).length : 0
-        setCoverage({ filled, total })
-      })
   }
 
   return (
@@ -177,7 +152,7 @@ export default function ContributePage() {
             setSelectedExercise(null)
           }}
           exerciseId={selectedExercise.id}
-          onMediaAdded={handleMediaAdded}
+          onMediaAdded={load}
         />
       )}
     </div>
