@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 const suggestions = [
   { href: '/exercises', label: 'Exercise library' },
-  { href: '/workout-log?tab=programs', label: 'Training programmes' },
+  { href: '/programs', label: 'Training programmes' },
   { href: '/fitness-intelligence', label: 'Fitness Intelligence' },
   { href: '/contact', label: 'Contact us' },
 ];

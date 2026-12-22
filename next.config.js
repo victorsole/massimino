@@ -149,6 +149,8 @@ const nextConfig = {
               },
             ]
           : []),
+        // Three programmes are stored under the name of a third party; their address leaves it out
+        { source: '/workout-log/programs/nasm-:name/:rest*', destination: '/workout-log/programs/:name/:rest*', permanent: true },
         // Redirect missing /bio routes to /login
         {
           source: '/bio/signup',
@@ -176,6 +178,16 @@ const nextConfig = {
         // which only redirects when the username exists and 404s otherwise.
       ];
       return redirects;
+    },
+  
+    // The other half of the redirect above: the clean address answers with the stored programme
+    async rewrites() {
+      return [
+        {
+          source: '/workout-log/programs/:name(fat-loss-program|muscle-gain-program|performance-program)/:rest*',
+          destination: '/workout-log/programs/nasm-:name/:rest*',
+        },
+      ];
     },
   
     // Logging configuration

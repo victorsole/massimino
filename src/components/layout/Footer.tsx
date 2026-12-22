@@ -119,6 +119,11 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/programs" className="text-gray-600 hover:text-brand-primary transition-colors">
+                    Programs
+                  </Link>
+                </li>
+                <li>
                   <Link href="/exercises" className="text-gray-600 hover:text-brand-primary transition-colors">
                     Exercises
                   </Link>

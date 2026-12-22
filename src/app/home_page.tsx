@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { scrollRevealVariants } from '@/lib/animations/variants';
+import { programmePath } from '@/lib/programme_page';
 import { Shield, TrendingUp, Users, Dumbbell, ArrowRight } from 'lucide-react';
 import { ScrollCue } from '@/components/ui/scroll_cue';
 
@@ -36,12 +37,12 @@ const HOME_EXTRA_PARTNERS = [
 ];
 
 const FEATURED_PROGRAMS = [
-  { name: 'The Golden Six', category: 'Classic', tag: 'Strength' },
-  { name: 'HIIT Workout', category: 'Modality', tag: 'Cardio' },
-  { name: 'Hyrox Training', category: 'Competition', tag: 'Endurance' },
-  { name: 'Fat Loss', category: 'Goal-Based', tag: 'Weight Loss' },
-  { name: 'Classic Physique PPL', category: 'Classic', tag: 'Hypertrophy' },
-  { name: 'Postpartum Recovery', category: 'Lifestyle', tag: 'Wellness' },
+  { id: 'arnold-golden-six', name: 'The Golden Six', category: 'Classic', tag: 'Strength' },
+  { id: 'hiit-workout', name: 'HIIT Workout', category: 'Modality', tag: 'Cardio' },
+  { id: 'hyrox-training', name: 'Hyrox Training', category: 'Competition', tag: 'Endurance' },
+  { id: 'nasm-fat-loss-program', name: 'Fat Loss', category: 'Goal-Based', tag: 'Weight Loss' },
+  { id: 'cbum-classic-physique', name: 'Classic Physique PPL', category: 'Classic', tag: 'Hypertrophy' },
+  { id: 'i-just-became-a-mum', name: 'Postpartum Recovery', category: 'Lifestyle', tag: 'Wellness' },
 ];
 
 /* ─── Animated counter hook ─── */
@@ -406,28 +407,30 @@ export default function HomePage() {
             {FEATURED_PROGRAMS.map((program, i) => (
               <motion.div
                 key={program.name}
-                className="grid grid-cols-1 md:grid-cols-[180px_1fr_180px] items-center p-5 md:px-8 bg-white/80 hover:bg-brand-primary/[0.06] transition-colors cursor-pointer"
+                className="bg-white/80 hover:bg-brand-primary/[0.06] transition-colors"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
               >
-                <span className="font-display text-xs font-medium uppercase tracking-wider text-brand-primary/80 mb-1 md:mb-0">
-                  {program.category}
-                </span>
-                <span className="font-display text-lg md:text-xl font-semibold uppercase tracking-wide text-[#2b5069] text-center">
-                  {program.name}
-                </span>
-                <span className="font-body text-xs uppercase tracking-wider text-[#2b5069]/80 text-right mt-1 md:mt-0">
-                  {program.tag}
-                </span>
+                <Link href={programmePath(program.id)} prefetch={false} className="grid grid-cols-1 md:grid-cols-[180px_1fr_180px] items-center p-5 md:px-8">
+                  <span className="font-display text-xs font-medium uppercase tracking-wider text-brand-primary/80 mb-1 md:mb-0">
+                    {program.category}
+                  </span>
+                  <span className="font-display text-lg md:text-xl font-semibold uppercase tracking-wide text-[#2b5069] text-center">
+                    {program.name}
+                  </span>
+                  <span className="font-body text-xs uppercase tracking-wider text-[#2b5069]/80 text-right mt-1 md:mt-0">
+                    {program.tag}
+                  </span>
+                </Link>
               </motion.div>
             ))}
           </div>
 
           <div className="text-center mt-10">
             <Link
-              href="/massiminos"
+              href="/programs"
               className="rounded-full inline-flex items-center gap-2 px-8 py-3 border border-brand-primary text-brand-primary font-display text-sm font-semibold uppercase tracking-wider hover:bg-brand-primary hover:text-white transition-all"
             >
               View All Programs <ArrowRight className="w-4 h-4" />

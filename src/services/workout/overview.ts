@@ -2,6 +2,7 @@ import type { Session } from 'next-auth';
 import { prisma } from '@/core/database/client';
 import { programmeFacts, type ProgrammeFacts } from '@/lib/programme_facts';
 import { totalWorkouts } from '@/lib/programme_sessions';
+import { withoutMarks } from '@/lib/programme_page';
 import { programmeWeeks, type ProgrammeDay } from '@/lib/programme_today';
 import { withProgrammeText } from '@/services/workout/programme_text';
 import { canOpenProgramme } from '@/services/workout/template_access';
@@ -28,6 +29,7 @@ export interface ProgrammeOverview {
   perWeek: string | null;
   workouts: number;
   following: boolean;
+  updatedAt: Date;
 }
 
 function categoryOf(data: any, athlete: AthleteInfo | null): ProgramCategory {
@@ -77,7 +79,7 @@ export async function programmeOverview(id: string, session: Session | null): Pr
   return {
     id,
     name: programme.name,
-    description: programme.description ?? '',
+    description: withoutMarks(programme.description ?? ''),
     duration: programme.duration,
     level: programme.difficulty.charAt(0) + programme.difficulty.slice(1).toLowerCase(),
     category: categoryOf(data, athlete),
@@ -87,5 +89,6 @@ export async function programmeOverview(id: string, session: Session | null): Pr
     perWeek: counts.length === 0 ? null : fewest === most ? `${most}` : `${fewest}-${most}`,
     workouts: totalWorkouts(programme),
     following: Boolean(followed),
+    updatedAt: row.updatedAt,
   };
 }

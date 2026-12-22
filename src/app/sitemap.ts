@@ -4,6 +4,8 @@
 import type { MetadataRoute } from 'next'
 import { prisma } from '@/core/database/client'
 import { bioProfileUrl } from '@/lib/bio-url'
+import { programmePath } from '@/lib/programme_page'
+import { publicProgrammes } from '@/services/workout/catalogue'
 
 const BASE_URL = 'https://massimino.fitness'
 
@@ -22,6 +24,7 @@ type StaticRoute = {
 const STATIC_ROUTES: StaticRoute[] = [
   { path: '/', priority: 1, changeFrequency: 'weekly' },
   { path: '/exercises', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/programs', priority: 0.9, changeFrequency: 'weekly' },
   // "Last updated: June 2026" in src/data/fitness/europe_2024.ts
   { path: '/fitness-intelligence', priority: 0.9, changeFrequency: 'monthly', lastModified: '2026-06-01' },
   { path: '/community', priority: 0.7, changeFrequency: 'daily' },
@@ -89,14 +92,9 @@ async function getTrainerProfiles(): Promise<MetadataRoute.Sitemap> {
 /** The programmes anyone may read, at the address their own page names as the right one */
 async function getProgrammes(): Promise<MetadataRoute.Sitemap> {
   try {
-    const programmes = await prisma.program_templates.findMany({
-      where: { isActive: true, isPublic: true },
-      select: { id: true, updatedAt: true },
-      orderBy: { name: 'asc' },
-      take: 5000,
-    })
-    return programmes.map((programme) => ({
-      url: `${BASE_URL}/workout-log/programs/${programme.id}`,
+    const groups = await publicProgrammes()
+    return groups.flatMap((group) => group.programmes).map((programme) => ({
+      url: `${BASE_URL}${programmePath(programme.id)}`,
       lastModified: programme.updatedAt,
       changeFrequency: 'monthly' as const,
       priority: 0.8,

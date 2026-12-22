@@ -4,6 +4,8 @@ import { getToken } from 'next-auth/jwt'
 
 // Pages that only make sense with an account. A visitor signs in first and comes back.
 const ACCOUNT_PAGES = ['/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings']
+// Joining a programme needs an account; reading it does not
+const JOIN_PAGE = /^\/workout-log\/programs\/[^/]+\/join$/
 const SESSION_COOKIES = ['__Secure-next-auth.session-token', 'next-auth.session-token']
 
 export async function proxy(request: NextRequest) {
@@ -18,7 +20,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Only the cookie is checked here; every page and route still verifies the session itself
-  if (ACCOUNT_PAGES.includes(pathname) && !SESSION_COOKIES.some((name) => request.cookies.has(name))) {
+  if ((ACCOUNT_PAGES.includes(pathname) || JOIN_PAGE.test(pathname)) && !SESSION_COOKIES.some((name) => request.cookies.has(name))) {
     const login = new URL('/login', request.url)
     login.searchParams.set('callbackUrl', pathname + request.nextUrl.search)
     return NextResponse.redirect(login)
@@ -28,5 +30,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/login', '/signup', '/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings'],
+  matcher: ['/', '/login', '/signup', '/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings', '/workout-log/programs/:id/join'],
 }

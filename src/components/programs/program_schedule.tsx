@@ -167,6 +167,9 @@ function DayCard({ day, photo, open, onToggle, onChoose }: {
         <span className="relative min-w-0 flex-1">
           <span className="block text-sm font-semibold">{day.title.replace(/^Week [\d-]+\s*[-:]\s*/, '')}</span>
           {day.subtitle && <span className={`block text-xs ${photo ? '' : 'text-muted-foreground'}`}>{day.subtitle}</span>}
+          {!open && !empty && (
+            <span className={`block truncate text-xs ${photo ? '' : 'text-muted-foreground'}`}>{[...new Set(day.exercises.map((e) => e.name))].join(', ')}</span>
+          )}
         </span>
         {!empty && (
           <span className={`relative flex shrink-0 items-center gap-2 text-xs ${photo ? '' : 'text-muted-foreground'}`}>

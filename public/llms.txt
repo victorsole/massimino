@@ -8,6 +8,7 @@ Massimino offers general fitness information and isn't medical advice. The site 
 
 - [Home](https://massimino.fitness/): what Massimino is, featured training programmes and partners
 - [Exercise library](https://massimino.fitness/exercises): 1,200+ curated exercises, searchable by muscle group, equipment, difficulty and movement pattern, with instructions
+- [Training programs](https://massimino.fitness/programs): every public training programme, each with its own page showing all the workouts, exercises, sets, repetitions, rest and equipment: strength, muscle, fat loss, cardio, mobility, Hyrox, castellers (human towers), and training around an injury or after giving birth
 - [Fitness Intelligence](https://massimino.fitness/fitness-intelligence): European fitness market data (EuropeActive/Deloitte, FY2025), Eurostat physical-activity and sport-employment statistics, Eurobarometer 525 sport participation by gender, and Paris 2024 medals per capita, by country, in an interactive atlas with CSV and GeoJSON download
 - [Safety guidelines](https://massimino.fitness/safety): community rules, how content is moderated and how to report a problem
 - [Community](https://massimino.fitness/community): community feed and discovery
@@ -20,7 +21,7 @@ Massimino offers general fitness information and isn't medical advice. The site 
 ## Features (signed-in users)
 
 - Workout logging: sessions, sets, reps, weight, RPE, personal records and history
-- Training programmes: a catalogue of programme templates with subscriptions and progress tracking
+- Following a training programme: the workout of the day, with progress tracking
 - Massichat: an AI fitness coach
 - Trainers and teams: public trainer profiles, coach and athlete management, invitations and challenges
 - Assessments and nutrition: posture, cardio and readiness forms, and nutrition tools
