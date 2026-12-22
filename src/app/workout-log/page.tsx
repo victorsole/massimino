@@ -1,5 +1,6 @@
 // src/app/workout-log/page.tsx
 'use client';
+import { nextPosition, storedWeek, templateSessionsForWeek, totalWorkouts as programmeWorkouts } from '@/lib/programme_sessions';
 import { save } from '@/lib/save'
 import { exerciseImageUrl, hideBrokenImage } from '@/lib/exercise-image';
 import { notify, confirmAction } from '@/lib/notify';
@@ -177,6 +178,12 @@ function WorkoutLogPageContent() {
       setActiveTab(urlTabParam as WorkoutTab);
     }
   }, [urlTabParam]);
+
+  // Keep the address on the open tab, so a reload or a shared link comes back to it
+  const changeTab = (tab: WorkoutTab) => {
+    setActiveTab(tab);
+    window.history.replaceState(null, '', `/workout-log?tab=${tab}`);
+  };
 
   // New mobile UI state
   const [showAddEntryModal, setShowAddEntryModal] = useState(false);
@@ -358,7 +365,7 @@ function WorkoutLogPageContent() {
 
                 const durationWeeks = getDurationWeeks();
                 const frequencyPerWeek = getFrequencyPerWeek();
-                const totalWorkouts = templateData.metadata?.total_workouts || (durationWeeks * frequencyPerWeek) || 0;
+                const totalWorkouts = programmeWorkouts(template) || templateData.metadata?.total_workouts || (durationWeeks * frequencyPerWeek) || 0;
 
                 return {
                   subscription: {
@@ -368,11 +375,11 @@ function WorkoutLogPageContent() {
                     started_at: sub.startedAt || sub.createdAt,
                     current_week: sub.currentWeek || 1,
                     current_day: sub.currentDay || 1,
-                    progress_percentage: sub.progressPercentage || 0,
+                    progress_percentage: totalWorkouts > 0 ? Math.min(100, Math.round(((sub.workoutsCompleted || 0) / totalWorkouts) * 100)) : 0,
                     is_active: sub.isActive,
                     status: sub.status,
                     is_currently_active: !!sub.isCurrentlyActive,
-                    completed_workouts: sub.completedWorkouts || 0,
+                    completed_workouts: sub.workoutsCompleted || 0,
                     total_workouts: totalWorkouts,
                   },
                   program: {
@@ -754,29 +761,6 @@ function WorkoutLogPageContent() {
     return [];
   };
 
-  // Get current workout from active program subscription
-  // Programmes such as Hyrox and HIIT keep their sessions in templateData.training_days
-  // (a flat list named "Week 1 - Session 2: ...") and have no microcycles in the database.
-  // Returns the sessions of one week, in order.
-  const templateSessionsForWeek = (templateData: any, week: number): any[] => {
-    const days: any[] = Array.isArray(templateData?.training_days) ? templateData.training_days : [];
-    if (days.length === 0) return [];
-    const parsed = days.map((d) => {
-      const m = String(d.day_name || '').match(/Week\s+(\d+)\s*-\s*Session\s+(\d+)/i);
-      return m ? { week: parseInt(m[1], 10), session: parseInt(m[2], 10), day: d } : null;
-    });
-    if (parsed.every(Boolean)) {
-      return (parsed as { week: number; session: number; day: any }[])
-        .filter((x) => x.week === week)
-        .sort((a, b) => a.session - b.session)
-        .map((x) => x.day);
-    }
-    // No week in the names: split the list evenly over the programme's weeks
-    const weeks = Number(templateData?.duration_weeks) || 1;
-    const perWeek = Number(templateData?.frequency_per_week) || Math.ceil(days.length / weeks);
-    return days.slice((week - 1) * perWeek, week * perWeek);
-  };
-
   const workoutFromTemplateDays = (activeSub: any, program: any, currentWeek: number, currentDay: number): any => {
     const sessions = templateSessionsForWeek(program?.templateData, currentWeek);
     if (sessions.length === 0) return null;
@@ -810,30 +794,11 @@ function WorkoutLogPageContent() {
     const currentDay = activeSub.currentDay || 1;
     const program = activeSub.program_templates;
     if (!program) return null;
-    if (!program.program_phases || program.program_phases.length === 0) {
+    const stored = storedWeek(program, currentWeek);
+    if (!stored) {
       return workoutFromTemplateDays(activeSub, program, currentWeek, currentDay);
     }
-
-    // Find the phase that contains the current week
-    // First, try to find by microcycle weekNumber
-    let currentPhase = program.program_phases.find((phase: any) => {
-      return phase.microcycles && phase.microcycles.some((micro: any) => micro.weekNumber === currentWeek);
-    });
-
-    // Fallback: if no phase found and there's only one phase, use it
-    if (!currentPhase && program.program_phases.length === 1) {
-      currentPhase = program.program_phases[0];
-    }
-
-    if (!currentPhase) {
-      return workoutFromTemplateDays(activeSub, program, currentWeek, currentDay);
-    }
-
-    // Find the microcycle for current week
-    const currentMicrocycle = (currentPhase.microcycles || []).find((micro: any) => micro.weekNumber === currentWeek);
-    if (!currentMicrocycle || !currentMicrocycle.workouts) {
-      return workoutFromTemplateDays(activeSub, program, currentWeek, currentDay);
-    }
+    const { phase: currentPhase, microcycle: currentMicrocycle } = stored;
 
     // Find the workout for current day
     const currentWorkout = currentMicrocycle.workouts.find((workout: any) => workout.dayNumber === currentDay);
@@ -1083,6 +1048,41 @@ function WorkoutLogPageContent() {
     setExerciseSearch('');
   };
 
+  // Put an exercise of the programme in the form, ready to log
+  const selectProgrammeExercise = (ex: any) => {
+    const name: string = ex.exerciseName || ex.exercises?.name || '';
+    // "Standing balance on one foot (3x15 sec)": the part in brackets is not the name
+    const plain = name.replace(/\(.*?\)/g, '').trim().toLowerCase();
+    const known = exercises.map((e) => ({ e, n: (e.name || '').toLowerCase() })).filter(({ n }) => n.length > 0);
+    const found = ex.exerciseName
+      ? (known.find(({ n }) => n === name.toLowerCase() || n === plain)
+        ?? known.find(({ n }) => plain.length > 3 && n.length > 3 && (n.includes(plain) || plain.includes(n))))?.e
+      : ex.exercises;
+    const reps = String(ex.repsMin || ex.repsMax || '').match(/\d+/)?.[0] ?? '';
+
+    setIsAddingEntry(true);
+    if (found) {
+      setSelectedExercise(found);
+      setExerciseSearch('');
+    } else {
+      // Not in the library: a set needs an exercise from it, so search for the closest one
+      setSelectedExercise(null);
+      setExerciseSearch(plain);
+      notify(`"${name}" is not in our exercise library yet. Search for the closest one to log it.`);
+    }
+    setNewEntry((prev) => ({
+      ...prev,
+      exercise: found?.name ?? '',
+      exerciseId: found?.id ?? '',
+      sets: '1',
+      reps,
+      setType: 'STRAIGHT',
+    }));
+    setTimeout(() => {
+      document.querySelector('[data-workout-form]')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
   // Helper: parse comma-separated weight string into array of numbers
   const parseWeights = (s: string): number[] => (s || '')
     .split(',')
@@ -1224,7 +1224,7 @@ function WorkoutLogPageContent() {
   };
 
   // End the current session: close it on the server, award XP, and advance the
-  // active programme by one day. Used by both "Complete Session" and "End Session".
+  // active programme by one day. Used by both "Complete Session" buttons.
   const handleEndSession = async () => {
     if (endingSession) return;
     setEndingSession(true);
@@ -1235,6 +1235,7 @@ function WorkoutLogPageContent() {
       const sessionIdFromEntries = workoutEntries.find(e => e.sessionId)?.sessionId;
       const sessionToEnd = activeSession?.id || sessionIdFromEntries;
       let xpTotal = 0;
+      let programmeFinished = false;
 
       if (sessionToEnd) {
         const response = await fetch('/api/workout/sessions', {
@@ -1292,35 +1293,11 @@ function WorkoutLogPageContent() {
         const currentWeek = sub.currentWeek || 1;
         const currentDay = sub.currentDay || 1;
 
-        // Get total days from microcycle - default to 7 if not found
-        const program = sub.program_templates;
-        let totalDaysInWeek = 7;
-        // Template-only programmes (Hyrox, HIIT): the week is as long as its sessions
-        const templateSessions = templateSessionsForWeek(program?.templateData, currentWeek).length;
-        if (templateSessions > 0) totalDaysInWeek = templateSessions;
-
-        if (program?.program_phases) {
-          const currentPhase = program.program_phases.find((phase: any) =>
-            phase.microcycles?.some((micro: any) => micro.weekNumber === currentWeek)
-          );
-          if (currentPhase) {
-            const currentMicrocycle = currentPhase.microcycles?.find(
-              (micro: any) => micro.weekNumber === currentWeek
-            );
-            if (currentMicrocycle?.workouts) {
-              totalDaysInWeek = currentMicrocycle.workouts.length;
-            }
-          }
-        }
-
-        // Calculate next day/week
-        let nextDay = currentDay + 1;
-        let nextWeek = currentWeek;
-
-        if (nextDay > totalDaysInWeek) {
-          nextDay = 1;
-          nextWeek = currentWeek + 1;
-        }
+        const next = nextPosition(sub.program_templates || {}, currentWeek, currentDay);
+        programmeFinished = !next;
+        // After the last workout it stays there, so it does not disappear
+        const nextWeek = next?.week ?? currentWeek;
+        const nextDay = next?.day ?? currentDay;
 
         // Update program progress
         const progressRes = await fetch('/api/workout/programs/progress', {
@@ -1330,6 +1307,7 @@ function WorkoutLogPageContent() {
             subscriptionId: sub.id,
             currentWeek: nextWeek,
             currentDay: nextDay,
+            workoutCompleted: true,
           }),
         });
 
@@ -1337,7 +1315,7 @@ function WorkoutLogPageContent() {
           // Update local state
           setProgramSubscriptions(prev => prev.map((s: any) =>
             s.id === sub.id
-              ? { ...s, currentWeek: nextWeek, currentDay: nextDay, progressData: { ...(s.progressData || {}), activeSessionId: null } }
+              ? { ...s, currentWeek: nextWeek, currentDay: nextDay, workoutsCompleted: (s.workoutsCompleted || 0) + 1, progressData: { ...(s.progressData || {}), activeSessionId: null } }
               : s
           ));
           // The link has done its job
@@ -1355,6 +1333,10 @@ function WorkoutLogPageContent() {
       setSessionCompletedToday(true);
       fetchWorkoutEntries();
 
+      if (programmeFinished) {
+        notify('Programme finished. Well done! Choose your next one in Browse Programs.');
+        return;
+      }
       notify(xpTotal > 0 ? `Session complete! Earned ${xpTotal} XP` : 'Session completed! Great workout!');
     } catch (err) {
       console.error('Failed to end session:', err);
@@ -1627,29 +1609,10 @@ function WorkoutLogPageContent() {
         // Refresh the workout entries list
         await fetchWorkoutEntries();
 
-        // Reset form
-        setIsAddingEntry(false);
-        setSelectedExercise(null);
-        setNewEntry((prev) => ({
-          ...prev,
-          exercise: '',
-          exerciseId: '',
-          exerciseBId: '',
-          exerciseBName: '',
-          sets: '',
-          reps: '',
-          weight: '',
-          weightB: '',
-          setType: 'STRAIGHT',
-          pyramidDirection: 'ASC',
-          pyramidReps: '',
-          pyramidBase: '',
-          pyramidStep: '',
-          intensity: '',
-          tempo: '',
-          restSeconds: '',
-          userComment: ''
-        }));
+        // Keep the exercise, weight and reps ready for the next set; the form's own
+        // close button and the bin next to the exercise start afresh
+        setNewEntry((prev) => ({ ...prev, sets: '1', userComment: '' }));
+        notify('Set saved');
 
         // Start rest timer (use per-exercise or default restDuration)
         const baseRest = restDuration || (newEntry.restSeconds ? parseInt(newEntry.restSeconds) : 90) || 90;
@@ -1698,7 +1661,8 @@ function WorkoutLogPageContent() {
       });
 
       if (response.ok) {
-        await fetchWorkoutEntries();
+        setWorkoutEntries(prev => prev.map(e => (e.id === entryId ? { ...e, ...updateData } : e)));
+        fetchWorkoutEntries();
         setEditingEntry(null);
         setEditFormData({
           reps: '',
@@ -1733,7 +1697,8 @@ function WorkoutLogPageContent() {
       });
 
       if (response.ok) {
-        await fetchWorkoutEntries();
+        setWorkoutEntries(prev => prev.filter(e => e.id !== entryId));
+        fetchWorkoutEntries();
       } else {
         const errorData = await response.json();
         notify(`Error deleting entry: ${errorData.error || 'Unknown error'}`);
@@ -1921,7 +1886,7 @@ function WorkoutLogPageContent() {
         <div className="mb-6">
           <ResponsiveTabNav
             activeTab={activeTab}
-            onTabChange={setActiveTab}
+            onTabChange={changeTab}
           />
         </div>
 
@@ -2054,19 +2019,8 @@ function WorkoutLogPageContent() {
               if (isRestDay) {
                 const skipToNextWorkout = async () => {
                   if (!nextWorkoutDay) return;
-                  try {
-                    // Update subscription to next workout day
-                    const res = await fetch(`/api/workout/programs/subscriptions/${subscription.id}/advance`, {
-                      method: 'PATCH',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ targetDay: nextWorkoutDay.dayNumber }),
-                    });
-                    if (res.ok) {
-                      // Navigate to today tab to load new workout
-                      window.location.href = '/workout-log?tab=today';
-                    }
-                  } catch (err) {
-                    console.error('Failed to skip to next workout:', err);
+                  if (await save(`/api/workout/programs/subscriptions/${subscription.id}/advance`, 'PATCH', { targetDay: nextWorkoutDay.dayNumber })) {
+                    window.location.href = '/workout-log?tab=today';
                   }
                 };
 
@@ -2100,7 +2054,7 @@ function WorkoutLogPageContent() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => setActiveTab('my-programs')}
+                            onClick={() => changeTab('my-programs')}
                           >
                             View Program
                           </Button>
@@ -2155,62 +2109,16 @@ function WorkoutLogPageContent() {
                           <Button
                             size="sm"
                             onClick={() => {
-                              // Auto-populate first exercise when starting workout
-                              if (displayExercises.length > 0) {
-                                const firstEx = displayExercises[0];
-                                const isTemplateFormat = !!firstEx.exerciseName;
-                                const exerciseName = isTemplateFormat ? firstEx.exerciseName : (firstEx.exercises?.name || 'Exercise');
-
-                                // Look up exercise by name
-                                let foundExercise = isTemplateFormat
-                                  ? exercises.find((e: any) => e.name?.toLowerCase() === exerciseName?.toLowerCase())
-                                  : firstEx.exercises;
-
-                                if (!foundExercise && isTemplateFormat) {
-                                  foundExercise = exercises.find((e: any) =>
-                                    e.name?.toLowerCase().includes(exerciseName?.toLowerCase()) ||
-                                    exerciseName?.toLowerCase().includes(e.name?.toLowerCase())
-                                  );
-                                }
-
-                                if (foundExercise) {
-                                  setSelectedExercise({
-                                    id: foundExercise.id,
-                                    name: foundExercise.name,
-                                    category: foundExercise.category || 'General',
-                                    muscleGroups: foundExercise.muscleGroups || [],
-                                    equipment: foundExercise.equipment || [],
-                                    imageUrl: foundExercise.imageUrl,
-                                    videoUrl: foundExercise.videoUrl
-                                  });
-
-                                  setNewEntry({
-                                    ...newEntry,
-                                    exerciseId: foundExercise.id,
-                                    sets: String(firstEx.sets || 3),
-                                    reps: String(firstEx.repsMin || firstEx.repsMax || 10),
-                                    setType: 'REGULAR'
-                                  });
-                                } else {
-                                  // Use exercise name even if not in database
-                                  setSelectedExercise({
-                                    id: `template:${exerciseName}`,
-                                    name: exerciseName,
-                                    category: 'General',
-                                    muscleGroups: [],
-                                    equipment: []
-                                  });
-                                }
+                              // Open the form on the first exercise
+                              if (displayExercises.length > 0) selectProgrammeExercise(displayExercises[0]);
+                              else {
+                                setIsAddingEntry(true);
+                                setTimeout(() => {
+                                  document.querySelector('[data-workout-form]')?.scrollIntoView({ behavior: 'smooth' });
+                                }, 100);
                               }
-
-                              setIsAddingEntry(true);
                               // This session belongs to the programme: finishing it moves the programme on
                               setProgramIntentSubId(subscription.id);
-
-                              // Scroll to form
-                              setTimeout(() => {
-                                document.querySelector('[data-workout-form]')?.scrollIntoView({ behavior: 'smooth' });
-                              }, 100);
                             }}
                           >
                             Start Workout
@@ -2238,66 +2146,7 @@ function WorkoutLogPageContent() {
                                 <div
                                   key={ex.id || idx}
                                   className="flex items-center justify-between p-3 border rounded-lg hover:bg-blue-50 cursor-pointer transition-colors"
-                                  onClick={async () => {
-                                    // For templateExercises, look up exercise by name
-                                    let foundExercise = isTemplateFormat
-                                      ? exercises.find((e: any) => e.name?.toLowerCase() === exerciseName?.toLowerCase())
-                                      : ex.exercises;
-
-                                    // If not found in global list, search by name
-                                    if (!foundExercise && isTemplateFormat) {
-                                      foundExercise = exercises.find((e: any) =>
-                                        e.name?.toLowerCase().includes(exerciseName?.toLowerCase()) ||
-                                        exerciseName?.toLowerCase().includes(e.name?.toLowerCase())
-                                      );
-                                    }
-
-
-
-                                    if (foundExercise) {
-                                      setSelectedExercise({
-                                        id: foundExercise.id,
-                                        name: foundExercise.name,
-                                        category: foundExercise.category || 'General',
-                                        muscleGroups: foundExercise.muscleGroups || [],
-                                        equipment: foundExercise.equipment || [],
-                                        imageUrl: foundExercise.imageUrl,
-                                        videoUrl: foundExercise.videoUrl
-                                      });
-
-                                      setNewEntry({
-                                        ...newEntry,
-                                        exerciseId: foundExercise.id,
-                                        sets: String(ex.sets || 3),
-                                        reps: String(ex.repsMin || ex.repsMax || 10),
-                                        setType: 'REGULAR'
-                                      });
-                                    } else {
-                                      // Use exercise name even if not in database
-                                      setSelectedExercise({
-                                        id: `template:${exerciseName}`,
-                                        name: exerciseName,
-                                        category: 'General',
-                                        muscleGroups: [],
-                                        equipment: []
-                                      });
-
-                                      setNewEntry({
-                                        ...newEntry,
-                                        exerciseId: '',
-                                        sets: String(ex.sets || 3),
-                                        reps: String(ex.repsMin || ex.repsMax || 10),
-                                        setType: 'REGULAR'
-                                      });
-                                    }
-
-                                    setIsAddingEntry(true);
-
-                                    // Scroll to form
-                                    setTimeout(() => {
-                                      document.querySelector('[data-workout-form]')?.scrollIntoView({ behavior: 'smooth' });
-                                    }, 100);
-                                  }}
+                                  onClick={() => selectProgrammeExercise(ex)}
                                 >
                                   <div className="flex-1">
                                     <div className="font-medium text-sm">{exerciseName}</div>
@@ -2307,7 +2156,7 @@ function WorkoutLogPageContent() {
                                     </div>
                                   </div>
                                   <div className="text-sm font-medium text-gray-900 ml-4">
-                                    {setsDisplay} × {repsDisplay}
+                                    {setsDisplay === '-' && repsDisplay === '-' ? null : `${setsDisplay} × ${repsDisplay}`}
                                   </div>
                                 </div>
                               );
@@ -2499,58 +2348,6 @@ function WorkoutLogPageContent() {
                     </div>
                   )}
 
-                  {/* Exercise Media Section - Merged view for demo and community videos */}
-                  {selectedExercise && (selectedExercise.imageUrl || exerciseMedia.length > 0) && (
-                    <div className="mt-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
-                      <div className="flex gap-2">
-                        {/* Primary Demo Button */}
-                        {selectedExercise.imageUrl && (
-                          <Button
-                            variant="outline"
-                            className="flex-1 h-10 bg-white border-blue-300 text-blue-700 hover:bg-blue-100 font-medium"
-                            onClick={() => setShowExerciseExample(true)}
-                          >
-                            <Eye className="h-4 w-4 mr-2" />
-                            View Demo
-                          </Button>
-                        )}
-                        {/* Community Videos Button */}
-                        {exerciseMedia.length > 0 && (
-                          <Button
-                            variant="outline"
-                            className="flex-1 h-10 bg-white border-blue-300 text-blue-700 hover:bg-blue-100 font-medium"
-                            onClick={() => setShowFormGuideModal(true)}
-                          >
-                            <Play className="h-4 w-4 mr-2" />
-                            {exerciseMedia.length} {exerciseMedia.length === 1 ? 'Video' : 'Videos'}
-                          </Button>
-                        )}
-                      </div>
-                      {!selectedExercise.imageUrl && exerciseMedia.length === 0 && (
-                        <div className="text-center text-sm text-gray-500 py-2">
-                          No media available for this exercise
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Coaching Cues */}
-                  {coaching_cues.length > 0 && (
-                    <div className="mt-3 bg-blue-50 border border-blue-200 rounded-md p-3">
-                      <h4 className="text-sm font-semibold text-blue-900 flex items-center gap-2 mb-2">
-                        <Info className="h-4 w-4" />
-                        Exercise Tips
-                      </h4>
-                      <ul className="space-y-1">
-                        {coaching_cues.map((cue, index) => (
-                          <li key={index} className="text-sm text-blue-800 flex items-start gap-2">
-                            <span className="text-blue-600 font-bold">•</span>
-                            {cue}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
                 </div>
 
                 {/* Core Fields - Always Visible */}
@@ -2629,6 +2426,62 @@ function WorkoutLogPageContent() {
                   >
                     -1 Rep
                   </Button>
+                </div>
+
+                {/* These arrive late: under the fields, so they never push them down while typing */}
+                <div>
+                  {/* Exercise Media Section - Merged view for demo and community videos */}
+                  {selectedExercise && (selectedExercise.imageUrl || exerciseMedia.length > 0) && (
+                    <div className="mt-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
+                      <div className="flex gap-2">
+                        {/* Primary Demo Button */}
+                        {selectedExercise.imageUrl && (
+                          <Button
+                            variant="outline"
+                            className="flex-1 h-10 bg-white border-blue-300 text-blue-700 hover:bg-blue-100 font-medium"
+                            onClick={() => setShowExerciseExample(true)}
+                          >
+                            <Eye className="h-4 w-4 mr-2" />
+                            View Demo
+                          </Button>
+                        )}
+                        {/* Community Videos Button */}
+                        {exerciseMedia.length > 0 && (
+                          <Button
+                            variant="outline"
+                            className="flex-1 h-10 bg-white border-blue-300 text-blue-700 hover:bg-blue-100 font-medium"
+                            onClick={() => setShowFormGuideModal(true)}
+                          >
+                            <Play className="h-4 w-4 mr-2" />
+                            {exerciseMedia.length} {exerciseMedia.length === 1 ? 'Video' : 'Videos'}
+                          </Button>
+                        )}
+                      </div>
+                      {!selectedExercise.imageUrl && exerciseMedia.length === 0 && (
+                        <div className="text-center text-sm text-gray-500 py-2">
+                          No media available for this exercise
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Coaching Cues */}
+                  {coaching_cues.length > 0 && (
+                    <div className="mt-3 bg-blue-50 border border-blue-200 rounded-md p-3">
+                      <h4 className="text-sm font-semibold text-blue-900 flex items-center gap-2 mb-2">
+                        <Info className="h-4 w-4" />
+                        Exercise Tips
+                      </h4>
+                      <ul className="space-y-1">
+                        {coaching_cues.map((cue, index) => (
+                          <li key={index} className="text-sm text-blue-800 flex items-start gap-2">
+                            <span className="text-blue-600 font-bold">•</span>
+                            {cue}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
 
                 {/* More Options Toggle */}
@@ -3439,13 +3292,13 @@ function WorkoutLogPageContent() {
                       className="flex-1 py-4 text-base font-semibold bg-green-600 hover:bg-green-700 text-white"
                     >
                       <span className="mdi mdi-check-circle mr-2" />
-                      {endingSession ? 'Saving…' : 'End Session'}
+                      {endingSession ? 'Saving…' : 'Complete Session'}
                     </Button>
                     <Button
                       variant="outline"
                       onClick={() => {
-                        // Navigate to My Programs tab (day already advanced by End Session)
-                        setActiveTab('my-programs');
+                        // Navigate to My Programs tab (day already advanced by Complete Session)
+                        changeTab('my-programs');
                       }}
                       className="flex-1 py-4 text-base font-semibold border-2 border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-white"
                     >
@@ -3518,7 +3371,7 @@ function WorkoutLogPageContent() {
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 {sessionCompletedToday ? (
-                  <Button onClick={() => setActiveTab('history')}>
+                  <Button onClick={() => changeTab('history')}>
                     <Calendar className="h-4 w-4 mr-2" />
                     View History
                   </Button>
@@ -3533,7 +3386,7 @@ function WorkoutLogPageContent() {
                       <Zap className="h-4 w-4 mr-2" />
                       Start Session
                     </Button>
-                    <Button variant="outline" onClick={() => setActiveTab('programs')}>
+                    <Button variant="outline" onClick={() => changeTab('programs')}>
                       Browse Programs
                     </Button>
                   </>
@@ -3596,7 +3449,7 @@ function WorkoutLogPageContent() {
           ) : (
             <MyPrograms
               programs={myProgramsData}
-              onAddProgram={() => setActiveTab('programs')}
+              onAddProgram={() => changeTab('programs')}
               onChanged={() => {
                 setMyProgramsReloadKey((k) => k + 1);
                 // Today's workout follows the current programme

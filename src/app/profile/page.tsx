@@ -570,6 +570,7 @@ export default function ProfilePage() {
                       <span className="mdi mdi-cloud-upload text-3xl text-muted-foreground mb-2 block" />
                       <p className="text-sm text-gray-600 mb-2">Drag & drop your image here, or click to browse</p>
                       <Input
+                        aria-label="Profile photo"
                         name="avatar"
                         type="file"
                         accept="image/png,image/jpeg,image/jpg,image/webp"
@@ -1525,6 +1526,7 @@ export default function ProfilePage() {
                     </svg>
                     <p className="text-sm text-gray-600 mb-2">Upload your certification document</p>
                     <Input
+                      aria-label="Certification document"
                       name="credentialFile"
                       type="file"
                       accept="application/pdf,image/png,image/jpeg,image/jpg"

@@ -391,6 +391,7 @@ export function TrainerMassichatInterface({ trainerId, sessionId, athleteId, onW
         <div className="mt-4 flex items-center gap-2">
           <label className="text-sm font-medium text-gray-700">Planning for:</label>
           <select
+            aria-label="Athlete"
             className="flex-1 px-3 py-2 border rounded-md text-sm"
             value={selectedAthlete || ''}
             onChange={(e) => {
@@ -564,6 +565,7 @@ export function TrainerMassichatInterface({ trainerId, sessionId, athleteId, onW
             {/* Input */}
             <div className="flex gap-2">
               <Input
+                aria-label="Message"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={`Plan a workout for ${selectedAthleteName}...`}

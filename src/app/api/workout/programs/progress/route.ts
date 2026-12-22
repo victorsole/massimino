@@ -14,10 +14,14 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { subscriptionId, currentWeek, currentDay } = body;
+    const { subscriptionId, currentWeek, currentDay, workoutCompleted } = body;
 
     if (!subscriptionId) {
       return NextResponse.json({ error: 'subscriptionId is required' }, { status: 400 });
+    }
+
+    if ([currentWeek, currentDay].some((n) => n !== undefined && (!Number.isInteger(n) || n < 1 || n > 520))) {
+      return NextResponse.json({ error: 'Week and day must be whole numbers from 1' }, { status: 400 });
     }
 
     // Verify subscription belongs to user
@@ -37,6 +41,7 @@ export async function PATCH(request: NextRequest) {
     const updateData: any = {};
     if (currentWeek !== undefined) updateData.currentWeek = currentWeek;
     if (currentDay !== undefined) updateData.currentDay = currentDay;
+    if (workoutCompleted === true) updateData.workoutsCompleted = { increment: 1 };
 
     const updated = await prisma.program_subscriptions.update({
       where: { id: subscriptionId },

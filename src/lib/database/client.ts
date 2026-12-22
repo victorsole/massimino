@@ -3,7 +3,8 @@
  * Centralized database configuration with connection pooling and error handling
  */
 
-import { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
+import { prisma } from '@/core/database/client';
 import type { Prisma } from '@prisma/client';
 
 // ============================================================================
@@ -29,96 +30,12 @@ export const DATABASE_CONFIG = {
   retryDelay: 1000, // 1 second base delay
 } as const;
 
-/**
- * Prisma client options with optimized settings for production
- */
-const PRISMA_OPTIONS: Prisma.PrismaClientOptions = {
-  // Logging configuration
-  log: [
-    { emit: 'event', level: 'query' },
-    { emit: 'event', level: 'error' },
-    { emit: 'event', level: 'info' },
-    { emit: 'event', level: 'warn' },
-  ],
-  
-  // Error formatting
-  errorFormat: 'pretty',
-  
-  // Transaction options
-  transactionOptions: {
-    maxWait: 5000, // 5s max wait for transaction to start
-    timeout: 30000, // 30s max transaction time
-  },
-};
-
 // ============================================================================
 // CLIENT INITIALIZATION
 // ============================================================================
 
-/**
- * Create Prisma client with enhanced error handling and logging
- */
-function createPrismaClient(): PrismaClient {
-  console.log('🗄️ Initializing Prisma database client...');
-  
-  const client = new PrismaClient(PRISMA_OPTIONS);
-  
-  // Setup event listeners for logging and monitoring
-  setupEventListeners(client);
-  
-  // Setup connection management
-  setupConnectionManagement(client);
-  
-  return client;
-}
-
-/**
- * Setup event listeners for database monitoring
- */
-function setupEventListeners(_client: PrismaClient): void {
-  // Event listeners disabled due to TypeScript strict mode
-  // Uncomment and fix types if needed for debugging
-}
-
-/**
- * Setup connection management and cleanup
- */
-function setupConnectionManagement(client: PrismaClient): void {
-  // Graceful shutdown handling
-  const shutdown = async () => {
-    console.log('🔌 Disconnecting from database...');
-    await client.$disconnect();
-    console.log('✅ Database disconnected successfully');
-  };
-  
-  // Handle different shutdown signals
-  process.on('beforeExit', shutdown);
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
-  process.on('SIGUSR2', shutdown); // For nodemon
-}
-
-// ============================================================================
-// SINGLETON CLIENT INSTANCE
-// ============================================================================
-
-/**
- * Global client instance with proper type safety
- * Uses singleton pattern to prevent multiple client instances
- */
-declare global {
-  // This prevents TypeScript errors in development
-  // when the global variable might not be defined
-  var __prisma: PrismaClient | undefined;
-}
-
-export const prisma = globalThis.__prisma ?? createPrismaClient();
-
-// In development, store the client on globalThis to prevent
-// multiple instances during hot reloading
-if (process.env.NODE_ENV === 'development') {
-  globalThis.__prisma = prisma;
-}
+// The app has one client, in core; a second one meant a second set of connections
+export { prisma };
 
 // ============================================================================
 // CLIENT UTILITIES

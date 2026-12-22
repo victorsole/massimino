@@ -132,6 +132,7 @@ export function DataTable<T>({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label={searchPlaceholder?.replace('…', '')}
               placeholder={searchPlaceholder}
               className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/30"
             />

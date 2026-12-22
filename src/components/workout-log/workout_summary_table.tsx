@@ -16,10 +16,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Eye, Trophy } from 'lucide-react';
-import { cn } from '@/core/utils/common';
 
 type WorkoutEntry = {
   id: string;
@@ -152,14 +150,6 @@ export function WorkoutSummaryTable({
     }
   };
 
-  const get_completion_percentage = (summary: WorkoutSummary) => {
-    // Calculate completion based on whether entries have all required data
-    const complete_entries = summary.entries.filter(
-      (e) => e.weight && e.reps && e.setNumber
-    );
-    return Math.round((complete_entries.length / summary.entries.length) * 100);
-  };
-
   if (summaries.length === 0) {
     return (
       <div className="text-center py-12 bg-gray-50 rounded-lg">
@@ -178,13 +168,11 @@ export function WorkoutSummaryTable({
             <TableHead className="w-[100px] text-center">Exercises</TableHead>
             <TableHead className="w-[100px] text-center">Total Sets</TableHead>
             <TableHead className="w-[120px] text-right">Volume (kg)</TableHead>
-            <TableHead className="w-[100px] text-center">Status</TableHead>
             <TableHead className="w-[100px] text-center">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {summaries.map((summary) => {
-            const completion = get_completion_percentage(summary);
 
             return (
               <TableRow
@@ -211,18 +199,6 @@ export function WorkoutSummaryTable({
                 </TableCell>
                 <TableCell className="text-right font-mono">
                   {summary.total_volume.toLocaleString()}
-                </TableCell>
-                <TableCell className="text-center">
-                  <Badge
-                    variant={completion === 100 ? 'default' : 'secondary'}
-                    className={cn(
-                      completion === 100
-                        ? 'bg-green-500 hover:bg-green-600'
-                        : 'bg-yellow-500 hover:bg-yellow-600'
-                    )}
-                  >
-                    {completion}%
-                  </Badge>
                 </TableCell>
                 <TableCell>
                   <div
