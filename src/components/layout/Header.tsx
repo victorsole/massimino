@@ -11,6 +11,7 @@ import { signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { NotificationsDropdown } from './notifications_dropdown';
 import { MessagesDropdown } from './messages_dropdown';
+import { leaveDevice } from '@/lib/push_device';
 import {
   Tooltip,
   TooltipContent,
@@ -408,7 +409,7 @@ export default function Header({ user, sessionLoading = false }: HeaderProps) {
                       <button
                         className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                         onClick={() => {
-                          signOut({ callbackUrl: '/' });
+                          void leaveDevice().then(() => signOut({ callbackUrl: '/' }));
                           setIsProfileOpen(false);
                         }}
                       >

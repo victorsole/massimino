@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { signOut } from 'next-auth/react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { NotificationsDropdown } from '@/components/layout/notifications_dropdown';
+import { leaveDevice } from '@/lib/push_device';
 import {
   Tooltip,
   TooltipContent,
@@ -64,6 +65,7 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   '/massiminos': { title: 'Discover', subtitle: 'Find trainers and athletes in the community.' },
   '/meetings': { title: 'Meetings', subtitle: 'Sessions and calls with your coach, athletes or team.' },
   '/messages': { title: 'Messages', subtitle: 'Your conversations and direct messages.' },
+  '/notifications': { title: 'Notifications', subtitle: 'What happened while you were away.' },
   '/community': { title: 'Community', subtitle: 'Connect with the Massimino community.' },
   '/partnerships': { title: 'Partnerships', subtitle: 'Gym partnerships and integrations.' },
   '/profile': { title: 'Profile', subtitle: 'Your profile and personal information.' },
@@ -232,7 +234,7 @@ export function DashboardHeader({ onMenuToggle, userName, userImage, userId }: D
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
-                    signOut({ callbackUrl: '/' });
+                    void leaveDevice().then(() => signOut({ callbackUrl: '/' }));
                   }}
                   className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-600 transition-colors"
                 >

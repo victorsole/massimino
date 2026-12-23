@@ -119,11 +119,7 @@ export async function POST(
         ? workoutSession.userId  // Trainer commented, notify athlete
         : workoutSession.coachId;  // Athlete commented, notify trainer
 
-      if (recipientId) {
-        notifyCommentAdded(sessionId, session.user.id, recipientId).catch(err =>
-          console.error('Failed to send notification:', err)
-        );
-      }
+      if (recipientId && recipientId !== session.user.id) await notifyCommentAdded(sessionId, session.user.id, recipientId);
     }
 
     return NextResponse.json({

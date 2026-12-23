@@ -40,6 +40,6 @@ export const POST = withAuth<Params>(async ({ session }, req, { params }) => {
       createdBy: session.user.id,
     },
   });
-  notifySessionUpdated(planned.id, planned.userId, session.user.id, 'goal_added').catch((err) => console.error('Failed to send notification:', err));
+  await notifySessionUpdated(planned.id, planned.userId, session.user.id, 'goal_added');
   return ok({ goal });
 });

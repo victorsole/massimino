@@ -141,6 +141,7 @@ We share information with trusted third-party service providers who help us oper
 - Customer support tools
 - Professional verification services
 - Advertising services (Google AdSense), only if you accept marketing cookies
+- The notification service of your browser (Google, Apple, Mozilla or Microsoft), only if you turn on notifications on a device; the text is encrypted, so they cannot read it
 
 ### 6.3 Safety and Legal Requirements
 We may disclose information when necessary for:

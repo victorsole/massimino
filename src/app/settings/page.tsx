@@ -3,6 +3,7 @@
 
 import { BlockedPeople } from '@/components/safety/blocked_people';
 import { MyPlans } from '@/components/payments/my_plans';
+import { NotificationSettings } from '@/components/notifications/notification_settings';
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -318,6 +319,8 @@ export default function SettingsPage() {
             <CardDescription>Choose what notifications you receive</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            {session?.user?.id && <NotificationSettings userId={session.user.id} />}
+            <Separator />
             <div className="flex items-center justify-between">
               <div>
                 <Label htmlFor="safetyAlerts" className="font-medium">Safety Alerts</Label>

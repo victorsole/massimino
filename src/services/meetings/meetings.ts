@@ -6,6 +6,7 @@ import { sendEmail } from '@/services/email/email_service'
 import { canMessage } from '@/services/messaging/can_message'
 import type { InviteOptions, MeetingReply, MeetingView } from './types'
 import { appUrl } from '@/lib/app-url'
+import { tell } from '@/services/notifications/tell'
 
 /**
  * Meetings between coaches and athletes, or with a whole team. Anyone can host one.
@@ -218,7 +219,7 @@ export async function createMeeting(
     },
     include: WITH_PEOPLE,
   })
-  await tell(row, invitedIds, 'invited you to a meeting')
+  await tellGuests(row, invitedIds, 'invited you to a meeting')
   return (await toViews([row], hostId))[0]!
 }
 
@@ -248,7 +249,7 @@ export async function updateMeeting(id: string, hostId: string, details: Meeting
     include: WITH_PEOPLE,
   })
   const stillInvited = data.invited.filter((guest) => moved || replyOf(row, guest) !== 'declined')
-  await tell(updated, stillInvited, moved ? 'moved a meeting. Please answer again' : 'changed a meeting')
+  await tellGuests(updated, stillInvited, moved ? 'moved a meeting. Please answer again' : 'changed a meeting')
   return (await toViews([updated], hostId))[0]!
 }
 
@@ -264,7 +265,7 @@ export async function cancelMeeting(id: string, hostId: string): Promise<Meeting
     },
     include: WITH_PEOPLE,
   })
-  await tell(updated, data.invited.filter((guest) => replyOf(row, guest) !== 'declined'), 'cancelled a meeting')
+  await tellGuests(updated, data.invited.filter((guest) => replyOf(row, guest) !== 'declined'), 'cancelled a meeting')
   return (await toViews([updated], hostId))[0]!
 }
 
@@ -283,22 +284,19 @@ export async function replyToMeeting(id: string, userId: string, joining: boolea
   })
   if (before !== (joining ? 'joined' : 'declined')) {
     const guest = await prisma.users.findUnique({ where: { id: userId }, select: { name: true } })
-    await prisma.push_notifications.create({
-      data: {
-        id: crypto.randomUUID(),
-        userId: row.trainerId,
-        type: 'SESSION_INVITE',
-        title: joining ? 'Someone is joining your meeting' : 'Someone cannot join your meeting',
-        body: `${guest?.name || 'A guest'} ${joining ? 'will join' : 'cannot join'} "${row.name}".`,
-        data: { meetingId: id, aboutUserId: userId },
-      },
+    await tell({
+      userId: row.trainerId,
+      type: 'SESSION_INVITE',
+      title: joining ? 'Someone is joining your meeting' : 'Someone cannot join your meeting',
+      body: `${guest?.name || 'A guest'} ${joining ? 'will join' : 'cannot join'} "${row.name}".`,
+      data: { meetingId: id, aboutUserId: userId },
     })
   }
   return (await toViews([await findFor(id, userId)], userId))[0]!
 }
 
 /** A notification in the app and an email. A failed email never undoes the meeting. */
-async function tell(row: Row, userIds: string[], what: string): Promise<void> {
+async function tellGuests(row: Row, userIds: string[], what: string): Promise<void> {
   if (userIds.length === 0) return
   const data = dataOf(row)
   const host = row.users.name || 'Someone'
@@ -308,16 +306,15 @@ async function tell(row: Row, userIds: string[], what: string): Promise<void> {
     timeZone: data.timeZone,
   }).format(row.scheduledAt)} (${data.timeZone.replace(/_/g, ' ')} time)`
 
-  await prisma.push_notifications.createMany({
-    data: userIds.map((userId) => ({
-      id: crypto.randomUUID(),
+  await tell(
+    userIds.map((userId) => ({
       userId,
-      type: 'SESSION_INVITE' as const,
+      type: 'SESSION_INVITE',
       title: `${host} ${what}`,
       body: `${row.name}, ${when}`,
       data: { meetingId: row.id },
-    })),
-  })
+    }))
+  )
 
   const site = appUrl()
   const users = await prisma.users.findMany({

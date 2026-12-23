@@ -24,6 +24,7 @@ import {
 } from '@/core/utils/workout-validation';
 import { UserRole } from '@prisma/client';
 import { advanceProgramme, linkToProgramme } from '@/services/workout/today';
+import { notifySessionCompleted, notifySessionCreated } from '@/lib/notifications/training-notifications';
 
 // ============================================================================
 // GET /api/workout/sessions
@@ -372,6 +373,7 @@ export async function POST(request: NextRequest) {
 
     // Create workout session
     const workoutSession = await createWorkoutSession(ownerUserId, data, coachId);
+    if (ownerUserId && ownerUserId !== session.user.id) await notifySessionCreated(workoutSession.id, ownerUserId, session.user.id);
     if (typeof body.subscriptionId === 'string' && ownerUserId === session.user.id) {
       await linkToProgramme(session.user.id, body.subscriptionId, workoutSession.id);
     }
@@ -494,6 +496,10 @@ export async function PATCH(request: NextRequest) {
         { error: 'Workout session not found' },
         { status: 404 }
       );
+    }
+
+    if (completedSession.coachId && completedSession.coachId !== completedSession.userId) {
+      await notifySessionCompleted(sessionId, session.user.id, completedSession.coachId);
     }
 
     // Compute XP breakdown and award achievements (skip for pending invited athletes)

@@ -1,6 +1,6 @@
-import { nanoid } from 'nanoid'
 import type { Prisma } from '@prisma/client'
 import { linkAthlete } from './link_athlete'
+import { tell } from '@/services/notifications/tell'
 
 /**
  * An invited person becomes the coach's athlete: the link, the coach's counters and points,
@@ -38,14 +38,11 @@ export async function joinCoach(
       },
     })
   }
-  await tx.push_notifications.create({
-    data: {
-      id: nanoid(),
-      userId: invitation.trainerId,
-      type: 'ACHIEVEMENT',
-      title: 'Athlete joined',
-      body: `${who} accepted your invitation${link === 'new' ? '. You earned 100 points!' : '.'}`,
-      data: { aboutUserId: athlete.id },
-    },
-  })
+  await tell({
+    userId: invitation.trainerId,
+    type: 'ACHIEVEMENT',
+    title: 'Athlete joined',
+    body: `${who} accepted your invitation${link === 'new' ? '. You earned 100 points!' : '.'}`,
+    data: { aboutUserId: athlete.id, page: '/my-athletes' },
+  }, tx)
 }

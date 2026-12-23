@@ -2,11 +2,13 @@
 
 import { ThemeChoice } from '@/components/ui/theme_choice';
 import { useState, useEffect, useCallback } from 'react';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { User, Bell, Shield, Ruler, Check, Loader2, RotateCcw } from 'lucide-react';
 import { YourDataSection } from '@/components/settings/your_data_section';
 import { BlockedPeople } from '@/components/safety/blocked_people';
 import { MyPlans } from '@/components/payments/my_plans';
+import { NotificationSettings } from '@/components/notifications/notification_settings';
 
 type SettingsTab = 'profile' | 'notifications' | 'privacy' | 'preferences';
 
@@ -62,7 +64,7 @@ function Toggle({
     >
       <span
         className={`
-          absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform
+          absolute left-0 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform
           ${on ? 'translate-x-[22px]' : 'translate-x-0.5'}
         `}
       />
@@ -81,6 +83,7 @@ function SaveFeedback({ show }: { show: boolean }) {
 
 export default function SettingsPage() {
   const router = useRouter();
+  const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
 
   // Deep link to a tab, e.g. /dashboard/settings?tab=privacy
@@ -256,11 +259,13 @@ export default function SettingsPage() {
 
         {/* Settings content */}
         <div className="min-w-0 space-y-6">
-        <div className="bg-white rounded-2xl shadow-sm p-6">
-          <h3 className="text-base font-semibold text-gray-900">Appearance</h3>
-          <p className="mb-4 mt-1 text-sm text-gray-500">Kept on this device</p>
-          <ThemeChoice />
-        </div>
+        {(activeTab === 'profile' || activeTab === 'preferences') && (
+          <div className="bg-white rounded-2xl shadow-sm p-6">
+            <h3 className="text-base font-semibold text-gray-900">Appearance</h3>
+            <p className="mb-4 mt-1 text-sm text-gray-500">Kept on this device</p>
+            <ThemeChoice />
+          </div>
+        )}
         <div className="bg-white rounded-2xl shadow-sm p-6">
           {activeTab === 'profile' && (
             <div>
@@ -327,6 +332,11 @@ export default function SettingsPage() {
               <h3 className="text-base font-semibold text-gray-900 mb-4 pb-3 border-b border-gray-100">
                 Notification Preferences
               </h3>
+              {session?.user?.id && (
+                <div className="mb-4 border-b border-gray-100 pb-6">
+                  <NotificationSettings userId={session.user.id} />
+                </div>
+              )}
               {settingsLoading ? (
                 <div className="space-y-4 animate-pulse">
                   {[1, 2, 3, 4, 5].map((i) => (

@@ -147,12 +147,8 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
       });
 
       // Send notification to trainer when athlete completes session
-      if (status === 'COMPLETED' && isOwner && workoutSession.coachId && workoutSession.userId) {
-        notifySessionCompleted(
-          sessionId,
-          workoutSession.userId,
-          workoutSession.coachId
-        ).catch(err => console.error('Failed to send notification:', err));
+      if (status === 'COMPLETED' && isOwner && workoutSession.coachId && workoutSession.userId && workoutSession.coachId !== workoutSession.userId) {
+        await notifySessionCompleted(sessionId, workoutSession.userId, workoutSession.coachId);
       }
 
       return NextResponse.json({

@@ -37,6 +37,47 @@ self.addEventListener('message', (event) => {
   if (event.data === 'keep-workout-log') event.waitUntil(keepPage('/workout-log').then(dropOldFiles).catch(() => {}));
 });
 
+// A notification from Massimino, also when no page is open
+self.addEventListener('push', (event) => {
+  let message = {};
+  try {
+    message = event.data?.json() ?? {};
+  } catch {}
+  event.waitUntil(
+    self.registration.showNotification(message.title || 'Massimino', {
+      body: message.body || '',
+      icon: '/icons/icon-192x192.png',
+      tag: message.id,
+      data: { id: message.id, page: message.page },
+    })
+  );
+});
+
+// A tap opens the page it is about, in the open Massimino when there is one
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const { id, page } = event.notification.data || {};
+  const target = new URL(page || '/notifications', self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  const read = id && fetch('/api/notifications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'mark_read', notificationId: id }),
+  }).catch(() => {});
+  event.waitUntil(
+    Promise.all([
+      read,
+      self.clients.matchAll({ type: 'window' }).then(async (windows) => {
+        // `url` is where a window started, not where it is now: the page itself knows better
+        const open = windows.find((client) => client.focused) || windows[0];
+        if (!open) return self.clients.openWindow(target.href);
+        open.postMessage({ open: target.pathname + target.search });
+        return open.focus();
+      }),
+    ])
+  );
+});
+
 const isBuildFile = (url) => new URL(url).pathname.startsWith('/_next/static/');
 
 /** Keeps a page and the build files it names: without its files a page opens as an error. */

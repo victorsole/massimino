@@ -78,8 +78,8 @@ export async function inLibrary(exercises: PlannedExercise[]): Promise<PlanExerc
   });
 }
 
-/** Today's workout of the current programme, or null without one. */
-export async function todaysProgramme(userId: string): Promise<TodayProgramme | null> {
+/** Where someone is in the programme they follow, or null without one. */
+export async function currentDay(userId: string) {
   const sub = await prisma.program_subscriptions.findFirst({
     where: { userId, isActive: true },
     orderBy: [{ isCurrentlyActive: 'desc' }, { startDate: 'desc' }],
@@ -88,12 +88,19 @@ export async function todaysProgramme(userId: string): Promise<TodayProgramme | 
   if (!sub?.program_templates) return null;
   const programme = withProgrammeText(sub.program_templates);
   const day = programmeDay(programme, sub.currentWeek || 1, sub.currentDay || 1);
-  if (!day) return null;
+  return day && { sub, day, name: programme.name, athlete: programme.legendary_athlete?.name ?? null };
+}
+
+/** Today's workout of the current programme, or null without one. */
+export async function todaysProgramme(userId: string): Promise<TodayProgramme | null> {
+  const current = await currentDay(userId);
+  if (!current) return null;
+  const { sub, day, name, athlete } = current;
   return {
     ...day,
     subscriptionId: sub.id,
-    name: programme.name,
-    athlete: programme.legendary_athlete?.name ?? null,
+    name,
+    athlete,
     sessionId: linkedSession(sub.progressData),
     exercises: await inLibrary(day.exercises),
   };

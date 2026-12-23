@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Dumbbell, Moon, Pencil, Play, Plus, Trash2 } from 'lucide-react';
+import { Bell, Dumbbell, Moon, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { confirmAction, notify } from '@/lib/notify';
 import { save } from '@/lib/save';
@@ -152,6 +152,10 @@ export function StartScreen({ store, today, onTab }: { store: WorkoutStore; toda
           </ul>
         </section>
       )}
+
+      <Link href="/dashboard/settings?tab=notifications" className="flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-brand-primary underline underline-offset-2">
+        <Bell className="h-4 w-4" aria-hidden />Set a training reminder
+      </Link>
     </div>
   );
 }

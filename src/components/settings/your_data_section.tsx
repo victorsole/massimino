@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { signOut } from 'next-auth/react'
 import { Download, Trash2 } from 'lucide-react'
 import { notify } from '@/lib/notify'
+import { leaveDevice } from '@/lib/push_device'
 
 export function YourDataSection() {
   const [showDelete, setShowDelete] = useState(false)
@@ -25,6 +26,7 @@ export function YourDataSection() {
         return
       }
       notify(body?.data?.message || 'Your account is scheduled for deletion.', 'success')
+      await leaveDevice()
       await signOut({ callbackUrl: '/?account=deleted' })
     } finally {
       setDeleting(false)

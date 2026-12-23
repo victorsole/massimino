@@ -1,6 +1,7 @@
 import type { Prisma, SubscriptionStatus } from '@prisma/client'
 import { prisma } from '@/core/database/client'
 import { cancelStripeSubscription } from '@/core/integrations/stripe'
+import { tell } from '@/services/notifications/tell'
 
 const EVERY: Record<string, string> = { WEEKLY: 'per week', MONTHLY: 'per month', QUARTERLY: 'every 3 months', YEARLY: 'per year' }
 
@@ -78,9 +79,8 @@ async function stopPaying(row: Row): Promise<Date | null> {
   return endDate
 }
 
-async function tell(userId: string, title: string, body: string, page: string): Promise<void> {
-  await prisma.push_notifications
-    .create({ data: { id: crypto.randomUUID(), userId, title, body, type: 'GENERAL', data: { page } } })
+async function tellAbout(userId: string, title: string, body: string, page: string): Promise<void> {
+  await tell({ userId, title, body, data: { page } })
     .catch((error) => console.error('Someone was not told about a cancelled plan:', error))
 }
 
@@ -91,7 +91,7 @@ export async function cancelMyPlan(clientId: string, id: string): Promise<{ ends
   if (row.endDate) return { endsOn: row.endDate.toISOString() }
   const endsOn = await stopPaying(row)
   const { name, trainerId } = row.trainer_subscriptions
-  await tell(trainerId, 'A plan was cancelled', `${row.users.name ?? 'An athlete'} cancelled "${name}".`, '/dashboard/business')
+  await tellAbout(trainerId, 'A plan was cancelled', `${row.users.name ?? 'An athlete'} cancelled "${name}".`, '/dashboard/business')
   return { endsOn: endsOn?.toISOString() ?? null }
 }
 
@@ -115,7 +115,7 @@ export async function endPlan(subscriptionId: string): Promise<{ stopped: number
       stopped++
       const day = endsOn?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
       const { name, users } = row.trainer_subscriptions
-      await tell(row.clientId, 'A plan is ending', `${users.name ?? 'Your coach'} ended "${name}". ${day ? `You keep it until ${day}, and nothing` : 'Nothing'} more is charged.`, '/settings')
+      await tellAbout(row.clientId, 'A plan is ending', `${users.name ?? 'Your coach'} ended "${name}". ${day ? `You keep it until ${day}, and nothing` : 'Nothing'} more is charged.`, '/settings')
     } catch (error) {
       console.error(`Plan ${row.id} was not stopped:`, error)
     }

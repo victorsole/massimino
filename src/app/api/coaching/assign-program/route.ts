@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core';
 import { prisma } from '@/core/database';
-import { nanoid } from 'nanoid';
 import crypto from 'crypto';
+import { tell } from '@/services/notifications/tell';
 
 export async function POST(request: NextRequest) {
   try {
@@ -110,16 +110,11 @@ export async function POST(request: NextRequest) {
 
     // Create notification for athlete (only if not pending)
     if (!isPendingAthlete) {
-      await prisma.push_notifications.create({
-        data: {
-          id: nanoid(),
-          userId: athleteId,
-          type: 'GENERAL',
-          title: 'New Program Assigned',
-          body: `Your trainer assigned you to: ${program.name}`,
-          status: 'PENDING',
-          createdAt: new Date(),
-        },
+      await tell({
+        userId: athleteId,
+        title: 'New Program Assigned',
+        body: `Your trainer assigned you to: ${program.name}`,
+        data: { page: '/workout-log' },
       });
     }
 

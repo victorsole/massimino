@@ -7,6 +7,7 @@ import { canMessage } from '@/services/messaging/can_message';
 import { isBlocked } from '@/services/safety/blocks';
 import { sendEmail } from '@/services/email/email_service';
 import { appUrl } from '@/lib/app-url';
+import { tell } from '@/services/notifications/tell';
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -169,17 +170,12 @@ export async function POST(
 
     // Create push notification for recipient
     if (otherParticipant) {
-      await prisma.push_notifications.create({
-        data: {
-          id: nanoid(),
-          userId: otherParticipant.userId,
-          type: 'MESSAGE',
-          title: 'New Message',
-          body: `${session.user.name || 'Someone'}: ${content.substring(0, 100)}${content.length > 100 ? '...' : ''}`,
-          data: { roomId },
-          status: 'PENDING',
-          createdAt: now,
-        },
+      await tell({
+        userId: otherParticipant.userId,
+        type: 'MESSAGE',
+        title: 'New Message',
+        body: `${session.user.name || 'Someone'}: ${content.substring(0, 100)}${content.length > 100 ? '...' : ''}`,
+        data: { roomId },
       });
 
       // Send email notification

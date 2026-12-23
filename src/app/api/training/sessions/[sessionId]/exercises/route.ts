@@ -16,9 +16,6 @@ const plan = z.object({
   unit: z.enum(['KG', 'LB']).default('KG'),
 });
 
-const tellAthlete = (sessionId: string, athleteId: string, coachId: string, what: 'added' | 'removed') =>
-  notifyExercisesModified(sessionId, athleteId, coachId, what).catch((err) => console.error('Failed to send notification:', err));
-
 /** Plan an exercise in a session: one row for every set */
 export const POST = withAuth<Params>(async ({ session }, req, { params }) => {
   const parsed = plan.safeParse(await req.json().catch(() => null));
@@ -32,7 +29,7 @@ export const POST = withAuth<Params>(async ({ session }, req, { params }) => {
   await addPlannedSets({ id: planned.id, userId: planned.userId, date: planned.date }, session.user.id, [
     { exerciseId, sets, reps, weight: targetWeight || null, unit, rest: targetRest || null },
   ]);
-  void tellAthlete(planned.id, planned.userId, session.user.id, 'added');
+  await notifyExercisesModified(planned.id, planned.userId, session.user.id, 'added');
   return ok({ sets });
 });
 
@@ -44,6 +41,6 @@ export const DELETE = withAuth<Params>(async ({ session }, req, { params }) => {
   if (!planned.userId) return fail('CONFLICT', 'You can change exercises once the athlete has joined', 409);
 
   const { count } = await prisma.workout_log_entries.deleteMany({ where: { sessionId: planned.id, exerciseId } });
-  void tellAthlete(planned.id, planned.userId, session.user.id, 'removed');
+  await notifyExercisesModified(planned.id, planned.userId, session.user.id, 'removed');
   return ok({ removed: count });
 });

@@ -7,6 +7,7 @@ import { sendEmail } from '@/services/email/email_service';
 import { appUrl } from '@/lib/app-url';
 import { escapeHtml } from '@/lib/escape-html';
 import { blockedIds, isBlocked } from '@/services/safety/blocks';
+import { tell } from '@/services/notifications/tell';
 
 export interface AthleteInvitation {
   id: string;
@@ -343,7 +344,7 @@ export async function acceptCoachingRequest(
       source: 'REQUEST',
       notes: notes || `Accepted coaching request from ${request.athlete.name}`,
     });
-    await tell(tx, request.athleteId, 'You have a coach', `${profile.users.name || 'Your coach'} accepted your request. You can write to each other now.`, trainerId);
+    await tellAbout(tx, request.athleteId, 'You have a coach', `${profile.users.name || 'Your coach'} accepted your request. You can write to each other now.`, trainerId);
     return tx.trainer_clients.findUniqueOrThrow({
       where: { trainerId_clientId: { trainerId: profile.id, clientId: request.athleteId } },
       include: {
@@ -359,10 +360,8 @@ export async function acceptCoachingRequest(
 }
 
 /** A line in someone's notifications, about another person (so it goes when that account goes). */
-function tell(tx: Prisma.TransactionClient, userId: string, title: string, body: string, aboutUserId: string, page?: string) {
-  return tx.push_notifications.create({
-    data: { id: nanoid(), userId, type: 'GENERAL', title, body, data: { aboutUserId, ...(page && { page }) } },
-  });
+function tellAbout(tx: Prisma.TransactionClient, userId: string, title: string, body: string, aboutUserId: string, page?: string) {
+  return tell({ userId, title, body, data: { aboutUserId, ...(page && { page }) } }, tx);
 }
 
 /**
@@ -396,7 +395,7 @@ export async function declineCoachingRequest(
     });
     if (count === 0) throw new Error('Request already processed');
     const trainer = await tx.users.findUnique({ where: { id: trainerId }, select: { name: true } });
-    await tell(tx, request.athleteId, 'About your coaching request', `${trainer?.name || 'The coach'} cannot take you on right now.`, trainerId, '/massiminos');
+    await tellAbout(tx, request.athleteId, 'About your coaching request', `${trainer?.name || 'The coach'} cannot take you on right now.`, trainerId, '/massiminos');
   });
 }
 
@@ -443,7 +442,7 @@ export async function requestCoaching(
         athlete: { select: { id: true, name: true, email: true, image: true, massiminoUsername: true } },
       },
     });
-    await tell(tx, trainerId, 'New coaching request', `${saved.athlete.name || 'Someone'} would like you to be their coach.`, athleteId, '/my-athletes');
+    await tellAbout(tx, trainerId, 'New coaching request', `${saved.athlete.name || 'Someone'} would like you to be their coach.`, athleteId, '/my-athletes');
     return saved;
   });
 

@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
 // Pages that only make sense with an account. A visitor signs in first and comes back.
-const ACCOUNT_PAGES = ['/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings']
+const ACCOUNT_PAGES = ['/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings', '/notifications']
 // Joining a programme needs an account; reading it does not
 const JOIN_PAGE = /^\/workout-log\/programs\/[^/]+\/join$/
 const SESSION_COOKIES = ['__Secure-next-auth.session-token', 'next-auth.session-token']
@@ -30,5 +30,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/login', '/signup', '/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings', '/workout-log/programs/:id/join'],
+  matcher: ['/', '/login', '/signup', '/workout-log', '/profile', '/messages', '/massichat', '/massiminos', '/meetings', '/settings', '/notifications', '/workout-log/programs/:id/join'],
 }
