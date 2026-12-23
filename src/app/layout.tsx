@@ -17,15 +17,17 @@ import { NotifyHost } from '@/components/ui/notify_host'
 // goes to Google and the CSP needs no third-party font or style origins.
 // Inter Tight for headings (font-display), Inter for body text (font-sans / font-body).
 // Both are variable fonts, so every weight is available without listing them.
+// `subsets` is only what every page loads at once. Letters outside it (ő, ş, ł) have their own
+// file, which the browser fetches when a page needs it.
 const interTight = Inter_Tight({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   style: ['normal', 'italic'],
   variable: '--font-inter-tight',
   display: 'swap',
 })
 
 const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   style: ['normal', 'italic'],
   variable: '--font-inter',
   display: 'swap',
