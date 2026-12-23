@@ -115,7 +115,7 @@ export function MobileTabNav({ activeTab, onTabChange, className }: MobileTabNav
             <Icon
               className={cn(
                 'w-5 h-5 transition-colors',
-                isActive ? 'text-brand-primary' : 'text-gray-400'
+                isActive ? 'text-brand-primary' : 'text-gray-500'
               )}
             />
             <span
@@ -149,7 +149,7 @@ export function MobileTabNav({ activeTab, onTabChange, className }: MobileTabNav
           <MoreHorizontal
             className={cn(
               'w-5 h-5 transition-colors',
-              isSecondaryActive || moreOpen ? 'text-brand-primary' : 'text-gray-400'
+              isSecondaryActive || moreOpen ? 'text-brand-primary' : 'text-gray-500'
             )}
           />
           <span
@@ -191,7 +191,7 @@ export function MobileTabNav({ activeTab, onTabChange, className }: MobileTabNav
                       : 'text-gray-700 hover:bg-gray-50'
                   )}
                 >
-                  <Icon className={cn('w-5 h-5', isActive ? 'text-brand-primary' : 'text-gray-400')} />
+                  <Icon className={cn('w-5 h-5', isActive ? 'text-brand-primary' : 'text-gray-500')} />
                   <span className="text-sm font-medium">{tab.label}</span>
                 </button>
               );

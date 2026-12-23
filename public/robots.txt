@@ -21,8 +21,7 @@ Disallow: /workout-log/
 Allow: /workout-log/programs/
 Disallow: /workout-log/programs/*/join
 
-# LLMs.txt standard
-Llmstxt: https://massimino.fitness/llms.txt
+# For assistants: https://massimino.fitness/llms.txt
 
 # Sitemap
 Sitemap: https://massimino.fitness/sitemap.xml

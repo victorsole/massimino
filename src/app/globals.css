@@ -644,7 +644,7 @@
 
 .massimino-tour-popover .driver-popover-progress-text {
   font-family: var(--font-inter), sans-serif !important;
-  color: #9ca3af !important;
+  color: #606774 !important;
   font-size: 0.75rem !important;
 }
 
@@ -675,7 +675,7 @@
 }
 
 .massimino-tour-popover .driver-popover-close-btn {
-  color: #9ca3af !important;
+  color: #606774 !important;
 }
 
 .massimino-tour-popover .driver-popover-close-btn:hover {

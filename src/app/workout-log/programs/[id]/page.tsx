@@ -9,6 +9,7 @@ import { appUrl } from '@/lib/app-url';
 import { isoWeeks, programmePath, shortText } from '@/lib/programme_page';
 import { JsonLd, organisationId } from '@/components/seo/json_ld';
 import { ProgramGoals, ProgramHero, ProgramSafety, ProgramSchedule, ProgramSidebar, ShareBar } from '@/components/programs';
+import { programmePhoto } from '@/services/media/programme_photo';
 import { programmeOverview } from '@/services/workout/overview';
 
 type Props = { params: Promise<{ id: string }> };
@@ -31,6 +32,7 @@ export default async function ProgramPage({ params }: Props) {
   const programme = await load((await params).id);
   if (!programme) notFound();
   const { facts } = programme;
+  const photo = await programmePhoto(programme.id, programme.name);
   const url = `${appUrl()}${programmePath(programme.id)}`;
   // The list in the workout log needs an account; visitors go back to the public one
   const list = (await session())?.user ? '/workout-log?tab=programs' : '/programs';
@@ -71,7 +73,7 @@ export default async function ProgramPage({ params }: Props) {
         </div>
       </div>
 
-      <ProgramHero programme={programme} />
+      <ProgramHero programme={programme} photo={photo} />
       <ShareBar programName={programme.name} programUrl={url} />
 
       <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">

@@ -34,6 +34,8 @@ module.exports = {
             900: '#172F40',
             950: '#0F202C',
           },
+          // Tailwind's own 500 is too light to read on the darker cream (4.2:1; the minimum is 4.5:1)
+          gray: { 500: '#606774' },
           // Warm white for cards and surfaces, so they read apart from the cream page background
           white: '#FFFDF8',
           border: 'hsl(var(--border))',
