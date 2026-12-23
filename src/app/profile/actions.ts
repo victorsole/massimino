@@ -14,6 +14,7 @@ import { moderateContent } from '@/services/moderation/openai'
 import { logModerationAction } from '@/services/moderation/loggers'
 import { ModerationAction } from '@prisma/client'
 import { appUrl } from '@/lib/app-url'
+import { RESERVED_USERNAMES } from '@/lib/reserved_usernames'
 
 function isSignedIn(session: any) {
   return Boolean(session?.user?.id)
@@ -182,8 +183,7 @@ function normalizeUsernameFromNickname(nickname: string): string | null {
   // No consecutive underscores
   if (/__/.test(u)) return null
   // Disallow reserved words
-  const reserved = new Set(['admin','api','app','about','help','support','contact','terms','privacy','login','signup','register','massimino','massiminos','massitree','trainer','client','user'])
-  if (reserved.has(u)) return null
+  if (RESERVED_USERNAMES.has(u)) return null
   return u
 }
 
@@ -197,8 +197,7 @@ function normalizeUsernameFromFullName(firstName: string, lastName: string): str
   if (!/^[a-z]/.test(base)) return null
   if (base.length < 3 || base.length > 20) return null
   if (/__/.test(base)) return null
-  const reserved = new Set(['admin','api','app','about','help','support','contact','terms','privacy','login','signup','register','massimino','massiminos','massitree','trainer','client','user'])
-  if (reserved.has(base)) return null
+  if (RESERVED_USERNAMES.has(base)) return null
   return base
 }
 

@@ -543,7 +543,7 @@ export const createWorkoutTemplateSchema = z.object({
   equipment: z.array(z.string()).default([]),
   isPublic: z.boolean().default(false),
   price: z.number().min(0, 'Price must be non-negative').optional(),
-  currency: z.string().length(3, 'Currency must be 3 characters').default('USD'),
+  currency: z.string().length(3, 'Currency must be 3 characters').default('EUR'),
   tags: z.array(z.string()).default([]),
   exercises: z.array(workoutTemplateExerciseSchema).min(1, 'At least one exercise is required')
 });
@@ -586,7 +586,7 @@ export const createTrainingProgramSchema = z.object({
   category: z.string().min(1, 'Category is required').optional(),
   isPublic: z.boolean().default(false),
   price: z.number().min(0, 'Price must be non-negative').optional(),
-  currency: z.string().length(3, 'Currency must be 3 characters').default('USD'),
+  currency: z.string().length(3, 'Currency must be 3 characters').default('EUR'),
   tags: z.array(z.string()).default([]),
   weeks: z.array(programWeekSchema).min(1, 'At least one week is required')
 });

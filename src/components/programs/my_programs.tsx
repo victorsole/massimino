@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notify, confirmAction } from '@/lib/notify';
 import {
@@ -166,10 +167,7 @@ function ProgramCard({ userProgram, onChanged }: ProgramCardProps) {
         }}
       >
         {heroImage && (
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-30"
-            style={{ backgroundImage: `url(${heroImage})` }}
-          />
+          <Image src={heroImage} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover opacity-30" />
         )}
         <div className="relative z-10">
           <div className="inline-flex items-center gap-1.5 bg-white/20 px-2.5 py-1 rounded-full text-xs font-semibold mb-3">

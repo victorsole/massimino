@@ -10,6 +10,7 @@ import { publishUserSummary } from '@/core/integrations/firebase'
 import { getFirestoreUserByEmail } from '@/core/integrations/firebase'
 import { prisma } from '@/core/database'
 import crypto from 'crypto'
+import { RESERVED_USERNAMES } from '@/lib/reserved_usernames'
 
 // Points system constants
 const INVITATION_POINTS = {
@@ -188,8 +189,7 @@ function normalizeUsername(input: string): string | null {
   if (!/^[a-z]/.test(u)) return null
   if (u.length < 3 || u.length > 20) return null
   if (/__/.test(u)) return null
-  const reserved = new Set(['admin','api','app','about','help','support','contact','terms','privacy','login','signup','register','massimino','massiminos','massitree','trainer','client','user'])
-  if (reserved.has(u)) return null
+  if (RESERVED_USERNAMES.has(u)) return null
   return u
 }
 

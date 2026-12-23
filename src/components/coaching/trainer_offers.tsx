@@ -59,7 +59,7 @@ export function TrainerOffers({ trainerId, trainerName, state: initial, offers }
     if (offer.taken) {
       return (
         <p className="text-sm text-gray-600">
-          You have this plan. <Link href="/settings" className="font-medium text-brand-primary underline">Manage it</Link>
+          You have this plan. <Link href="/dashboard/settings" className="font-medium text-brand-primary underline">Manage it</Link>
         </p>
       )
     }

@@ -1116,7 +1116,7 @@ export async function createAppointment(data: {
       location: data.location ?? null,
       isVirtual: data.isVirtual ?? false,
       price: data.price ?? null,
-      currency: data.currency ?? 'USD',
+      currency: data.currency ?? 'EUR',
       status: 'SCHEDULED'
     } as Prisma.appointmentsUncheckedCreateInput
   });

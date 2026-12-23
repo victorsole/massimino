@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { User, Bell, Shield, Ruler, Check, Loader2, RotateCcw } from 'lucide-react';
 import { YourDataSection } from '@/components/settings/your_data_section';
 import { BlockedPeople } from '@/components/safety/blocked_people';
+import { notify } from '@/lib/notify';
 import { MyPlans } from '@/components/payments/my_plans';
 import { NotificationSettings } from '@/components/notifications/notification_settings';
 
@@ -170,11 +171,10 @@ export default function SettingsPage() {
       if (res.ok) {
         setSettingSaved(key);
         setTimeout(() => setSettingSaved(null), 2000);
-      } else {
-        setSettings({ ...settings, [key]: prev });
-      }
+      } else throw new Error();
     } catch {
       setSettings({ ...settings, [key]: prev });
+      notify('That could not be saved. Please try again.', 'error');
     }
   }, [settings]);
 
@@ -194,9 +194,9 @@ export default function SettingsPage() {
       if (res.ok) {
         setProfileSaved(true);
         setTimeout(() => setProfileSaved(false), 2000);
-      }
+      } else throw new Error();
     } catch {
-      // silently fail
+      notify('Your profile could not be saved. Please try again.', 'error');
     } finally {
       setProfileSaving(false);
     }

@@ -94,8 +94,6 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
-        {/* Icon font for the `mdi mdi-*` classes used across the app (self-hosted subset) */}
-        <link rel="stylesheet" href="/fonts/mdi/mdi.css" />
       </head>
       <body className="antialiased bg-brand-secondary font-sans">
         <SessionProvider>

@@ -25,6 +25,7 @@ const publicRoutes = [
   '/safety',
   '/cookies',
   '/contact',
+  '/account',
   '/forgot-password',
   '/reset-password',
   '/legal',

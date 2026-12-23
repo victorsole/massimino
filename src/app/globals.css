@@ -1,3 +1,5 @@
+/* Icon font for the `mdi mdi-*` classes (self-hosted subset). In here, so a page waits for one stylesheet less */
+@import '../styles/mdi.css';
 
 /* stylelint-disable-next-line at-rule-no-unknown */
 @tailwind base;

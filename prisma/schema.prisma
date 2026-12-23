@@ -316,7 +316,7 @@ model appointments {
   isVirtual          Boolean           @default(false)
   meetingLink        String?
   price              Decimal?          @db.Decimal(10, 2)
-  currency           String            @default("USD")
+  currency           String            @default("EUR")
   isPaid             Boolean           @default(false)
   paymentId          String?
   cancellationReason String?
@@ -565,7 +565,7 @@ model challenges {
   maxParticipants        Int?
   currentParticipants    Int                      @default(0)
   entryFee               Decimal?                 @default(0.0) @db.Decimal(10, 2)
-  currency               String                   @default("USD")
+  currency               String                   @default("EUR")
   prizePool              Decimal?                 @default(0.0) @db.Decimal(10, 2)
   rules                  String
   metrics                Json                     @default("{}")
@@ -791,7 +791,7 @@ model equipment_recommendations {
   category                       String
   brand                          String?
   price                          Decimal?                         @db.Decimal(10, 2)
-  currency                       String                           @default("USD")
+  currency                       String                           @default("EUR")
   affiliateUrl                   String
   affiliateCode                  String?
   imageUrl                       String?
@@ -924,7 +924,7 @@ model group_classes {
   maxParticipants     Int                  @default(20)
   currentParticipants Int                  @default(0)
   price               Decimal?             @db.Decimal(10, 2)
-  currency            String               @default("USD")
+  currency            String               @default("EUR")
   scheduledAt         DateTime
   endTime             DateTime
   timezone            String               @default("UTC")
@@ -1236,7 +1236,7 @@ model payments {
   clientId         String
   trainerClientId  String?
   amount           Decimal           @db.Decimal(10, 2)
-  currency         String            @default("USD")
+  currency         String            @default("EUR")
   type             PaymentType       @default(SESSION)
   status           PaymentStatus     @default(PENDING)
   method           PaymentMethod     @default(MOLLIE)
@@ -1333,7 +1333,7 @@ model premium_communities {
   description         String
   ownerId             String
   price               Decimal               @db.Decimal(10, 2)
-  currency            String                @default("USD")
+  currency            String                @default("EUR")
   billingCycle        String                @default("MONTHLY")
   maxMembers          Int?
   currentMembers      Int                   @default(0)
@@ -1413,7 +1413,7 @@ model program_purchases {
   userId            String
   programId         String
   price             Decimal           @db.Decimal(10, 2)
-  currency          String            @default("USD")
+  currency          String            @default("EUR")
   purchasedAt       DateTime          @default(now())
   program_templates program_templates @relation(fields: [programId], references: [id])
   users             users             @relation(fields: [userId], references: [id])
@@ -1488,7 +1488,7 @@ model program_templates {
   category      String?
   isPublic      Boolean  @default(false)
   price         Decimal? @db.Decimal(10, 2)
-  currency      String   @default("USD")
+  currency      String   @default("EUR")
   purchaseCount Int      @default(0)
   rating        Float?   @default(0.0)
   ratingCount   Int      @default(0)
@@ -1675,7 +1675,7 @@ model subscriptions {
   cancelledAt          DateTime?
   trialEnd             DateTime?
   price                Decimal            @db.Decimal(10, 2)
-  currency             String             @default("USD")
+  currency             String             @default("EUR")
   features             Json               @default("[]")
   usageStats           Json?              @default("{}")
   createdAt            DateTime           @default(now())
@@ -1938,7 +1938,7 @@ model template_purchases {
   userId            String
   templateId        String
   price             Decimal           @db.Decimal(10, 2)
-  currency          String            @default("USD")
+  currency          String            @default("EUR")
   purchasedAt       DateTime          @default(now())
   workout_templates workout_templates @relation(fields: [templateId], references: [id])
   users             users             @relation(fields: [userId], references: [id])
@@ -2096,7 +2096,7 @@ model trainer_packages {
   name               String
   description        String?
   price              Decimal           @db.Decimal(10, 2)
-  currency           String            @default("USD")
+  currency           String            @default("EUR")
   sessionCount       Int
   duration           Int
   isActive           Boolean           @default(true)
@@ -2157,7 +2157,7 @@ model trainer_profiles {
   businessName        String?
   businessDescription String?
   hourlyRate          Decimal?           @db.Decimal(10, 2)
-  currency            String             @default("USD")
+  currency            String             @default("EUR")
   taxId               String?
   businessAddress     Json?
   certifications      Json?              @default("[]")
@@ -2784,7 +2784,7 @@ model workout_templates {
   equipment                  String[]                     @default([])
   isPublic                   Boolean                      @default(false)
   price                      Decimal?                     @db.Decimal(10, 2)
-  currency                   String                       @default("USD")
+  currency                   String                       @default("EUR")
   purchaseCount              Int                          @default(0)
   rating                     Float?                       @default(0.0)
   ratingCount                Int                          @default(0)

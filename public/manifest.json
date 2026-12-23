@@ -6,7 +6,7 @@
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#2b5069",
-  "background_color": "#fcfaf5",
+  "background_color": "#fbf8f2",
   "categories": ["fitness", "health", "sports"],
   "icons": [
     { "src": "/icons/icon-72x72.png", "sizes": "72x72", "type": "image/png" },

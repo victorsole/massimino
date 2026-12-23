@@ -62,3 +62,12 @@ mockups/
 
 # Written by Next.js, different for development and build
 next-env.d.ts
+
+# Signing keys of the mobile apps
+keystore/
+keystore.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision

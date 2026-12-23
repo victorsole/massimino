@@ -101,7 +101,7 @@ export async function createTrainerProfile(data: CreateTrainerProfileData): Prom
         businessName: data.businessName ?? null,
         businessDescription: data.businessDescription ?? null,
         hourlyRate: data.hourlyRate ?? null,
-        currency: data.currency || 'USD',
+        currency: data.currency || 'EUR',
         taxId: data.taxId ?? null,
         businessAddress: data.businessAddress ?? {},
         certifications: data.certifications || [],

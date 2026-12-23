@@ -116,7 +116,7 @@ export interface ModerationContext {
  */
 export interface OpenAIModerationRequest {
   input: string | string[];
-  model?: 'text-moderation-latest' | 'text-moderation-stable';
+  model?: 'omni-moderation-latest';
 }
 
 /**

@@ -28,7 +28,7 @@ const openai = OPENAI_ENABLED
 
 // Configuration
 const MODERATION_CONFIG = {
-  model: 'text-moderation-latest' as const,
+  model: 'omni-moderation-latest' as const,
   timeout: 10000, // 10 second timeout
   retries: 3,
   threshold: parseFloat(process.env.MODERATION_THRESHOLD || '0.7'),
@@ -49,6 +49,8 @@ const CATEGORY_SEVERITY_MAP = {
   'self-harm/instructions': 5,
   'violence': 3,
   'violence/graphic': 4,
+  'illicit': 3,
+  'illicit/violent': 4,
 } as const;
 
 // ============================================================================
@@ -423,6 +425,8 @@ function getCategoryDescription(category: string): string {
     'self-harm/instructions': 'Instructions for self-harm',
     'violence': 'Violent content or language',
     'violence/graphic': 'Graphic violent content',
+    'illicit': 'Advice on something illegal',
+    'illicit/violent': 'Advice on something illegal and violent',
   };
   
   return descriptions[category] || `Violation: ${category}`;

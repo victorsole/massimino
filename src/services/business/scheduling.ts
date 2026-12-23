@@ -148,7 +148,7 @@ export async function createAppointment(data: CreateAppointmentData): Promise<ap
         isVirtual: data.isVirtual || false,
         meetingLink: data.meetingLink ?? null,
         price: appointmentPrice ?? null,
-        currency: data.currency || trainerProfile.currency || 'USD',
+        currency: data.currency || trainerProfile.currency || 'EUR',
         status: AppointmentStatus.SCHEDULED,
         updatedAt: new Date(),
       }

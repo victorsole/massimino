@@ -1314,7 +1314,7 @@ export async function createWorkoutTemplate(data: any) {
       equipment: data.equipment || [],
       isPublic: data.isPublic || false,
       price: data.price,
-      currency: data.currency || 'USD',
+      currency: data.currency || 'EUR',
       tags: data.tags || [],
       users: {
         connect: { id: data.createdBy }
@@ -1590,7 +1590,7 @@ export async function createTrainingProgram(data: any) {
       category: data.category,
       isPublic: data.isPublic || false,
       price: data.price,
-      currency: data.currency || 'USD',
+      currency: data.currency || 'EUR',
       tags: data.tags || [],
       users: {
         connect: { id: data.createdBy }
