@@ -8,9 +8,8 @@
 
 import { readableColour } from '@/lib/theme';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import { canDrawMaps } from './can_draw_maps';
+import type maplibregl from 'maplibre-gl';
+import { useMapLibrary } from './use_map_library';
 import type { FeatureCollection, Geometry } from 'geojson';
 import {
   ATLAS_LAYERS,
@@ -150,7 +149,9 @@ export function SportAtlas() {
   const tooltipFor = useRef<(iso: string) => string | null>(() => null);
 
   const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { library, failed: noMap } = useMapLibrary(container);
+  const [noShapes, setNoShapes] = useState(false);
+  const failed = noMap || noShapes;
   const [mode, setMode] = useState<Mode>('single');
   const [layerId, setLayerId] = useState('regular_sport');
   const [method, setMethod] = useState<ClassMethod>('jenks');
@@ -266,15 +267,11 @@ export function SportAtlas() {
 
   /* Initialise the map once */
   useEffect(() => {
-    if (!container.current || map.current) return;
-    if (!canDrawMaps()) {
-      setFailed(true);
-      return;
-    }
+    if (!library || !container.current || map.current) return;
     let cancelled = false;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const m = new maplibregl.Map({
+    const m = new library.Map({
       container: container.current,
       style: {
         version: 8,
@@ -305,9 +302,9 @@ export function SportAtlas() {
       fadeDuration: reduceMotion ? 0 : 300,
     });
     map.current = m;
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    m.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
-    popup.current = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
+    m.addControl(new library.NavigationControl({ showCompass: false }), 'top-right');
+    m.addControl(new library.ScaleControl({ unit: 'metric' }), 'bottom-right');
+    popup.current = new library.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
 
     m.on('load', async () => {
       try {
@@ -380,7 +377,7 @@ export function SportAtlas() {
         m.fitBounds(EUROPE_BOUNDS, { padding: narrow ? { top: 12, bottom: 120, left: 8, right: 8 } : 24, duration: 0 });
         setReady(true);
       } catch {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) setNoShapes(true);
       }
     });
 
@@ -390,7 +387,7 @@ export function SportAtlas() {
       m.remove();
       map.current = null;
     };
-  }, [setHover]);
+  }, [setHover, library]);
 
   /* Paint the choropleth whenever the classification changes */
   useEffect(() => {
@@ -591,7 +588,7 @@ export function SportAtlas() {
     <div className="min-w-0 overflow-hidden rounded-card bg-white shadow-soft">
       <div className="grid lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* ── Layer panel ── */}
-        <aside className="order-2 space-y-5 border-t border-gray-100 p-4 sm:p-5 lg:order-none lg:max-h-[min(900px,calc(100svh-6rem))] lg:overflow-y-auto lg:border-r lg:border-t-0" aria-label="Map layers and settings">
+        <div role="group" className="order-2 space-y-5 border-t border-gray-100 p-4 sm:p-5 lg:order-none lg:max-h-[min(900px,calc(100svh-6rem))] lg:overflow-y-auto lg:border-r lg:border-t-0" aria-label="Map layers and settings">
           <div>
             <FieldLabel>View</FieldLabel>
             <Segmented<Mode>
@@ -745,7 +742,7 @@ export function SportAtlas() {
             </div>
             <p className="mt-1 text-xs text-gray-500">All {ATLAS_LAYERS.length} layers for {ATLAS_RECORDS.length} countries, with sources.</p>
           </div>
-        </aside>
+        </div>
 
         {/* ── Map ── */}
         <div className="relative order-1 min-w-0 lg:order-none">
@@ -889,7 +886,7 @@ export function SportAtlas() {
                 {single.n} countries
                 {layer.reference ? ` · ${layer.reference.label}: ${formatLayerValue(layer, layer.reference.value)}` : ''}
                 {layer.note ? ` · ${layer.note}` : ''} Source:{' '}
-                <a href={layer.source.url} target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">
+                <a href={layer.source.url} target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">
                   {layer.source.name}
                 </a>{' '}
                 ({layer.source.year}). {layer.source.licence}.

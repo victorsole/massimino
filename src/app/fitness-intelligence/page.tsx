@@ -127,7 +127,7 @@ export default function FitnessIntelligencePage() {
   const totalChainMembers = EUROPE_GYM_CHAINS_2024.reduce((sum, c) => sum + c.members, 0);
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-brand-secondary">
+    <div className="min-h-screen overflow-x-clip bg-brand-secondary">
       {/* ════════ Full-screen hero ════════ */}
       <div className="px-4 pt-4 sm:px-6 lg:px-8">
         <section className="fi-hero-h relative isolate mx-auto flex max-w-[1600px] flex-col overflow-hidden rounded-card shadow-soft">
@@ -313,7 +313,7 @@ export default function FitnessIntelligencePage() {
                 href={EUROSTAT_ACTIVITY_META.public_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-primary hover:underline"
+                className="text-brand-primary underline underline-offset-2 hover:no-underline"
               >
                 {EUROSTAT_ACTIVITY_META.dataset_code}
               </a>{' '}
@@ -492,7 +492,7 @@ export default function FitnessIntelligencePage() {
               </div>
               <ul className="space-y-2 text-sm text-gray-600">
                 <li><strong>TFEU Art. 165</strong> - EU sports competence</li>
-                <li><a href="https://eur-lex.europa.eu/eli/reg/2021/817/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>Erasmus+ (2021/817)</strong></a> - Grassroots funding</li>
+                <li><a href="https://eur-lex.europa.eu/eli/reg/2021/817/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>Erasmus+ (2021/817)</strong></a> - Grassroots funding</li>
                 <li>Health-enhancing physical activity</li>
               </ul>
             </div>
@@ -506,10 +506,10 @@ export default function FitnessIntelligencePage() {
                 <h3 className="font-semibold text-gray-900">Health &amp; Supplements</h3>
               </div>
               <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R1924-20141213" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>Reg. 1924/2006</strong></a> - Health claims pre-auth</li>
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32011R1169" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>FIC 1169/2011</strong></a> - Mandatory labelling</li>
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02015R2283-20210327" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>Novel Foods 2015/2283</strong></a> - New ingredients</li>
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02017R0745-20250110" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>MDR 2017/745</strong></a> - Fitness devices</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R1924-20141213" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>Reg. 1924/2006</strong></a> - Health claims pre-auth</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32011R1169" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>FIC 1169/2011</strong></a> - Mandatory labelling</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02015R2283-20210327" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>Novel Foods 2015/2283</strong></a> - New ingredients</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02017R0745-20250110" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>MDR 2017/745</strong></a> - Fitness devices</li>
               </ul>
             </div>
 
@@ -522,9 +522,9 @@ export default function FitnessIntelligencePage() {
                 <h3 className="font-semibold text-gray-900">Consumer &amp; Product Safety</h3>
               </div>
               <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>GPSR 2023/988</strong></a> - Equipment safety</li>
-                <li><a href="https://europa.eu/youreurope/business/product-requirements/labels-markings/ce-marking/index_en.htm" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>CE Marking</strong></a> - Required</li>
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02011L0083-20220528" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>Consumer Rights Dir.</strong></a> - Contracts</li>
+                <li><a href="https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>GPSR 2023/988</strong></a> - Equipment safety</li>
+                <li><a href="https://europa.eu/youreurope/business/product-requirements/labels-markings/ce-marking/index_en.htm" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>CE Marking</strong></a> - Required</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02011L0083-20220528" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>Consumer Rights Dir.</strong></a> - Contracts</li>
               </ul>
             </div>
 
@@ -537,10 +537,10 @@ export default function FitnessIntelligencePage() {
                 <h3 className="font-semibold text-gray-900">Influencer Marketing</h3>
               </div>
               <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02005L0029-20220528" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>UCPD 2005/29</strong></a> - Disclose relationships</li>
-                <li><a href="https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>DSA 2022/2065</strong></a> - Ad transparency</li>
-                <li><a href="https://eur-lex.europa.eu/eli/dir/2018/1808/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>AVMSD 2018/1808</strong></a> - Clear identification</li>
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02016R0679-20160504" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>GDPR</strong></a> - Consent for targeted ads</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02005L0029-20220528" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>UCPD 2005/29</strong></a> - Disclose relationships</li>
+                <li><a href="https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>DSA 2022/2065</strong></a> - Ad transparency</li>
+                <li><a href="https://eur-lex.europa.eu/eli/dir/2018/1808/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>AVMSD 2018/1808</strong></a> - Clear identification</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02016R0679-20160504" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>GDPR</strong></a> - Consent for targeted ads</li>
               </ul>
             </div>
 
@@ -553,9 +553,9 @@ export default function FitnessIntelligencePage() {
                 <h3 className="font-semibold text-gray-900">Anti-Doping</h3>
               </div>
               <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="https://rm.coe.int/168007b0d8" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>CoE Convention (1989)</strong></a> - Obligations</li>
-                <li><a href="https://www.wada-ama.org/en/what-we-do/world-anti-doping-code" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>WADA Code</strong></a> - Via federations</li>
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02019R1148-20190711" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>Reg. 2019/1148</strong></a> - Precursors</li>
+                <li><a href="https://rm.coe.int/168007b0d8" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>CoE Convention (1989)</strong></a> - Obligations</li>
+                <li><a href="https://www.wada-ama.org/en/what-we-do/world-anti-doping-code" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>WADA Code</strong></a> - Via federations</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02019R1148-20190711" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>Reg. 2019/1148</strong></a> - Precursors</li>
               </ul>
             </div>
 
@@ -568,18 +568,18 @@ export default function FitnessIntelligencePage() {
                 <h3 className="font-semibold text-gray-900">Enforcement &amp; Penalties</h3>
               </div>
               <ul className="space-y-2 text-sm text-gray-600">
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02005L0029-20220528" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>UCPD:</strong></a> Up to 4% turnover</li>
-                <li><a href="https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>DSA:</strong></a> Up to 6% global turnover</li>
-                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02016R0679-20160504" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>GDPR:</strong></a> Up to €20M or 4%</li>
-                <li><a href="https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline"><strong>Product safety:</strong></a> Criminal liability</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02005L0029-20220528" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>UCPD:</strong></a> Up to 4% turnover</li>
+                <li><a href="https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>DSA:</strong></a> Up to 6% global turnover</li>
+                <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02016R0679-20160504" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>GDPR:</strong></a> Up to €20M or 4%</li>
+                <li><a href="https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline"><strong>Product safety:</strong></a> Criminal liability</li>
               </ul>
             </div>
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3 text-xs text-gray-500">
             <span className="font-medium">Sources:</span>
-            <a href="https://eur-lex.europa.eu/" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">EUR-Lex</a> |
-            <a href="https://op.europa.eu/" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">EU Publications Office</a> |
+            <a href="https://eur-lex.europa.eu/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">EUR-Lex</a> |
+            <a href="https://op.europa.eu/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">EU Publications Office</a> |
             <span>European Commission DG SANTE</span>
           </div>
         </div>
@@ -666,7 +666,7 @@ export default function FitnessIntelligencePage() {
             <h4 className="text-xl font-semibold text-brand-primary">Need a tailored EU policy monitor?</h4>
           </div>
           <p className="mx-auto mb-6 max-w-2xl leading-relaxed text-gray-600">
-            In <a href="https://beresol.eu" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-primary hover:underline">Beresol</a>, we build custom intelligence dashboards tracking legislation, funding programmes, stakeholder movements, and regulatory developments in any policy area of the European Union.
+            In <a href="https://beresol.eu" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-primary underline underline-offset-2 hover:no-underline">Beresol</a>, we build custom intelligence dashboards tracking legislation, funding programmes, stakeholder movements, and regulatory developments in any policy area of the European Union.
           </p>
           <a
             href="mailto:hello@beresol.eu?subject=Custom EU Policy Monitor Inquiry"
@@ -687,22 +687,22 @@ export default function FitnessIntelligencePage() {
             <div>
               <h5 className="mb-2 font-medium text-gray-700">Primary Sources</h5>
               <ul className="space-y-1">
-                <li><a href="https://www.europeactive.eu/" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">EuropeActive/Deloitte</a> - 2026 European Health &amp; Fitness Market Report (FY2025)</li>
-                <li><a href="https://www.healthandfitness.org/" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">Health &amp; Fitness Association (HFA)</a> - 2026 Global Report</li>
+                <li><a href="https://www.europeactive.eu/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">EuropeActive/Deloitte</a> - 2026 European Health &amp; Fitness Market Report (FY2025)</li>
+                <li><a href="https://www.healthandfitness.org/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Health &amp; Fitness Association (HFA)</a> - 2026 Global Report</li>
                 <li>National bodies: ukactive, DSSV (Germany), AGAP (Portugal), swiss active</li>
                 <li>Company filings: Basic-Fit, PureGym, The Gym Group, SATS, Benefit Systems FY2025</li>
-                <li><a href="https://europa.eu/eurobarometer/surveys/detail/2668" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">Special Eurobarometer 525</a> - Sport and physical activity (2022)</li>
-                <li><a href="https://ec.europa.eu/eurostat/databrowser/view/sprt_emp_sex/default/table?lang=en" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">Eurostat sprt_emp_sex, sprt_emp_age</a> - Employment in sport (2025)</li>
-                <li><a href="https://data.education.gouv.fr/explore/assets/paris-2024-results-medals-oly-eng/" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">Paris 2024 medal results</a> - data.education.gouv.fr; population from Eurostat tps00001</li>
-                <li><a href="https://data.europa.eu/en/publications/datastories/sport-europe-who-plays-who-works-who-wins" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">data.europa.eu data story</a> - Sport in Europe (27 October 2026)</li>
+                <li><a href="https://europa.eu/eurobarometer/surveys/detail/2668" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Special Eurobarometer 525</a> - Sport and physical activity (2022)</li>
+                <li><a href="https://ec.europa.eu/eurostat/databrowser/view/sprt_emp_sex/default/table?lang=en" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Eurostat sprt_emp_sex, sprt_emp_age</a> - Employment in sport (2025)</li>
+                <li><a href="https://data.education.gouv.fr/explore/assets/paris-2024-results-medals-oly-eng/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Paris 2024 medal results</a> - data.education.gouv.fr; population from Eurostat tps00001</li>
+                <li><a href="https://data.europa.eu/en/publications/datastories/sport-europe-who-plays-who-works-who-wins" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">data.europa.eu data story</a> - Sport in Europe (27 October 2026)</li>
               </ul>
             </div>
             <div>
               <h5 className="mb-2 font-medium text-gray-700">Map Technology</h5>
               <ul className="space-y-1">
-                <li><a href="https://maplibre.org/" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">MapLibre GL JS</a> - Open-source map rendering (BSD-3)</li>
-                <li><a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">OpenStreetMap</a> - Geographic data (ODbL)</li>
-                <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">Natural Earth</a> - 1:50m country boundaries (public domain), clipped and simplified, self-hosted</li>
+                <li><a href="https://maplibre.org/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">MapLibre GL JS</a> - Open-source map rendering (BSD-3)</li>
+                <li><a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">OpenStreetMap</a> - Geographic data (ODbL)</li>
+                <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Natural Earth</a> - 1:50m country boundaries (public domain), clipped and simplified, self-hosted</li>
                 <li>Atlas classification: natural breaks (Fisher-Jenks), quantile and equal interval; bivariate view uses tertiles</li>
               </ul>
             </div>
@@ -714,6 +714,6 @@ export default function FitnessIntelligencePage() {
           </p>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

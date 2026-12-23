@@ -226,7 +226,7 @@ export function SportStory() {
   const e = SPORT_EUROPE_META.employment;
   const o = SPORT_EUROPE_META.olympics;
   const link = (href: string, text: string) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-brand-primary hover:underline">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">
       {text}
     </a>
   );

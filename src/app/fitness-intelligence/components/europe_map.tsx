@@ -2,9 +2,8 @@
 
 import { inkOn } from '@/lib/theme';
 import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import { canDrawMaps } from './can_draw_maps';
+import type maplibregl from 'maplibre-gl';
+import { useMapLibrary } from './use_map_library';
 import type { CountryFitnessData } from '@/types/fitness_data';
 import { COUNTRY_CENTROIDS } from './country_centroids';
 
@@ -111,7 +110,7 @@ const EUROPE_BOUNDS: [[number, number], [number, number]] = [[-25, 34], [42, 71]
 export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClassName }: EuropeMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
-  const [noMap, setNoMap] = useState(false);
+  const { library, failed: noMap } = useMapLibrary(mapContainer);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const markerElementsRef = useRef<Map<string, { content: HTMLDivElement; data: CountryFitnessData }>>(new Map());
   const popupRef = useRef<maplibregl.Popup | null>(null);
@@ -130,7 +129,7 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
 
   // Function to create markers with a specific metric's colors
   const createMarkers = useCallback((metricType: MetricType) => {
-    if (!map.current) return;
+    if (!map.current || !library) return;
 
     // Remove existing markers
     markersRef.current.forEach(marker => marker.remove());
@@ -204,13 +203,13 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
       });
 
       // Create and add marker
-      const marker = new maplibregl.Marker({ element: wrapper, anchor: 'center' })
+      const marker = new library.Marker({ element: wrapper, anchor: 'center' })
         .setLngLat(coords)
         .addTo(map.current);
 
       markersRef.current.push(marker);
     });
-  }, [dataMap]);
+  }, [dataMap, library]);
 
   const createPopupContent = useCallback((country: CountryFitnessData, activeMetric: MetricType) => {
     const highlightClass = (m: MetricType) => m === activeMetric ? 'font-semibold text-blue-600' : '';
@@ -237,14 +236,10 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
   }, []);
 
   useEffect(() => {
-    if (!mapContainer.current || map.current) return;
-    if (!canDrawMaps()) {
-      setNoMap(true);
-      return;
-    }
+    if (!library || !mapContainer.current || map.current) return;
 
     // Initialize map
-    map.current = new maplibregl.Map({
+    map.current = new library.Map({
       container: mapContainer.current,
       style: {
         version: 8,
@@ -282,10 +277,10 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
     });
 
     // Add navigation controls
-    map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
+    map.current.addControl(new library.NavigationControl(), 'top-right');
 
     // Create popup
-    popupRef.current = new maplibregl.Popup({
+    popupRef.current = new library.Popup({
       closeButton: false,
       closeOnClick: false,
       offset: 15
@@ -319,7 +314,7 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Only run once on mount
+  }, [library]); // Once, when the library is there
 
   return (
     <div className="relative">
@@ -360,7 +355,7 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
 
       {/* Legend - Dynamic based on selected metric */}
       <div className="absolute bottom-4 left-4 z-10 min-w-[168px] rounded-field bg-brand-secondary/95 p-2.5 shadow-soft sm:min-w-[240px] sm:p-4">
-        <h4 className="mb-2 text-xs font-semibold text-brand-primary sm:mb-3 sm:text-sm">{config.label}</h4>
+        <p className="mb-2 text-xs font-semibold text-brand-primary sm:mb-3 sm:text-sm">{config.label}</p>
         <div className="flex gap-1 mb-2">
           {config.colorScale.map((colour, idx) => (
             <div

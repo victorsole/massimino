@@ -303,7 +303,7 @@ export function InfluencersTable({ data }: { data: FitnessInfluencerData[] }) {
       align: 'right',
       sortable: true,
       sortValue: (r) => r.youtube_followers ?? 0,
-      render: (r) => <span className="text-red-500">{r.youtube_followers ? formatNumber(r.youtube_followers) : '-'}</span>,
+      render: (r) => <span className="text-red-600">{r.youtube_followers ? formatNumber(r.youtube_followers) : '-'}</span>,
     },
     {
       key: 'handle', hideOnMobile: true,
@@ -425,7 +425,7 @@ export function ActivityTable({ data }: { data: ActivityDatum[] }) {
       render: (r) => {
         const diff = +(r.activity_pct - avg).toFixed(1);
         return (
-          <span className={diff >= 0 ? 'font-medium text-green-600' : 'font-medium text-red-500'}>
+          <span className={diff >= 0 ? 'font-medium text-green-600' : 'font-medium text-red-600'}>
             {diff >= 0 ? '+' : ''}
             {diff} pts
           </span>
