@@ -161,7 +161,7 @@ function DayCard({ day, photo, open, onToggle, onChoose }: {
             <span className="absolute inset-0 bg-gradient-to-r from-brand-primary-dark/90 to-brand-primary/60" />
           </>
         )}
-        <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${photo ? 'bg-white text-brand-primary' : 'bg-brand-primary text-white'}`}>
+        <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${photo ? 'bg-paper text-petrol' : 'bg-brand-primary text-white'}`}>
           {day.day}
         </span>
         <span className="relative min-w-0 flex-1">

@@ -415,13 +415,13 @@ export default async function AdminTemplatesPage({ searchParams }: PageProps) {
         </div>
         <div className="flex gap-2">
           <a
-            className={`btn-outline ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`}
+            aria-disabled={!hasPrev} className={`btn-outline ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`}
             href={`/admin/templates?type=${templateType}&q=${q}&page=${page - 1}&active=${isActive === undefined ? '' : String(isActive)}`}
           >
             Previous
           </a>
           <a
-            className={`btn-outline ${!hasNext ? 'pointer-events-none opacity-50' : ''}`}
+            aria-disabled={!hasNext} className={`btn-outline ${!hasNext ? 'pointer-events-none opacity-50' : ''}`}
             href={`/admin/templates?type=${templateType}&q=${q}&page=${page + 1}&active=${isActive === undefined ? '' : String(isActive)}`}
           >
             Next

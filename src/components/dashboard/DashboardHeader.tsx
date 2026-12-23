@@ -195,7 +195,7 @@ export function DashboardHeader({ onMenuToggle, userName, userImage, userId }: D
                 <button
                   type="button"
                   aria-label="Account menu"
-                  className="w-9 h-9 rounded-full bg-[#2b5069] flex items-center justify-center overflow-hidden ring-2 ring-[#2b5069]/10 hover:ring-[#2b5069]/30 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2"
+                  className="w-9 h-9 rounded-full bg-brand-primary flex items-center justify-center overflow-hidden ring-2 ring-brand-primary/10 hover:ring-brand-primary/30 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2"
                 >
                   {userImage ? (
                     <Image src={userImage} alt={userName} width={36} height={36} className="w-full h-full object-cover" />

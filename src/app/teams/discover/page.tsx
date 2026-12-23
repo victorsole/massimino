@@ -41,7 +41,7 @@ export default async function TeamsDiscoverPage() {
   return (
     <div className="min-h-screen bg-brand-secondary">
       {/* Hero banner */}
-      <div className="relative bg-[#2b5069] overflow-hidden">
+      <div className="relative bg-brand-primary overflow-hidden">
         {/* Pexels background image */}
         {hero && (
           <Image
@@ -54,7 +54,7 @@ export default async function TeamsDiscoverPage() {
           />
         )}
         {/* Gradient overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#2b5069]/60 via-[#2b5069]/40 to-[#2b5069]/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-primary/60 via-brand-primary/40 to-brand-primary/80" />
         {/* Decorative blur circles */}
         <div className="absolute top-[-80px] right-[-60px] w-72 h-72 rounded-full bg-white/5 blur-3xl" />
         <div className="absolute bottom-[-40px] left-[-40px] w-56 h-56 rounded-full bg-white/5 blur-2xl" />

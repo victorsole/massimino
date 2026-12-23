@@ -23,8 +23,8 @@ interface ProgramSubscription {
 const categoryConfig: Record<string, { icon: LucideIcon; gradient: string; progressColour: string }> = {
   Strength: {
     icon: Dumbbell,
-    gradient: 'bg-gradient-to-br from-[#2b5069] to-[#3a6d8e]',
-    progressColour: 'bg-[#2b5069]',
+    gradient: 'bg-gradient-to-br from-brand-primary to-[#3a6d8e]',
+    progressColour: 'bg-brand-primary',
   },
   Cardio: {
     icon: HeartPulse,
@@ -45,8 +45,8 @@ const categoryConfig: Record<string, { icon: LucideIcon; gradient: string; progr
 
 const defaultConfig = {
   icon: Dumbbell,
-  gradient: 'bg-gradient-to-br from-[#2b5069] to-[#3a6d8e]',
-  progressColour: 'bg-[#2b5069]',
+  gradient: 'bg-gradient-to-br from-brand-primary to-[#3a6d8e]',
+  progressColour: 'bg-brand-primary',
 };
 
 /** Number of weeks, or null for programmes measured in another unit ("8 days per cycle"). */
@@ -114,7 +114,7 @@ export default function WorkoutPage() {
           </p>
           <a
             href="/workout-log"
-            className="mt-4 px-4 py-2 bg-[#2b5069] text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
+            className="mt-4 px-4 py-2 bg-brand-primary text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
           >
             Browse Programmes
           </a>

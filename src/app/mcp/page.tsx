@@ -52,7 +52,7 @@ export default function McpPage() {
       {/* ── Hero ── */}
       <section className="bg-brand-primary-dark">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-          <p className="landing-eyebrow text-brand-secondary/75">Massimino MCP server</p>
+          <p className="landing-eyebrow text-brand-secondary/90">Massimino MCP server</p>
           <h1 className="landing-title mt-4 max-w-4xl text-4xl text-white sm:text-5xl lg:text-6xl">Fitness data for your AI assistant</h1>
           <p className="landing-body mt-6 max-w-2xl text-lg text-brand-secondary/90">
             Add one URL to Claude or ChatGPT and it can look up exercises, read full training programmes and compare how active European countries are, straight from
@@ -70,7 +70,7 @@ export default function McpPage() {
       {/* ── Connect: three equal cells ── */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="landing-eyebrow text-brand-primary/70">Connect</p>
+          <p className="landing-eyebrow text-brand-primary/80">Connect</p>
           <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Three ways in</h2>
           <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-card bg-brand-primary/10 shadow-soft lg:grid-cols-3">
             {HOSTS.map((host) => (
@@ -79,7 +79,7 @@ export default function McpPage() {
                 <ol className="mt-5 space-y-3">
                   {host.steps.map((step, index) => (
                     <li key={step} className="flex gap-3 text-sm leading-relaxed text-gray-600">
-                      <span className="font-display font-semibold tabular-nums text-brand-primary/50">{index + 1}</span>
+                      <span className="font-display font-semibold tabular-nums text-brand-primary/80">{index + 1}</span>
                       <span>{step}</span>
                     </li>
                   ))}
@@ -94,7 +94,7 @@ export default function McpPage() {
           {/* ── The personal URL: two equal columns ── */}
           <div className="mt-16 grid grid-cols-1 gap-10 border-t-2 border-brand-primary pt-10 lg:grid-cols-2 lg:gap-16">
             <div className="min-w-0">
-              <p className="landing-eyebrow text-brand-primary/70">With your account</p>
+              <p className="landing-eyebrow text-brand-primary/80">With your account</p>
               <h3 className="landing-title mt-3 text-2xl text-brand-primary sm:text-3xl">Add your own workout log</h3>
               <p className="mt-4 text-sm leading-relaxed text-gray-600">
                 Use this URL instead of the first one. It serves the same open data, plus the sets and sessions you logged, so you can ask &quot;how did my squat go this month?&quot;
@@ -109,7 +109,7 @@ export default function McpPage() {
                 'To end it, open the API page: the connection is in your key list, with a Revoke button.',
               ].map((step, index) => (
                 <li key={step} className="flex gap-3 text-sm leading-relaxed text-gray-600">
-                  <span className="font-display font-semibold tabular-nums text-brand-primary/50">{index + 1}</span>
+                  <span className="font-display font-semibold tabular-nums text-brand-primary/80">{index + 1}</span>
                   <span>{step}</span>
                 </li>
               ))}
@@ -121,14 +121,14 @@ export default function McpPage() {
       {/* ── Tools ── */}
       <section className="border-y border-brand-primary/10 bg-card py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="landing-eyebrow text-brand-primary/70">What the assistant gets</p>
+          <p className="landing-eyebrow text-brand-primary/80">What the assistant gets</p>
           <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">{TOOLS.length} tools</h2>
           <dl className="mt-10 grid grid-cols-1 gap-x-12 md:grid-cols-2">
             {TOOLS.map((tool) => (
               <div key={tool.name} className="border-t border-brand-primary/10 py-5">
                 <dt className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <code className="font-mono text-sm font-semibold text-brand-primary">{tool.name}</code>
-                  {tool.scope && <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary/70">Needs your sign-in</span>}
+                  {tool.scope && <span className="text-xs font-semibold uppercase tracking-wider text-brand-primary/80">Needs your sign-in</span>}
                 </dt>
                 <dd className="mt-2 text-sm leading-relaxed text-gray-600">{tool.description}</dd>
               </div>
@@ -140,12 +140,12 @@ export default function McpPage() {
       {/* ── Facts: four equal columns ── */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="landing-eyebrow text-brand-primary/70">How it behaves</p>
+          <p className="landing-eyebrow text-brand-primary/80">How it behaves</p>
           <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Four things to know</h2>
           <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {FACTS.map((fact) => (
               <div key={fact.number} className="border-t-2 border-brand-primary pt-5">
-                <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/50">{fact.number}</span>
+                <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/80">{fact.number}</span>
                 <h3 className="mt-2 font-display text-lg font-semibold text-brand-primary">{fact.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">{fact.text}</p>
               </div>

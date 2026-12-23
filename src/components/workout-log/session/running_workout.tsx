@@ -90,7 +90,7 @@ export function RunningWorkout({ store, state, workout }: { store: WorkoutStore;
             />
             <p className="text-sm text-white/90">{!leftOpen && <><Elapsed since={workout.startedAt} /> · </>}{done} of {rows.length} {rows.length === 1 ? 'set' : 'sets'}</p>
           </div>
-          <Button onClick={() => setFinishing(true)} className="h-11 bg-white text-brand-primary hover:bg-white/90">Finish</Button>
+          <Button onClick={() => setFinishing(true)} className="h-11 bg-paper text-petrol hover:bg-cream">Finish</Button>
         </div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden>
           <div className="h-full rounded-full bg-white transition-[width]" style={{ width: `${rows.length ? (done / rows.length) * 100 : 0}%` }} />

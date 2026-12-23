@@ -347,7 +347,7 @@ export function ApiConsole() {
       {/* ── Request ── */}
       <div className="lg:col-span-5">
         <div className="rounded-card bg-card p-6 shadow-soft sm:p-8">
-          <label htmlFor="endpoint" className="block text-xs font-semibold uppercase tracking-wider text-brand-primary/70">
+          <label htmlFor="endpoint" className="block text-xs font-semibold uppercase tracking-wider text-brand-primary/80">
             Endpoint
           </label>
           <select

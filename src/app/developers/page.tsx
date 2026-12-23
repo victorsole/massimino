@@ -80,7 +80,7 @@ export default function DevelopersPage() {
       {/* ── Hero ── */}
       <section className="bg-brand-primary-dark">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-          <p className="landing-eyebrow text-brand-secondary/75">Massimino API · version 1</p>
+          <p className="landing-eyebrow text-brand-secondary/90">Massimino API · version 1</p>
           <h1 className="landing-title mt-4 max-w-4xl text-4xl text-white sm:text-5xl lg:text-6xl">Open fitness data to build on</h1>
           <p className="landing-body mt-6 max-w-2xl text-lg text-brand-secondary/90">
             Massimino is open source, and so is its data. Read exercises, programmes, public teams and Eurostat fitness
@@ -89,7 +89,7 @@ export default function DevelopersPage() {
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
             <a
               href="#console"
-              className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold uppercase tracking-wider text-brand-primary transition-colors hover:bg-brand-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-primary-dark"
+              className="inline-flex items-center justify-center rounded-full bg-paper px-8 py-3.5 text-sm font-semibold uppercase tracking-wider text-petrol transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-primary-dark"
             >
               Try the console
             </a>
@@ -112,7 +112,7 @@ export default function DevelopersPage() {
       {/* ── Resources: four equal cells ── */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="landing-eyebrow text-brand-primary/70">What it serves</p>
+          <p className="landing-eyebrow text-brand-primary/80">What it serves</p>
           <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Four collections</h2>
           <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-card bg-brand-primary/10 shadow-soft sm:grid-cols-2 lg:grid-cols-4">
             {RESOURCES.map((resource) => (
@@ -120,7 +120,7 @@ export default function DevelopersPage() {
                 <h3 className="font-display text-xl font-semibold text-brand-primary">{resource.title}</h3>
                 <code className="mt-2 break-all font-mono text-xs text-gray-600">{resource.path}</code>
                 <p className="mt-4 text-sm leading-relaxed text-gray-600">{resource.text}</p>
-                <p className="mt-auto pt-6 text-xs font-semibold uppercase tracking-wider text-brand-primary/70">Licence: {resource.license}</p>
+                <p className="mt-auto pt-6 text-xs font-semibold uppercase tracking-wider text-brand-primary/80">Licence: {resource.license}</p>
               </li>
             ))}
           </ul>
@@ -135,7 +135,7 @@ export default function DevelopersPage() {
       {/* ── Console ── */}
       <section id="console" className="scroll-mt-20 border-y border-brand-primary/10 bg-card py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="landing-eyebrow text-brand-primary/70">Console</p>
+          <p className="landing-eyebrow text-brand-primary/80">Console</p>
           <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Run a request</h2>
           <p className="landing-body mt-4 max-w-2xl text-gray-600">These are real calls to the live API, counted against your rate limit like any other.</p>
           <div className="mt-12">
@@ -148,7 +148,7 @@ export default function DevelopersPage() {
       <section className="py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div>
-            <p className="landing-eyebrow text-brand-primary/70">Every resource</p>
+            <p className="landing-eyebrow text-brand-primary/80">Every resource</p>
             <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">The same core fields</h2>
             <dl className="mt-8 divide-y divide-brand-primary/10 border-y border-brand-primary/10">
               {FIELDS.map(([field, meaning]) => (
@@ -160,12 +160,12 @@ export default function DevelopersPage() {
             </dl>
           </div>
           <div>
-            <p className="landing-eyebrow text-brand-primary/70">How it behaves</p>
+            <p className="landing-eyebrow text-brand-primary/80">How it behaves</p>
             <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Four rules</h2>
             <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2">
               {RULES.map((rule) => (
                 <div key={rule.number} className="border-t-2 border-brand-primary pt-5">
-                  <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/50">{rule.number}</span>
+                  <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/80">{rule.number}</span>
                   <h3 className="mt-2 font-display text-lg font-semibold text-brand-primary">{rule.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-gray-600">{rule.text}</p>
                 </div>

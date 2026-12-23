@@ -151,7 +151,7 @@ export default function PartnershipsPage() {
           className="-z-10 object-cover opacity-25"
         />
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
-          <p className="landing-eyebrow text-brand-secondary/75">Partnerships</p>
+          <p className="landing-eyebrow text-brand-secondary/90">Partnerships</p>
           <h1 className="landing-title mt-4 max-w-4xl text-4xl text-white sm:text-5xl lg:text-6xl">
             Brands and gyms we train with
           </h1>
@@ -160,7 +160,7 @@ export default function PartnershipsPage() {
             We work with a small number of partners whose products and places we would use ourselves.
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <LeadDialog variant="generic" size="lg" className="bg-white text-brand-primary hover:bg-brand-secondary" />
+            <LeadDialog variant="generic" size="lg" className="bg-paper text-petrol hover:bg-cream" />
             <a
               href="#partners"
               className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-white underline-offset-4 hover:underline"
@@ -176,7 +176,7 @@ export default function PartnershipsPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="landing-eyebrow text-brand-primary/70">Our partners</p>
+              <p className="landing-eyebrow text-brand-primary/80">Our partners</p>
               <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Seven partners so far</h2>
             </div>
             <p className="landing-body text-gray-600 lg:col-span-5">
@@ -231,13 +231,13 @@ export default function PartnershipsPage() {
             })}
             <li className="bg-brand-primary">
               <div className="flex h-full min-h-[280px] flex-col p-8 text-white">
-                <p className="landing-eyebrow text-brand-secondary/70">Next</p>
+                <p className="landing-eyebrow text-brand-secondary/90">Next</p>
                 <h3 className="mt-4 font-display text-2xl font-semibold leading-tight">Your brand could sit here</h3>
-                <p className="mt-3 text-sm leading-relaxed text-brand-secondary/85">
+                <p className="mt-3 text-sm leading-relaxed text-brand-secondary/90">
                   Tell us what you make and who it is for.
                 </p>
                 <div className="mt-auto pt-6">
-                  <LeadDialog variant="generic" className="bg-white text-brand-primary hover:bg-brand-secondary" fullWidth />
+                  <LeadDialog variant="generic" className="bg-paper text-petrol hover:bg-cream" fullWidth />
                 </div>
               </div>
             </li>
@@ -249,7 +249,7 @@ export default function PartnershipsPage() {
       {/* ── Two ways to partner: two equal columns ────────────────────────── */}
       <section className="border-y border-brand-primary/10 bg-card py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="landing-eyebrow text-brand-primary/70">Work with us</p>
+          <p className="landing-eyebrow text-brand-primary/80">Work with us</p>
           <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Two ways to partner</h2>
 
           <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
@@ -260,8 +260,8 @@ export default function PartnershipsPage() {
                 className="flex scroll-mt-20 flex-col rounded-card bg-brand-secondary p-8 shadow-soft sm:p-10"
               >
                 <div className="flex items-baseline gap-4">
-                  <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/50">{way.number}</span>
-                  <p className="landing-eyebrow text-brand-primary/70">{way.eyebrow}</p>
+                  <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/80">{way.number}</span>
+                  <p className="landing-eyebrow text-brand-primary/80">{way.eyebrow}</p>
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-semibold leading-tight text-brand-primary sm:text-3xl">
                   {way.title}
@@ -280,7 +280,7 @@ export default function PartnershipsPage() {
                 <ol className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
                   {way.steps.map((step, index) => (
                     <li key={step.name}>
-                      <p className="font-display text-xs font-semibold uppercase tracking-wider text-brand-primary/60">
+                      <p className="font-display text-xs font-semibold uppercase tracking-wider text-brand-primary/80">
                         Step {index + 1}
                       </p>
                       <p className="mt-1 font-display font-semibold text-brand-primary">{step.name}</p>
@@ -302,13 +302,13 @@ export default function PartnershipsPage() {
       {/* ── Why Massimino: three equal columns ────────────────────────────── */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="landing-eyebrow text-brand-primary/70">Why Massimino</p>
+          <p className="landing-eyebrow text-brand-primary/80">Why Massimino</p>
           <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">What a partner gets</h2>
 
           <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
             {REASONS.map((reason) => (
               <div key={reason.number} className="border-t-2 border-brand-primary pt-6">
-                <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/50">{reason.number}</span>
+                <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/80">{reason.number}</span>
                 <h3 className="mt-3 font-display text-xl font-semibold text-brand-primary">{reason.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-gray-600">{reason.text}</p>
               </div>
@@ -321,7 +321,7 @@ export default function PartnershipsPage() {
       <section className="bg-brand-primary">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
           <div>
-            <p className="landing-eyebrow text-brand-secondary/70">Get in touch</p>
+            <p className="landing-eyebrow text-brand-secondary/90">Get in touch</p>
             <h2 className="landing-title mt-3 text-3xl text-white sm:text-4xl">Talk to the team behind it</h2>
             <p className="landing-body mt-4 max-w-xl text-brand-secondary/90">
               Massimino is built and run by Beresol BV. Write or call and we will come back to you.
@@ -334,7 +334,7 @@ export default function PartnershipsPage() {
             >
               <Mail className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
               <span className="min-w-0">
-                <span className="block text-xs uppercase tracking-wider text-brand-secondary/70">Email</span>
+                <span className="block text-xs uppercase tracking-wider text-brand-secondary/90">Email</span>
                 <span className="block truncate font-semibold">hello@beresol.eu</span>
               </span>
             </a>
@@ -344,7 +344,7 @@ export default function PartnershipsPage() {
             >
               <Phone className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
               <span className="min-w-0">
-                <span className="block text-xs uppercase tracking-wider text-brand-secondary/70">Phone</span>
+                <span className="block text-xs uppercase tracking-wider text-brand-secondary/90">Phone</span>
                 <span className="block truncate font-semibold">+32 493 36 5423</span>
               </span>
             </a>

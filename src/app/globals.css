@@ -36,27 +36,29 @@
     --radius-card: 24px;
   }
 
+  /* The rest of the dark colours (bg-white, text-gray-700...) are in tailwind.dark.js */
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 204 38% 58%;
-    --primary-hover: 204 38% 50%;
-    --primary-foreground: 205 35% 10%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 204 38% 58%;
+    color-scheme: dark;
+    --background: 205 42% 10%;
+    --foreground: 200 23% 95%;
+    --card: 204 37% 15%;
+    --card-foreground: 200 23% 95%;
+    --popover: 204 37% 15%;
+    --popover-foreground: 200 23% 95%;
+    --primary: 203 41% 39%;
+    --primary-hover: 204 43% 32%;
+    --primary-foreground: 40 53% 97%;
+    --secondary: 202 31% 21%;
+    --secondary-foreground: 200 23% 95%;
+    --muted: 202 31% 21%;
+    --muted-foreground: 204 16% 69%;
+    --accent: 202 31% 21%;
+    --accent-foreground: 200 23% 95%;
+    --destructive: 0 65% 45%;
+    --destructive-foreground: 40 53% 97%;
+    --border: 202 28% 25%;
+    --input: 202 24% 35%;
+    --ring: 201 40% 64%;
   }
 }
 
@@ -621,7 +623,7 @@
 
 /* ===== ONBOARDING TOUR (driver.js) ===== */
 .massimino-tour-popover {
-  background: #FBF8F2 !important;
+  background: rgb(var(--bg-brand-secondary)) !important;
   border-radius: 24px !important;
   border: 1px solid rgba(43, 80, 105, 0.15) !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12) !important;
@@ -630,21 +632,21 @@
 
 .massimino-tour-popover .driver-popover-title {
   font-family: var(--font-inter-tight), sans-serif !important;
-  color: #2b5069 !important;
+  color: rgb(var(--text-brand-primary)) !important;
   font-size: 1rem !important;
   font-weight: 700 !important;
 }
 
 .massimino-tour-popover .driver-popover-description {
   font-family: var(--font-inter), sans-serif !important;
-  color: #4b5563 !important;
+  color: rgb(var(--text-gray-600)) !important;
   font-size: 0.875rem !important;
   line-height: 1.5 !important;
 }
 
 .massimino-tour-popover .driver-popover-progress-text {
   font-family: var(--font-inter), sans-serif !important;
-  color: #606774 !important;
+  color: rgb(var(--text-gray-500)) !important;
   font-size: 0.75rem !important;
 }
 
@@ -658,28 +660,29 @@
 }
 
 .massimino-tour-popover .driver-popover-next-btn {
-  background: #2b5069 !important;
+  background: rgb(var(--bg-brand-primary)) !important;
   color: #fff !important;
   border: none !important;
   text-shadow: none !important;
 }
 
 .massimino-tour-popover .driver-popover-next-btn:hover {
-  background: #1e3a4d !important;
+  background: rgb(var(--bg-brand-primary-dark)) !important;
 }
 
 .massimino-tour-popover .driver-popover-prev-btn {
   background: transparent !important;
-  color: #2b5069 !important;
-  border: 1px solid #2b5069 !important;
+  text-shadow: none !important;
+  color: rgb(var(--text-brand-primary)) !important;
+  border: 1px solid rgb(var(--border-brand-primary)) !important;
 }
 
 .massimino-tour-popover .driver-popover-close-btn {
-  color: #606774 !important;
+  color: rgb(var(--text-gray-500)) !important;
 }
 
 .massimino-tour-popover .driver-popover-close-btn:hover {
-  color: #2b5069 !important;
+  color: rgb(var(--text-brand-primary)) !important;
 }
 
 @media (max-width: 640px) {
@@ -696,3 +699,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.massimino-tour-popover .driver-popover-arrow-side-top { border-top-color: rgb(var(--bg-brand-secondary)) !important; }
+.massimino-tour-popover .driver-popover-arrow-side-bottom { border-bottom-color: rgb(var(--bg-brand-secondary)) !important; }
+.massimino-tour-popover .driver-popover-arrow-side-left { border-left-color: rgb(var(--bg-brand-secondary)) !important; }
+.massimino-tour-popover .driver-popover-arrow-side-right { border-right-color: rgb(var(--bg-brand-secondary)) !important; }
+
+/* The map library's own boxes follow the appearance too */
+.maplibregl-popup-content { background: rgb(var(--bg-white)) !important; }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: rgb(var(--bg-white)) !important; }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: rgb(var(--bg-white)) !important; }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: rgb(var(--bg-white)) !important; }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: rgb(var(--bg-white)) !important; }

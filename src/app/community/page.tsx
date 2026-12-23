@@ -154,7 +154,7 @@ export default function CommunityPage() {
           className="-z-10 object-cover opacity-25"
         />
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
-          <p className="landing-eyebrow text-brand-secondary/75">Community</p>
+          <p className="landing-eyebrow text-brand-secondary/90">Community</p>
           <h1 className="landing-title mt-4 max-w-4xl text-4xl text-white sm:text-5xl lg:text-6xl">
             Train with people, not against them
           </h1>
@@ -164,7 +164,7 @@ export default function CommunityPage() {
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
             <JoinLink
               label="Create a free account"
-              className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold uppercase tracking-wider text-brand-primary transition-colors hover:bg-brand-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-primary-dark"
+              className="inline-flex items-center justify-center rounded-full bg-paper px-8 py-3.5 text-sm font-semibold uppercase tracking-wider text-petrol transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-primary-dark"
             />
             <Link
               href="/teams/discover"
@@ -181,7 +181,7 @@ export default function CommunityPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="landing-eyebrow text-brand-primary/70">Our approach</p>
+              <p className="landing-eyebrow text-brand-primary/80">Our approach</p>
               <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">
                 A different approach to fitness
               </h2>
@@ -195,7 +195,7 @@ export default function CommunityPage() {
           <ol className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-card bg-brand-primary/10 shadow-soft sm:grid-cols-2 lg:grid-cols-3">
             {PRINCIPLES.map((principle, index) => (
               <li key={principle.title} className="flex min-h-[200px] flex-col bg-card p-8">
-                <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/50">
+                <span className="font-display text-sm font-semibold tabular-nums text-brand-primary/80">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-4 font-display text-xl font-semibold text-brand-primary">{principle.title}</h3>
@@ -209,7 +209,7 @@ export default function CommunityPage() {
       {/* ── What you can do: 3 x 3 grid, each cell is one link ────────────── */}
       <section className="border-y border-brand-primary/10 bg-card py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="landing-eyebrow text-brand-primary/70">Inside Massimino</p>
+          <p className="landing-eyebrow text-brand-primary/80">Inside Massimino</p>
           <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">What you can do here</h2>
 
           <ul className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -238,17 +238,17 @@ export default function CommunityPage() {
       {/* ── Values: four equal columns on petrol ──────────────────────────── */}
       <section className="bg-brand-primary">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
-          <p className="landing-eyebrow text-brand-secondary/70">What we stand for</p>
+          <p className="landing-eyebrow text-brand-secondary/90">What we stand for</p>
           <h2 className="landing-title mt-3 text-3xl text-white sm:text-4xl">Our community values</h2>
 
           <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {VALUES.map((value, index) => (
               <div key={value.title} className="border-t-2 border-white/40 pt-6">
-                <span className="font-display text-sm font-semibold tabular-nums text-brand-secondary/60">
+                <span className="font-display text-sm font-semibold tabular-nums text-brand-secondary/90">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-3 font-display text-xl font-semibold text-white">{value.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-brand-secondary/85">{value.text}</p>
+                <p className="mt-3 text-sm leading-relaxed text-brand-secondary/90">{value.text}</p>
               </div>
             ))}
           </div>
@@ -259,7 +259,7 @@ export default function CommunityPage() {
       <section className="py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
           <div>
-            <p className="landing-eyebrow text-brand-primary/70">Join us</p>
+            <p className="landing-eyebrow text-brand-primary/80">Join us</p>
             <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Ready to join the community?</h2>
             <p className="landing-body mt-4 max-w-xl text-gray-600">
               Start today and connect with trainers and athletes who share your goals. Please read our{' '}

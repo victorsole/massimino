@@ -6,6 +6,7 @@
  * Allows trainers to share their team via link or QR code from the public team page
  */
 
+import { readableColour } from '@/lib/theme';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -97,7 +98,7 @@ export function TeamShareButton({
         onClick={handleOpenDialog}
         variant="outline"
         className="gap-2"
-        style={{ borderColor: accentColor, color: accentColor }}
+        style={{ borderColor: accentColor, color: readableColour(accentColor) }}
       >
         <Share2 size={16} />
         Share Team

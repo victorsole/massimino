@@ -1,4 +1,5 @@
 /** @type {import('tailwindcss').Config} */
+const { roles, darkPlugin } = require('./tailwind.dark');
 module.exports = {
     darkMode: ['class'],
     content: [
@@ -17,6 +18,8 @@ module.exports = {
         },
       },
       extend: {
+        // The same class names in light and dark mode: see tailwind.dark.js
+        ...roles,
         // Massimino brand colors - fitness focused palette
         colors: {
           // The electric blue is retired: every `blue-*` utility resolves to this petrol
@@ -36,6 +39,10 @@ module.exports = {
           },
           // Tailwind's own 500 is too light to read on the darker cream (4.2:1; the minimum is 4.5:1)
           gray: { 500: '#606774' },
+          // The same in light and dark: for a light button on a photo or on petrol
+          paper: '#FFFDF8',
+          cream: '#FBF8F2',
+          petrol: '#2B5069',
           // Warm white for cards and surfaces, so they read apart from the cream page background
           white: '#FFFDF8',
           border: 'hsl(var(--border))',
@@ -290,7 +297,7 @@ module.exports = {
         },
       },
     },
-    plugins: [
+    plugins: [darkPlugin, 
       require('tailwindcss-animate'),
       // Custom plugin for safety-related utilities
       function({ addUtilities }) {

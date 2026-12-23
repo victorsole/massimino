@@ -140,7 +140,7 @@ export default function FitnessIntelligencePage() {
             style={{ objectPosition: 'center 70%' }}
           />
           {/* Dark petrol overlay so the white text passes AA */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0f202c]/80 via-[#1e3d52]/75 to-[#0f202c]/90" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0f202c]/80 via-brand-primary-dark/75 to-[#0f202c]/90" />
 
           <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-10 sm:px-8 sm:py-14">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium uppercase tracking-wide text-white">
@@ -596,7 +596,7 @@ export default function FitnessIntelligencePage() {
                   </div>
                   <Link
                     href="/signup"
-                    className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-brand-primary shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+                    className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg bg-paper px-6 py-3 font-semibold text-petrol shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
                   >
                     <span>Get Started Free</span>
                     <Icon path={ICONS.arrowRight} size={18} />

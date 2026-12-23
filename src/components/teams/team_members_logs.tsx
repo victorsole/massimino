@@ -1,5 +1,6 @@
 // src/components/teams/team_members_logs.tsx
 'use client';
+import { readableColour } from '@/lib/theme';
 import React, { useEffect, useState } from 'react';
 
 export function TeamMembersLogs({ team_id, accent_colour }: { team_id: string; accent_colour?: string }) {
@@ -42,7 +43,7 @@ export function TeamMembersLogs({ team_id, accent_colour }: { team_id: string; a
 
   return (
     <div className="rounded-lg border p-4 bg-white" style={{ borderColor: colour + '33' }}>
-      <h3 className="font-semibold" style={{ color: colour }}>Members’ Logs</h3>
+      <h3 className="font-semibold" style={{ color: readableColour(colour) }}>Members’ Logs</h3>
       {members.length === 0 ? (
         <p className="text-sm text-gray-600 mt-2">No members to display.</p>
       ) : (

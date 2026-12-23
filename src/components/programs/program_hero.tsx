@@ -100,7 +100,7 @@ export function ProgramHero({ programme, photo }: ProgramHeroProps) {
               </span>
               <Link
                 href="/workout-log?tab=my-programs"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-white text-brand-primary hover:bg-brand-secondary transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-paper text-petrol hover:bg-cream transition-all hover:-translate-y-0.5"
               >
                 <span className="mdi mdi-dumbbell" />
                 Go to My Programs
@@ -109,7 +109,7 @@ export function ProgramHero({ programme, photo }: ProgramHeroProps) {
           ) : (
             <Link
               href={`/workout-log/programs/${programme.id}/join`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-brand-primary transition-all hover:-translate-y-0.5 hover:bg-brand-secondary"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-paper px-6 py-3 text-sm font-semibold text-petrol transition-all hover:-translate-y-0.5 hover:bg-cream"
             >
               <span className="mdi mdi-plus" aria-hidden />
               Start Program

@@ -304,8 +304,8 @@ export default async function AdminExercisesPage({ searchParams }: PageProps) {
           Page {page} · Showing {items.length} of {total}
         </div>
         <div className="flex gap-2">
-          <a className={`btn-outline ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/exercises?${new URLSearchParams({ q, page: String(page - 1), active: isActive === undefined ? '' : String(isActive) })}`}>Prev</a>
-          <a className={`btn-outline ${!hasNext ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/exercises?${new URLSearchParams({ q, page: String(page + 1), active: isActive === undefined ? '' : String(isActive) })}`}>Next</a>
+          <a aria-disabled={!hasPrev} className={`btn-outline ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/exercises?${new URLSearchParams({ q, page: String(page - 1), active: isActive === undefined ? '' : String(isActive) })}`}>Prev</a>
+          <a aria-disabled={!hasNext} className={`btn-outline ${!hasNext ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/exercises?${new URLSearchParams({ q, page: String(page + 1), active: isActive === undefined ? '' : String(isActive) })}`}>Next</a>
         </div>
       </div>
     </div>

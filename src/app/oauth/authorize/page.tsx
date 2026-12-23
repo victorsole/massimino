@@ -36,7 +36,7 @@ export default async function AuthorizePage(props: { searchParams: Promise<Param
     if (check.redirect) redirect(check.redirect);
     return (
       <Shell>
-        <p className="landing-eyebrow text-brand-primary/70">Connect an assistant</p>
+        <p className="landing-eyebrow text-brand-primary/80">Connect an assistant</p>
         <h1 className="mt-3 font-display text-2xl font-semibold text-brand-primary">This link does not work</h1>
         <p className="mt-4 text-sm leading-relaxed text-gray-600">{check.message}</p>
         <p className="mt-4 text-sm leading-relaxed text-gray-600">
@@ -60,7 +60,7 @@ export default async function AuthorizePage(props: { searchParams: Promise<Param
 
   return (
     <Shell>
-      <p className="landing-eyebrow text-brand-primary/70">Connect an assistant</p>
+      <p className="landing-eyebrow text-brand-primary/80">Connect an assistant</p>
       <h1 className="mt-3 font-display text-2xl font-semibold text-brand-primary">
         Let <span className="break-words">{client.name}</span> read your workout log?
       </h1>

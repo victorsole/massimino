@@ -54,7 +54,7 @@ export function ScrollCue({
       onClick={onClick}
       aria-label={ariaLabel}
       tabIndex={hidden ? -1 : 0}
-      className={`group flex flex-col items-center gap-1.5 rounded-full px-4 py-2 text-white/90 transition-opacity duration-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e3d52] ${hidden ? 'pointer-events-none opacity-0' : 'opacity-100'} ${className}`}
+      className={`group flex flex-col items-center gap-1.5 rounded-full px-4 py-2 text-white/90 transition-opacity duration-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-primary-dark ${hidden ? 'pointer-events-none opacity-0' : 'opacity-100'} ${className}`}
     >
       {label && <span className="text-xs font-medium uppercase tracking-[0.2em]">{label}</span>}
       <svg

@@ -1,13 +1,13 @@
 // Sport in Europe: who plays, who works, who wins.
 // Server-rendered inline SVG charts built from src/data/fitness/sport_europe.ts.
 
+import { readableColour } from '@/lib/theme';
 import { SPORT_EUROPE, SPORT_EUROPE_META, EU_SPORT_EMPLOYMENT_SERIES } from '@/data/fitness/sport_europe';
 
-const TEAL = '#1f8a82';
+const TEAL = '#1a7770';
 const PINK = '#b4467f';
 const ORANGE = '#c2410c';
 const PURPLE = '#6a51a3';
-const GRID = '#e7e2d8';
 
 /* ---------- KPI card: Label, Value, Delta, Time frame ---------- */
 
@@ -15,7 +15,7 @@ function Kpi({ label, value, delta, frame, accent }: { label: string; value: str
   return (
     <div className="rounded-card bg-white p-4 shadow-soft sm:p-5">
       <p className="text-sm text-gray-600">{label}</p>
-      <p className="mt-1 font-display text-3xl font-bold tabular-nums sm:text-4xl" style={{ color: accent }}>
+      <p className="mt-1 font-display text-3xl font-bold tabular-nums sm:text-4xl" style={{ color: readableColour(accent) }}>
         {value}
       </p>
       <p className="mt-1 text-sm text-gray-700">{delta}</p>
@@ -61,21 +61,21 @@ function GenderDumbbell() {
         </desc>
         {[0, 20, 40, 60, 80].map((t) => (
           <g key={t}>
-            <line x1={x(t)} x2={x(t)} y1={top - 6} y2={H - 6} stroke={GRID} />
-            <text x={x(t)} y={top - 12} textAnchor="middle" fontSize="10" fill="#6b7280">
+            <line x1={x(t)} x2={x(t)} y1={top - 6} y2={H - 6} className="stroke-gray-200" />
+            <text x={x(t)} y={top - 12} textAnchor="middle" fontSize="10" className="fill-gray-500">
               {t}%
             </text>
           </g>
         ))}
-        <line x1={x(eu.eu27_regular_pct)} x2={x(eu.eu27_regular_pct)} y1={top - 6} y2={H - 6} stroke="#2b5069" strokeDasharray="3 3" />
+        <line x1={x(eu.eu27_regular_pct)} x2={x(eu.eu27_regular_pct)} y1={top - 6} y2={H - 6} className="stroke-brand-primary" strokeDasharray="3 3" />
         {rows.map((r, i) => {
           const y = top + i * rowH + rowH / 2;
           return (
             <g key={r.name}>
-              <text x={left - 8} y={y + 3.5} textAnchor="end" fontSize="11" fill="#374151">
+              <text x={left - 8} y={y + 3.5} textAnchor="end" fontSize="11" className="fill-gray-700">
                 {r.name}
               </text>
-              <line x1={x(Math.min(r.men, r.women))} x2={x(Math.max(r.men, r.women))} y1={y} y2={y} stroke="#cbd5e1" strokeWidth="3" />
+              <line x1={x(Math.min(r.men, r.women))} x2={x(Math.max(r.men, r.women))} y1={y} y2={y} className="stroke-gray-300" strokeWidth="3" />
               <circle cx={x(r.women)} cy={y} r="4.5" fill={PINK}>
                 <title>{`${r.name}, women: ${r.women}%`}</title>
               </circle>
@@ -127,14 +127,14 @@ function EmploymentLine() {
       </desc>
       {[1000, 1300, 1600, 1900].map((t) => (
         <g key={t}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke={GRID} />
-          <text x={pad.l - 6} y={y(t) + 3.5} textAnchor="end" fontSize="10" fill="#6b7280">
+          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="stroke-gray-200" />
+          <text x={pad.l - 6} y={y(t) + 3.5} textAnchor="end" fontSize="10" className="fill-gray-500">
             {(t / 1000).toFixed(1)}M
           </text>
         </g>
       ))}
       {[2011, 2015, 2020, 2025].map((t) => (
-        <text key={t} x={x(t)} y={H - 8} textAnchor="middle" fontSize="10" fill="#6b7280">
+        <text key={t} x={x(t)} y={H - 8} textAnchor="middle" fontSize="10" className="fill-gray-500">
           {t}
         </text>
       ))}
@@ -145,13 +145,13 @@ function EmploymentLine() {
           <title>{`${d.year}: ${d.jobs_thousands.toLocaleString('en-GB')}k jobs, ${d.share_pct}% of employment`}</title>
         </circle>
       ))}
-      <text x={x(first.year) + 2} y={y(first.jobs_thousands) + 18} fontSize="10.5" fill="#374151">
+      <text x={x(first.year) + 2} y={y(first.jobs_thousands) + 18} fontSize="10.5" className="fill-gray-700">
         {first.share_pct}% of jobs
       </text>
-      <text x={x(last.year) + 6} y={y(last.jobs_thousands) + 4} fontSize="10.5" fontWeight="600" fill={ORANGE}>
+      <text x={x(last.year) + 6} y={y(last.jobs_thousands) + 4} fontSize="10.5" fontWeight="600" style={{ fill: readableColour(ORANGE) }}>
         {last.share_pct}%
       </text>
-      <text x={x(covid.year)} y={y(covid.jobs_thousands) + 16} textAnchor="middle" fontSize="10" fill="#6b7280">
+      <text x={x(covid.year)} y={y(covid.jobs_thousands) + 16} textAnchor="middle" fontSize="10" className="fill-gray-500">
         2020 dip
       </text>
     </svg>
@@ -190,19 +190,19 @@ function MedalsPerMillion() {
           const o = r.olympics;
           return (
             <g key={r.iso_code}>
-              <text x={left - 8} y={y + 14} textAnchor="end" fontSize="11" fill="#374151">
+              <text x={left - 8} y={y + 14} textAnchor="end" fontSize="11" className="fill-gray-700">
                 {r.name}
               </text>
               <rect x={left} y={y + 4} width={Math.max(1, x(o.per_million!) - left)} height={rowH - 8} rx="2" fill={r.eu ? PURPLE : '#a59bc8'} />
-              <text x={x(o.per_million!) + 6} y={y + 14} fontSize="10.5" fill="#374151">
+              <text x={x(o.per_million!) + 6} y={y + 14} fontSize="10.5" className="fill-gray-700">
                 <tspan fontWeight="600">{o.per_million!.toFixed(2)}</tspan>
-                <tspan fill="#6b7280">{` (${o.total})`}</tspan>
+                <tspan className="fill-gray-500">{` (${o.total})`}</tspan>
               </text>
             </g>
           );
         })}
-        <line x1={x(euAvg)} x2={x(euAvg)} y1={top} y2={H - 18} stroke="#2b5069" strokeDasharray="3 3" />
-        <text x={x(euAvg)} y={H - 6} textAnchor="middle" fontSize="10" fill="#2b5069">
+        <line x1={x(euAvg)} x2={x(euAvg)} y1={top} y2={H - 18} className="stroke-brand-primary" strokeDasharray="3 3" />
+        <text x={x(euAvg)} y={H - 6} textAnchor="middle" fontSize="10" className="fill-brand-primary">
           EU27 {euAvg.toFixed(2)}
         </text>
       </svg>

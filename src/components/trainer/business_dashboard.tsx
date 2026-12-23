@@ -202,7 +202,7 @@ function ConnectBanner({ status, onRefresh }: { status: ConnectStatus | null; on
   // No account yet — full onboarding CTA
   return (
     <div className="rounded-2xl overflow-hidden">
-      <div className="bg-gradient-to-br from-[#2b5069] via-[#35607d] to-[#1e3a4f] p-8 text-white relative">
+      <div className="bg-gradient-to-br from-brand-primary via-[#35607d] to-[#1e3a4f] p-8 text-white relative">
         {/* Subtle pattern overlay */}
         <div className="absolute inset-0 opacity-5" style={{
           backgroundImage: 'radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px)',
@@ -235,7 +235,7 @@ function ConnectBanner({ status, onRefresh }: { status: ConnectStatus | null; on
             <div className="flex flex-col gap-3 shrink-0">
               <Button
                 size="lg"
-                className="bg-white text-[#2b5069] hover:bg-white/90 font-semibold shadow-lg"
+                className="bg-paper text-petrol hover:bg-cream font-semibold shadow-lg"
                 onClick={() => handleAction('create-account', 'BE')}
                 disabled={loading}
               >
@@ -270,8 +270,8 @@ function MetricCard({ title, value, subtitle, icon: Icon, trend }: {
     <div className="rounded-2xl border border-gray-100 bg-white p-5 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">{title}</span>
-        <div className="h-8 w-8 rounded-lg bg-[#2b5069]/5 flex items-center justify-center">
-          <Icon className="h-4 w-4 text-[#2b5069]" />
+        <div className="h-8 w-8 rounded-lg bg-brand-primary/5 flex items-center justify-center">
+          <Icon className="h-4 w-4 text-brand-primary" />
         </div>
       </div>
       <p className="text-2xl font-bold text-gray-900">{value}</p>
@@ -465,21 +465,21 @@ export default function BusinessDashboard() {
             <h3 className="text-sm font-semibold text-gray-900 mb-4">Quick Actions</h3>
             <div className="grid grid-cols-2 gap-2 flex-1">
               <button
-                className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-[#2b5069]/5 hover:border-[#2b5069]/20 transition-colors"
+                className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-brand-primary/5 hover:border-brand-primary/20 transition-colors"
                 onClick={() => setActiveTab('subscriptions')}
               >
-                <Plus className="h-5 w-5 text-[#2b5069]" />
+                <Plus className="h-5 w-5 text-brand-primary" />
                 New Plan
               </button>
               <button
-                className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-[#2b5069]/5 hover:border-[#2b5069]/20 transition-colors"
+                className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-brand-primary/5 hover:border-brand-primary/20 transition-colors"
                 onClick={() => setActiveTab('packages')}
               >
-                <Package className="h-5 w-5 text-[#2b5069]" />
+                <Package className="h-5 w-5 text-brand-primary" />
                 New Package
               </button>
-              <button className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-[#2b5069]/5 hover:border-[#2b5069]/20 transition-colors" onClick={exportEarnings}>
-                <FileText className="h-5 w-5 text-[#2b5069]" />
+              <button className="flex flex-col items-center justify-center gap-2 rounded-xl border border-gray-100 p-4 text-xs font-medium text-gray-600 hover:bg-brand-primary/5 hover:border-brand-primary/20 transition-colors" onClick={exportEarnings}>
+                <FileText className="h-5 w-5 text-brand-primary" />
                 Export
               </button>
             </div>
@@ -664,7 +664,7 @@ export default function BusinessDashboard() {
                 return a.monthlyTrends.map((t, i) => (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1">
                     <div
-                      className="w-full rounded-t bg-[#2b5069]/80 hover:bg-[#2b5069] transition-colors min-h-[2px]"
+                      className="w-full rounded-t bg-brand-primary/80 hover:bg-brand-primary transition-colors min-h-[2px]"
                       style={{ height: `${(t.revenue / max) * 100}%` }}
                       title={`${t.month}: ${euro(t.revenue)}`}
                     />
@@ -686,7 +686,7 @@ export default function BusinessDashboard() {
   if (loading && !dashboardData && !connectStatus) {
     return (
       <div className="flex items-center justify-center py-20">
-        <RefreshCw className="h-6 w-6 animate-spin text-[#2b5069]" />
+        <RefreshCw className="h-6 w-6 animate-spin text-brand-primary" />
       </div>
     );
   }

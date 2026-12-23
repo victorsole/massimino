@@ -219,26 +219,26 @@ export default function DashboardPage() {
         <a
           href="/exercises"
           data-tour="quick-exercises"
-          className="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm hover:border-[#2b5069]/30 transition-colors group"
+          className="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm hover:border-brand-primary/30 transition-colors group"
         >
-          <div className="w-10 h-10 rounded-lg bg-[#2b5069]/10 flex items-center justify-center flex-shrink-0">
-            <Search className="w-5 h-5 text-[#2b5069]" />
+          <div className="w-10 h-10 rounded-lg bg-brand-primary/10 flex items-center justify-center flex-shrink-0">
+            <Search className="w-5 h-5 text-brand-primary" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-900 group-hover:text-[#2b5069] transition-colors">Exercise Database</p>
+            <p className="text-sm font-semibold text-gray-900 group-hover:text-brand-primary transition-colors">Exercise Database</p>
             <p className="text-xs text-gray-500">Browse exercises by muscle group, equipment, and more</p>
           </div>
         </a>
         <a
           href="/community"
           data-tour="quick-community"
-          className="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm hover:border-[#2b5069]/30 transition-colors group"
+          className="flex items-center gap-4 p-4 bg-white rounded-xl shadow-sm hover:border-brand-primary/30 transition-colors group"
         >
           <div className="w-10 h-10 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
             <Users className="w-5 h-5 text-[#4ADE80]" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-900 group-hover:text-[#2b5069] transition-colors">Community & Teams</p>
+            <p className="text-sm font-semibold text-gray-900 group-hover:text-brand-primary transition-colors">Community & Teams</p>
             <p className="text-xs text-gray-500">Discover teams, connect with trainers, and join groups</p>
           </div>
         </a>

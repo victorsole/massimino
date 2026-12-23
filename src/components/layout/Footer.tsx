@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChevronUp, ChevronDown } from 'lucide-react';
+import { ThemeChoice } from '@/components/ui/theme_choice';
 import { openCookieSettings } from '@/components/ui/cookie_consent';
 
 export default function Footer() {
@@ -195,6 +196,7 @@ export default function Footer() {
                   Subprocessors
                 </Link>
               </div>
+              <ThemeChoice className="mt-6" />
             </div>
           </div>
         </div>

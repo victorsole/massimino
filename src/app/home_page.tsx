@@ -232,14 +232,14 @@ export default function HomePage() {
             priority
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#2b5069]/60 via-[#2b5069]/45 to-[#2b5069]/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-brand-primary/60 via-brand-primary/45 to-brand-primary/90" />
           {/* Soft radial scrim behind the centred title so it reads on any photo */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(15,32,44,0.55)_0%,rgba(15,32,44,0.25)_45%,transparent_75%)]" />
         </div>
 
         {/* Content */}
         <div ref={heroContentRef} className="relative z-10 w-full max-w-3xl sm:max-w-4xl px-4 sm:px-6">
-          <p className="hero-rise font-display text-sm md:text-base font-medium uppercase tracking-[0.25em] text-brand-secondary/80 mb-5 [text-shadow:0_1px_12px_rgba(15,32,44,0.6)]">
+          <p className="hero-rise font-display text-sm md:text-base font-medium uppercase tracking-[0.25em] text-brand-secondary/90 mb-5 [text-shadow:0_1px_12px_rgba(15,32,44,0.6)]">
             Safe Workouts for Everyone
           </p>
           {/* Light wordmark; flex-centred and nowrap so it never wraps or drifts while the letters draw together */}
@@ -295,9 +295,9 @@ export default function HomePage() {
       </div>
 
       {/* ════════ STATS ════════ */}
-      <section className="py-24 md:py-28 px-6 md:px-12 bg-[#2b5069] text-center">
+      <section className="py-24 md:py-28 px-6 md:px-12 bg-brand-primary text-center">
         <motion.p
-          className="font-display text-sm font-medium uppercase tracking-[0.2em] text-brand-secondary/80 mb-6"
+          className="font-display text-sm font-medium uppercase tracking-[0.2em] text-brand-secondary/90 mb-6"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
@@ -316,7 +316,7 @@ export default function HomePage() {
               <span className="font-display text-5xl md:text-7xl font-bold text-white leading-none">
                 {stat.count}{stat.suffix}
               </span>
-              <span className="font-body text-xs uppercase tracking-[0.12em] text-brand-secondary/80 mt-2">
+              <span className="font-body text-xs uppercase tracking-[0.12em] text-brand-secondary/90 mt-2">
                 {stat.label}
               </span>
             </div>
@@ -336,27 +336,27 @@ export default function HomePage() {
             <p className="font-display text-xs font-medium uppercase tracking-[0.2em] text-brand-primary/80 mb-3">
               About Massimino
             </p>
-            <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight leading-[1.05] text-[#2b5069] mb-5">
+            <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight leading-[1.05] text-brand-primary mb-5">
               The Safety-First Fitness Platform
             </h2>
-            <p className="font-body text-base text-[#2b5069]/80 leading-relaxed mb-4">
+            <p className="font-body text-base text-brand-primary/80 leading-relaxed mb-4">
               Massimino is the professional-grade fitness platform built to protect personal trainers and athletes while enabling evidence-based programming. Our mission is to foster a respectful, secure, and effective training environment for all.
             </p>
-            <p className="font-body text-base text-[#2b5069]/80 leading-relaxed mb-6">
+            <p className="font-body text-base text-brand-primary/80 leading-relaxed mb-6">
               Connect with verified trainers, access 30+ curated training programs, and track your progress with our intelligent workout logging system.
             </p>
             <div className="flex flex-col sm:flex-row gap-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#2b5069]/10 border border-[#2b5069]/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-brand-primary/10 border border-brand-primary/10 flex items-center justify-center flex-shrink-0">
                   <Shield className="w-5 h-5 text-brand-primary" />
                 </div>
-                <span className="font-body text-sm text-[#2b5069]/80">Anti-Harassment Protection</span>
+                <span className="font-body text-sm text-brand-primary/80">Anti-Harassment Protection</span>
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#2b5069]/10 border border-[#2b5069]/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-brand-primary/10 border border-brand-primary/10 flex items-center justify-center flex-shrink-0">
                   <TrendingUp className="w-5 h-5 text-brand-primary" />
                 </div>
-                <span className="font-body text-sm text-[#2b5069]/80">Evidence-Based Programs</span>
+                <span className="font-body text-sm text-brand-primary/80">Evidence-Based Programs</span>
               </div>
             </div>
           </motion.div>
@@ -376,7 +376,7 @@ export default function HomePage() {
               className="w-full aspect-[4/5] object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#2b5069]/90 to-transparent">
+            <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-brand-primary/90 to-transparent">
               <p className="font-display text-lg font-semibold uppercase tracking-wider text-white">
                 Certified Coaching &bull; Evidence Based
               </p>
@@ -386,7 +386,7 @@ export default function HomePage() {
       </section>
 
       {/* ════════ FEATURED PROGRAMS (Schedule-style) ════════ */}
-      <section id="programs" className="py-28 md:py-36 px-6 md:px-12 bg-[#2b5069]/[0.04]">
+      <section id="programs" className="py-28 md:py-36 px-6 md:px-12 bg-brand-primary/[0.04]">
         <div className="max-w-[1200px] mx-auto">
           <motion.div
             className="text-center mb-14"
@@ -398,7 +398,7 @@ export default function HomePage() {
             <p className="font-display text-xs font-medium uppercase tracking-[0.2em] text-brand-primary/80 mb-3">
               Browse Programs
             </p>
-            <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight text-[#2b5069]">
+            <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight text-brand-primary">
               Featured Programs
             </h2>
           </motion.div>
@@ -417,10 +417,10 @@ export default function HomePage() {
                   <span className="font-display text-xs font-medium uppercase tracking-wider text-brand-primary/80 mb-1 md:mb-0">
                     {program.category}
                   </span>
-                  <span className="font-display text-lg md:text-xl font-semibold uppercase tracking-wide text-[#2b5069] text-center">
+                  <span className="font-display text-lg md:text-xl font-semibold uppercase tracking-wide text-brand-primary text-center">
                     {program.name}
                   </span>
-                  <span className="font-body text-xs uppercase tracking-wider text-[#2b5069]/80 text-right mt-1 md:mt-0">
+                  <span className="font-body text-xs uppercase tracking-wider text-brand-primary/80 text-right mt-1 md:mt-0">
                     {program.tag}
                   </span>
                 </Link>
@@ -451,7 +451,7 @@ export default function HomePage() {
           <p className="font-display text-xs font-medium uppercase tracking-[0.2em] text-brand-primary/80 mb-2">
             Movement in Action
           </p>
-          <h2 className="font-display text-3xl md:text-4xl font-bold uppercase text-[#2b5069]">
+          <h2 className="font-display text-3xl md:text-4xl font-bold uppercase text-brand-primary">
             Stay Inspired
           </h2>
         </motion.div>
@@ -472,7 +472,7 @@ export default function HomePage() {
       </section>
 
       {/* ════════ FEATURE CARDS (Venues-style) ════════ */}
-      <section className="py-28 md:py-36 px-6 md:px-12 bg-[#2b5069]/[0.04]">
+      <section className="py-28 md:py-36 px-6 md:px-12 bg-brand-primary/[0.04]">
         <div className="max-w-[1200px] mx-auto">
           <motion.div
             className="text-center mb-14"
@@ -484,7 +484,7 @@ export default function HomePage() {
             <p className="font-display text-xs font-medium uppercase tracking-[0.2em] text-brand-primary/80 mb-3">
               Why Massimino
             </p>
-            <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight text-[#2b5069]">
+            <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight text-brand-primary">
               Built Different
             </h2>
           </motion.div>
@@ -513,7 +513,7 @@ export default function HomePage() {
                     sizes="(max-width: 768px) 100vw, 33vw"
                   />
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-[#2b5069]/95 to-transparent">
+                <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-brand-primary/95 to-transparent">
                   <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-white mb-1">
                     {feature.title}
                   </h3>
@@ -529,8 +529,8 @@ export default function HomePage() {
       </section>
 
       {/* ════════ PARTNERS ════════ */}
-      <div className="py-16 md:py-20 px-6 border-t border-b border-[#2b5069]/10 overflow-hidden bg-brand-secondary">
-        <p className="text-center font-display text-xs uppercase tracking-[0.15em] text-[#2b5069]/80 mb-8">
+      <div className="py-16 md:py-20 px-6 border-t border-b border-brand-primary/10 overflow-hidden bg-brand-secondary">
+        <p className="text-center font-display text-xs uppercase tracking-[0.15em] text-brand-primary/80 mb-8">
           Trusted Partners
         </p>
         <div className="flex animate-partners-scroll w-max">
@@ -564,10 +564,10 @@ export default function HomePage() {
           <p className="font-display text-xs font-medium uppercase tracking-[0.2em] text-brand-primary/80 mb-3">
             Stay Updated
           </p>
-          <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight text-[#2b5069] mb-4">
+          <h2 className="font-display text-3xl md:text-5xl font-bold uppercase tracking-tight text-brand-primary mb-4">
             Join the Community
           </h2>
-          <p className="font-body text-base text-[#2b5069]/80 leading-relaxed mb-10">
+          <p className="font-body text-base text-brand-primary/80 leading-relaxed mb-10">
             Get the latest training tips, new program launches, and platform updates delivered to your inbox.
           </p>
           <form
@@ -578,7 +578,7 @@ export default function HomePage() {
               type="email"
               placeholder="your@email.com"
               aria-label="Email address"
-              className="flex-1 rounded-field px-5 py-3.5 bg-white border border-[#2b5069]/15 text-[#2b5069] font-body text-sm outline-none focus:border-brand-primary transition-colors"
+              className="flex-1 rounded-field px-5 py-3.5 bg-white border border-brand-primary/15 text-brand-primary font-body text-sm outline-none focus:border-brand-primary transition-colors"
             />
             <button
               type="submit"
@@ -600,7 +600,7 @@ export default function HomePage() {
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#2b5069]/85 to-brand-primary/50" />
+          <div className="absolute inset-0 bg-gradient-to-br from-brand-primary/85 to-brand-primary/50" />
         </div>
         <motion.div
           className="relative z-10 max-w-[700px] mx-auto"
@@ -610,14 +610,14 @@ export default function HomePage() {
           variants={scrollRevealVariants}
         >
           <h2 className="font-display text-4xl md:text-6xl font-bold uppercase tracking-tight text-white leading-none mb-4">
-            Start Your <br /><span className="text-brand-secondary/70">Fitness Journey</span>
+            Start Your <br /><span className="text-brand-secondary/90">Fitness Journey</span>
           </h2>
           <p className="font-body text-base text-white/80 mb-8">
             Join hundreds of athletes and trainers already using Massimino to train smarter, safer, and together.
           </p>
           <Link
             href="/signup"
-            className="rounded-full inline-flex items-center gap-2 px-12 py-4 bg-brand-secondary text-[#2b5069] font-display text-base font-bold uppercase tracking-wider hover:bg-white hover:-translate-y-0.5 transition-all"
+            className="rounded-full inline-flex items-center gap-2 px-12 py-4 bg-cream text-petrol font-display text-base font-bold uppercase tracking-wider hover:bg-paper hover:-translate-y-0.5 transition-all"
           >
             Get Started Today
           </Link>

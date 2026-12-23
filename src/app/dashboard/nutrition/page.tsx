@@ -231,7 +231,7 @@ export default function NutritionPage() {
   const progressColor = (pct: number) => {
     if (pct >= 90 && pct <= 110) return 'bg-emerald-500';
     if (pct >= 70) return 'bg-amber-500';
-    return 'bg-[#2b5069]';
+    return 'bg-brand-primary';
   };
 
   return (
@@ -249,20 +249,20 @@ export default function NutritionPage() {
           aria-label="Day"
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20 w-fit"
+          className="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/20 w-fit"
         />
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-200 border-t-[#2b5069]" />
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-200 border-t-brand-primary" />
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
           {/* ── Left Column: Meals ── */}
           <div className="flex flex-col gap-4">
             {/* Daily Summary Bar */}
-            <div className="flex items-center justify-between p-4 bg-[#2b5069] rounded-xl text-white">
+            <div className="flex items-center justify-between p-4 bg-brand-primary rounded-xl text-white">
               <div className="flex items-center gap-2">
                 <Flame className="w-5 h-5" />
                 <span className="font-medium">Daily Total</span>
@@ -303,7 +303,7 @@ export default function NutritionPage() {
                         setAddingMeal(addingMeal === mealKey ? null : mealKey);
                         resetForm();
                       }}
-                      className="p-2 rounded-lg text-[#2b5069] hover:bg-[#2b5069]/10 transition-colors"
+                      className="p-2 rounded-lg text-brand-primary hover:bg-brand-primary/10 transition-colors"
                       aria-label={`Add ${config.label}`}
                     >
                       {addingMeal === mealKey ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -347,7 +347,7 @@ export default function NutritionPage() {
                         setAddingMeal(mealKey);
                         resetForm();
                       }}
-                      className="w-full p-4 text-sm text-muted-foreground hover:text-[#2b5069] hover:bg-gray-50 transition-colors text-center"
+                      className="w-full p-4 text-sm text-muted-foreground hover:text-brand-primary hover:bg-gray-50 transition-colors text-center"
                     >
                       + Add {config.label.toLowerCase()}
                     </button>
@@ -363,7 +363,7 @@ export default function NutritionPage() {
                             placeholder="Food name (e.g., Grilled chicken breast)"
                             value={formData.foodName}
                             onChange={(e) => setFormData({ ...formData, foodName: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
+                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                             autoFocus
                           />
                         </div>
@@ -373,14 +373,14 @@ export default function NutritionPage() {
                             placeholder="Qty"
                             value={formData.quantity || ''}
                             onChange={(e) => setFormData({ ...formData, quantity: parseFloat(e.target.value) || 0 })}
-                            className="w-20 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
+                            className="w-20 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                             min={0}
                             step={0.5}
                           />
                           <select
                             value={formData.unit}
                             onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                            className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20 bg-white"
+                            className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20 bg-white"
                           >
                             <option value="serving">serving</option>
                             <option value="g">g</option>
@@ -397,7 +397,7 @@ export default function NutritionPage() {
                           placeholder="Calories"
                           value={formData.calories || ''}
                           onChange={(e) => setFormData({ ...formData, calories: parseFloat(e.target.value) || 0 })}
-                          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
+                          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                           min={0}
                         />
                         <input aria-label="Protein (g)"
@@ -405,7 +405,7 @@ export default function NutritionPage() {
                           placeholder="Protein (g)"
                           value={formData.protein || ''}
                           onChange={(e) => setFormData({ ...formData, protein: parseFloat(e.target.value) || 0 })}
-                          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
+                          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                           min={0}
                         />
                         <input aria-label="Carbs (g)"
@@ -413,7 +413,7 @@ export default function NutritionPage() {
                           placeholder="Carbs (g)"
                           value={formData.carbs || ''}
                           onChange={(e) => setFormData({ ...formData, carbs: parseFloat(e.target.value) || 0 })}
-                          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
+                          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                           min={0}
                         />
                         <input aria-label="Fat (g)"
@@ -421,7 +421,7 @@ export default function NutritionPage() {
                           placeholder="Fat (g)"
                           value={formData.fat || ''}
                           onChange={(e) => setFormData({ ...formData, fat: parseFloat(e.target.value) || 0 })}
-                          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
+                          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                           min={0}
                         />
                         <div className="sm:col-span-2">
@@ -430,7 +430,7 @@ export default function NutritionPage() {
                             placeholder="Notes (optional)"
                             value={formData.notes}
                             onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2b5069]/20"
+                            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                           />
                         </div>
                       </div>
@@ -444,7 +444,7 @@ export default function NutritionPage() {
                         <button
                           onClick={() => handleAddFood(mealKey)}
                           disabled={!formData.foodName.trim() || submitting}
-                          className="px-4 py-2 text-sm font-medium text-white bg-[#2b5069] rounded-lg hover:bg-[#1e3a4d] disabled:opacity-50 transition-colors"
+                          className="px-4 py-2 text-sm font-medium text-white bg-brand-primary rounded-lg hover:bg-[#1e3a4d] disabled:opacity-50 transition-colors"
                         >
                           {submitting ? 'Adding...' : 'Add Food'}
                         </button>
@@ -461,7 +461,7 @@ export default function NutritionPage() {
             {/* Macro Targets */}
             <div className="bg-white rounded-2xl shadow-sm p-5">
               <div className="flex items-center gap-2 mb-4">
-                <Target className="w-4 h-4 text-[#2b5069]" />
+                <Target className="w-4 h-4 text-brand-primary" />
                 <h3 className="text-base font-semibold text-gray-900">
                   {plan ? 'Your Targets' : 'Daily Macros'}
                 </h3>
@@ -545,7 +545,7 @@ export default function NutritionPage() {
                 className="w-full flex items-center justify-between p-5 hover:bg-gray-50 transition-colors"
               >
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[#2b5069]" />
+                  <BookOpen className="w-4 h-4 text-brand-primary" />
                   <h3 className="text-sm font-semibold text-gray-900">Macro Guidelines</h3>
                 </div>
                 {showGuidelines ? (
@@ -558,7 +558,7 @@ export default function NutritionPage() {
                 <div className="px-5 pb-5 space-y-4">
                   {Object.values(MACRO_GUIDELINES).filter(g => g.title !== 'Hydration').map((g) => (
                     <div key={g.title} className="border-t border-gray-100 pt-3">
-                      <h4 className="text-sm font-semibold text-[#2b5069] mb-1">{g.title}</h4>
+                      <h4 className="text-sm font-semibold text-brand-primary mb-1">{g.title}</h4>
                       <div className="space-y-1 text-xs text-gray-600">
                         {Object.entries(g)
                           .filter(([k]) => k !== 'title')
@@ -597,7 +597,7 @@ export default function NutritionPage() {
                 <div className="px-5 pb-5 space-y-3">
                   {NUTRIENT_TIMING.map((t, i) => (
                     <div key={i} className="border-t border-gray-100 pt-3">
-                      <h4 className="text-xs font-semibold text-[#2b5069] mb-1">{t.phase}</h4>
+                      <h4 className="text-xs font-semibold text-brand-primary mb-1">{t.phase}</h4>
                       <p className="text-xs text-gray-600">{t.recommendations}</p>
                     </div>
                   ))}

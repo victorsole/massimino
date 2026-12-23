@@ -71,6 +71,13 @@ export default function CookiesPage() {
                     <td className="p-2 border">Until you change your choice or clear site data</td>
                   </tr>
                   <tr>
+                    <td className="p-2 border break-all">massimino_theme (local storage)</td>
+                    <td className="p-2 border">Massimino</td>
+                    <td className="p-2 border">Preferences</td>
+                    <td className="p-2 border">Remembers your choice of light or dark appearance.</td>
+                    <td className="p-2 border">Until you change your choice or clear site data</td>
+                  </tr>
+                  <tr>
                     <td className="p-2 border break-all">locale / ui-preferences</td>
                     <td className="p-2 border">Massimino</td>
                     <td className="p-2 border">Preferences</td>

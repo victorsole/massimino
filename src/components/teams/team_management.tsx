@@ -1,6 +1,7 @@
 // src/components/teams/team_management.tsx
 
 'use client';
+import { readableColour } from '@/lib/theme';
 import { notify, confirmAction } from '@/lib/notify';
 
 /**
@@ -678,9 +679,9 @@ export function TeamManagement({ className, onTeamSelect }: TeamManagementProps)
                   setActiveTab('details');
                 }}>
                   <div style={{ height: 4, backgroundColor: primary }} />
-                  <CardHeader className="pb-3" style={{ background: `linear-gradient(90deg, ${secondary}22, #ffffff)` }}>
+                  <CardHeader className="pb-3" style={{ background: `linear-gradient(90deg, ${secondary}22, transparent)` }}>
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg" style={{ color: primary }}>{team.name}</CardTitle>
+                      <CardTitle className="text-lg" style={{ color: readableColour(primary) }}>{team.name}</CardTitle>
                       <Badge variant={team.visibility === 'PUBLIC' ? 'default' : 'secondary'} style={team.visibility === 'PUBLIC' ? { backgroundColor: primary, color: '#fff' } : { backgroundColor: secondary, color: '#1f2937' }}>
                         {formatVisibility(team.visibility)}
                       </Badge>
@@ -689,7 +690,7 @@ export function TeamManagement({ className, onTeamSelect }: TeamManagementProps)
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center justify-between text-sm text-gray-600">
-                      <span className="flex items-center gap-1" style={{ color: primary }}>
+                      <span className="flex items-center gap-1" style={{ color: readableColour(primary) }}>
                         <Users size={14} />
                         {team.memberCount}/{team.maxMembers} members
                       </span>

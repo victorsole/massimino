@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeChoice } from '@/components/ui/theme_choice';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { User, Bell, Shield, Ruler, Check, Loader2, RotateCcw } from 'lucide-react';
@@ -55,7 +56,7 @@ function Toggle({
       disabled={disabled}
       className={`
         w-11 h-6 rounded-full relative transition-colors flex-shrink-0
-        ${on ? 'bg-[#2b5069]' : 'bg-gray-200'}
+        ${on ? 'bg-brand-primary' : 'bg-gray-200'}
         ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
       `}
     >
@@ -240,7 +241,7 @@ export default function SettingsPage() {
                   className={`
                     flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors w-full text-left
                     ${activeTab === t.id
-                      ? 'bg-gray-100 text-[#2b5069] font-medium'
+                      ? 'bg-gray-100 text-brand-primary font-medium'
                       : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
                     }
                   `}
@@ -255,6 +256,11 @@ export default function SettingsPage() {
 
         {/* Settings content */}
         <div className="min-w-0 space-y-6">
+        <div className="bg-white rounded-2xl shadow-sm p-6">
+          <h3 className="text-base font-semibold text-gray-900">Appearance</h3>
+          <p className="mb-4 mt-1 text-sm text-gray-500">Kept on this device</p>
+          <ThemeChoice />
+        </div>
         <div className="bg-white rounded-2xl shadow-sm p-6">
           {activeTab === 'profile' && (
             <div>
@@ -275,7 +281,7 @@ export default function SettingsPage() {
                       type="text"
                       value={profile.name}
                       onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069] focus:ring-1 focus:ring-[#2b5069]"
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
                       placeholder="Your name"
                     />
                   </div>
@@ -296,7 +302,7 @@ export default function SettingsPage() {
                       rows={3}
                       value={profile.trainerBio}
                       onChange={(e) => setProfile({ ...profile, trainerBio: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069] focus:ring-1 focus:ring-[#2b5069] resize-none"
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary resize-none"
                       placeholder="Tell us about yourself..."
                     />
                   </div>
@@ -304,7 +310,7 @@ export default function SettingsPage() {
                     <button
                       onClick={saveProfile}
                       disabled={profileSaving}
-                      className="px-4 py-2 bg-[#2b5069] text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors disabled:opacity-50 flex items-center gap-2"
+                      className="px-4 py-2 bg-brand-primary text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                       {profileSaving && <Loader2 className="w-3 h-3 animate-spin" />}
                       Save Changes
@@ -381,7 +387,7 @@ export default function SettingsPage() {
                     <select aria-label="Profile Visibility"
                       value={settings?.profileVisibility ?? 'PUBLIC'}
                       onChange={(e) => updateSetting('profileVisibility', e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069]"
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-brand-primary"
                     >
                       <option value="PUBLIC">Public</option>
                       <option value="PRIVATE">Private</option>
@@ -427,7 +433,7 @@ export default function SettingsPage() {
                   <select aria-label="Weight Unit"
                     value={weightUnit}
                     onChange={(e) => setWeightUnit(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-[#2b5069]"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-900 outline-none focus:border-brand-primary"
                   >
                     <option value="kg">Kilograms (kg)</option>
                     <option value="lbs">Pounds (lbs)</option>
@@ -436,7 +442,7 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={savePreferences}
-                    className="px-4 py-2 bg-[#2b5069] text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
+                    className="px-4 py-2 bg-brand-primary text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
                   >
                     Save Preferences
                   </button>
@@ -452,7 +458,7 @@ export default function SettingsPage() {
                       localStorage.removeItem('massimino_tour_completed');
                       router.push('/dashboard?tour=replay');
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#2b5069] border border-[#2b5069] rounded-lg hover:bg-[#2b5069]/5 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-brand-primary border border-brand-primary rounded-lg hover:bg-brand-primary/5 transition-colors"
                   >
                     <RotateCcw className="w-4 h-4" />
                     Replay Tour

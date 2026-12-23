@@ -1,5 +1,6 @@
 'use client';
 
+import { inkOn } from '@/lib/theme';
 import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -45,7 +46,7 @@ const METRIC_CONFIG: Record<MetricType, {
     legendMin: '<5%',
     legendMid: '8.9% avg',
     legendMax: '22%+',
-    colorScale: ['bg-blue-100', 'bg-blue-300', 'bg-blue-400', 'bg-blue-500', 'bg-blue-600', 'bg-blue-700', 'bg-blue-800'],
+    colorScale: ['#e0e9ef', '#94b2c6', '#6489a3', '#3d6a85', '#2b5069', '#24475d', '#1e3d52'],
   },
   market: {
     label: 'Market Size (EUR)',
@@ -63,7 +64,7 @@ const METRIC_CONFIG: Record<MetricType, {
     legendMin: '<€100M',
     legendMid: '€1B',
     legendMax: '€5B+',
-    colorScale: ['bg-emerald-100', 'bg-emerald-300', 'bg-emerald-400', 'bg-emerald-500', 'bg-emerald-600', 'bg-emerald-700', 'bg-emerald-800'],
+    colorScale: ['#d1fae5', '#6ee7b7', '#34d399', '#10b981', '#059669', '#047857', '#065f46'],
   },
   members: {
     label: 'Total Members',
@@ -81,7 +82,7 @@ const METRIC_CONFIG: Record<MetricType, {
     legendMin: '<0.5M',
     legendMid: '3M',
     legendMax: '10M+',
-    colorScale: ['bg-orange-100', 'bg-orange-300', 'bg-orange-400', 'bg-orange-500', 'bg-orange-600', 'bg-orange-700', 'bg-orange-800'],
+    colorScale: ['#ffedd5', '#fdba74', '#f97316', '#ea580c', '#c2410c', '#9a3412', '#7c2d12'],
   },
   growth: {
     label: 'Growth Rate (CAGR)',
@@ -99,7 +100,7 @@ const METRIC_CONFIG: Record<MetricType, {
     legendMin: '<5%',
     legendMid: '7%',
     legendMax: '10%+',
-    colorScale: ['bg-purple-100', 'bg-purple-300', 'bg-purple-400', 'bg-purple-500', 'bg-purple-600', 'bg-purple-700', 'bg-purple-800'],
+    colorScale: ['#ede9fe', '#c4b5fd', '#a78bfa', '#8b5cf6', '#7c3aed', '#6b21a8', '#581c87'],
   },
 };
 
@@ -163,7 +164,7 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
         justify-content: center;
         font-size: 10px;
         font-weight: 600;
-        color: white;
+        color: ${inkOn(color)};
         box-shadow: 0 2px 4px rgba(0,0,0,0.2);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
         transform-origin: center center;
@@ -355,10 +356,11 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
       <div className="absolute bottom-4 left-4 z-10 min-w-[168px] rounded-field bg-brand-secondary/95 p-2.5 shadow-soft sm:min-w-[240px] sm:p-4">
         <h4 className="mb-2 text-xs font-semibold text-brand-primary sm:mb-3 sm:text-sm">{config.label}</h4>
         <div className="flex gap-1 mb-2">
-          {config.colorScale.map((colorClass, idx) => (
+          {config.colorScale.map((colour, idx) => (
             <div
               key={idx}
-              className={`flex-1 h-3 sm:h-4 ${colorClass} ${idx === 0 ? 'rounded-l' : ''} ${idx === config.colorScale.length - 1 ? 'rounded-r' : ''}`}
+              style={{ backgroundColor: colour }}
+              className={`flex-1 h-3 sm:h-4 ${idx === 0 ? 'rounded-l' : ''} ${idx === config.colorScale.length - 1 ? 'rounded-r' : ''}`}
             />
           ))}
         </div>

@@ -174,7 +174,7 @@ export default function StatisticsPage() {
           </p>
           <a
             href="/workout-log"
-            className="mt-4 px-4 py-2 bg-[#2b5069] text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
+            className="mt-4 px-4 py-2 bg-brand-primary text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
           >
             Log a Workout
           </a>
@@ -208,7 +208,7 @@ export default function StatisticsPage() {
                       <div key={w.week} className="flex-1 min-w-0 text-center">
                         <div className="flex items-end h-[60px]">
                           <div
-                            className="w-full bg-[#2b5069] rounded-sm"
+                            className="w-full bg-brand-primary rounded-sm"
                             style={{ height: `${Math.max((w.count / 7) * 100, 4)}%` }}
                           />
                         </div>

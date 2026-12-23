@@ -407,7 +407,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
         {/* Header */}
         <div className="flex-shrink-0 flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-white">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#2b5069]/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+            <div className="w-9 h-9 rounded-full bg-brand-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
               <MassiminoLogo title="Massichat" className="h-6 w-6 text-brand-primary" />
             </div>
             <div>
@@ -419,18 +419,18 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
             {sessions.length > 0 && (
               <button
                 onClick={() => setSessionsExpanded(!sessionsExpanded)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${sessionsExpanded ? 'bg-[#2b5069]/10 text-[#2b5069]' : 'text-gray-600 hover:bg-gray-100'}`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${sessionsExpanded ? 'bg-brand-primary/10 text-brand-primary' : 'text-gray-600 hover:bg-gray-100'}`}
               >
                 History
                 {sessions.length > 0 && (
-                  <span className="inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold bg-[#2b5069] text-white rounded-full">{sessions.length}</span>
+                  <span className="inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold bg-brand-primary text-white rounded-full">{sessions.length}</span>
                 )}
                 {sessionsExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               </button>
             )}
             <button
               onClick={() => { setSessionId(null); setMessages([]); setWorkoutProposal(null); setEditable(null); setSuggestions([]); }}
-              className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#2b5069] text-white hover:bg-brand-primary-dark transition-colors"
+              className="w-8 h-8 flex items-center justify-center rounded-lg bg-brand-primary text-white hover:bg-brand-primary-dark transition-colors"
               title="New Chat"
             >
               <Plus size={16} />
@@ -453,7 +453,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
               {sessions.slice(0, 10).map((s) => (
                 <div
                   key={s.id}
-                  className={`group flex items-center gap-2 px-4 py-2 cursor-pointer transition-colors ${sessionId === s.id ? 'bg-[#2b5069]/10' : 'hover:bg-gray-100'}`}
+                  className={`group flex items-center gap-2 px-4 py-2 cursor-pointer transition-colors ${sessionId === s.id ? 'bg-brand-primary/10' : 'hover:bg-gray-100'}`}
                   onClick={() => loadSession(s.id)}
                 >
                   <div className="flex-1 min-w-0">
@@ -509,7 +509,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
           {/* Welcome / Empty state */}
           {messages.length === 0 && !loading && (
             <div className="flex flex-col items-center justify-center h-full text-center px-4">
-              <div className="w-16 h-16 rounded-full bg-[#2b5069]/10 flex items-center justify-center mb-4 overflow-hidden">
+              <div className="w-16 h-16 rounded-full bg-brand-primary/10 flex items-center justify-center mb-4 overflow-hidden">
                 <MassiminoLogo title="Massichat" className="h-10 w-10 text-brand-primary" />
               </div>
               <h3 className="text-lg font-bold text-gray-900 font-display mb-1">Welcome to MassiChat</h3>
@@ -517,10 +517,10 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
               <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
                 <button
                   onClick={() => setInput('Create a workout for me')}
-                  className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 bg-white hover:border-[#2b5069]/30 hover:shadow-sm transition-all text-center group"
+                  className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 bg-white hover:border-brand-primary/30 hover:shadow-sm transition-all text-center group"
                 >
                   <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                    <Dumbbell size={20} className="text-[#2b5069]" />
+                    <Dumbbell size={20} className="text-brand-primary" />
                   </div>
                   <span className="text-xs font-medium text-gray-700">Create a workout</span>
                 </button>
@@ -560,14 +560,14 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
             <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'} items-end gap-2`}>
               {/* Assistant avatar */}
               {m.role === 'assistant' && (
-                <div className="w-8 h-8 rounded-full bg-[#2b5069]/10 flex items-center justify-center flex-shrink-0 mb-1 overflow-hidden">
+                <div className="w-8 h-8 rounded-full bg-brand-primary/10 flex items-center justify-center flex-shrink-0 mb-1 overflow-hidden">
                   <MassiminoLogo title="" className="h-[22px] w-[22px] text-brand-primary" />
                 </div>
               )}
               <div className="flex flex-col max-w-[75%] sm:max-w-[70%]">
                 <div className={`px-4 py-2.5 text-sm leading-relaxed ${
                   m.role === 'user'
-                    ? 'bg-[#2b5069] text-white rounded-2xl rounded-br-md'
+                    ? 'bg-brand-primary text-white rounded-2xl rounded-br-md'
                     : 'bg-white border border-gray-100 shadow-sm rounded-2xl rounded-bl-md text-gray-800'
                 }`}>
                   {m.role === 'assistant' ? renderMarkdown(m.content) : m.content}
@@ -598,14 +598,14 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
           {/* Typing indicator */}
           {loading && (
             <div className="flex justify-start items-end gap-2">
-              <div className="w-8 h-8 rounded-full bg-[#2b5069] flex items-center justify-center flex-shrink-0 mb-1">
+              <div className="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center flex-shrink-0 mb-1">
                 <MassiminoLogo title="" className="h-[18px] w-[18px] text-white" />
               </div>
               <div className="bg-white shadow-sm rounded-2xl rounded-bl-md px-4 py-3">
                 <div className="flex gap-1">
-                  <span className="w-2 h-2 rounded-full bg-[#2b5069]/40 animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="w-2 h-2 rounded-full bg-[#2b5069]/40 animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="w-2 h-2 rounded-full bg-[#2b5069]/40 animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-brand-primary/40 animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-brand-primary/40 animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-2 h-2 rounded-full bg-brand-primary/40 animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               </div>
             </div>
@@ -615,11 +615,11 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
         {/* Workout proposal */}
         {workoutProposal && (
           <div className="flex-shrink-0 mx-4 mb-3">
-            <div className="rounded-2xl bg-gradient-to-br from-[#2b5069]/5 to-transparent border border-gray-100 overflow-hidden">
+            <div className="rounded-2xl bg-gradient-to-br from-brand-primary/5 to-transparent border border-gray-100 overflow-hidden">
               <div className="px-4 py-3">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-9 h-9 rounded-lg bg-[#2b5069]/10 flex items-center justify-center flex-shrink-0">
-                    <Dumbbell size={18} className="text-[#2b5069]" />
+                  <div className="w-9 h-9 rounded-lg bg-brand-primary/10 flex items-center justify-center flex-shrink-0">
+                    <Dumbbell size={18} className="text-brand-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-semibold text-gray-900">
@@ -662,7 +662,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                   <button
                     onClick={() => void acceptWorkout()}
                     disabled={accepting}
-                    className="text-xs font-medium px-4 py-1.5 rounded-lg bg-[#2b5069] text-white hover:bg-brand-primary-dark transition-colors ml-auto"
+                    className="text-xs font-medium px-4 py-1.5 rounded-lg bg-brand-primary text-white hover:bg-brand-primary-dark transition-colors ml-auto"
                   >
                     Accept & Add
                   </button>
@@ -711,35 +711,35 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                               </td>
                               <td className="px-3 py-2 font-medium text-gray-800">
                                 {editMode ? (
-                                  <input className="w-full border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-[#2b5069] focus:border-[#2b5069] outline-none" type="text" value={it.exerciseName || ''} onChange={(e) => onItemChange(idx, { exerciseName: e.target.value })} />
+                                  <input className="w-full border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none" type="text" value={it.exerciseName || ''} onChange={(e) => onItemChange(idx, { exerciseName: e.target.value })} />
                                 ) : (
                                   <span>{it.exerciseName || 'Exercise'}</span>
                                 )}
                               </td>
                               <td className="px-3 py-2 text-gray-600">
                                 {editMode ? (
-                                  <input className="w-14 border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-[#2b5069] focus:border-[#2b5069] outline-none" type="number" value={it.sets ?? ''} onChange={(e) => onItemChange(idx, { sets: Number(e.target.value) })} />
+                                  <input className="w-14 border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none" type="number" value={it.sets ?? ''} onChange={(e) => onItemChange(idx, { sets: Number(e.target.value) })} />
                                 ) : (
                                   <span>{it.sets ?? '-'}</span>
                                 )}
                               </td>
                               <td className="px-3 py-2 text-gray-600">
                                 {editMode ? (
-                                  <input className="w-14 border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-[#2b5069] focus:border-[#2b5069] outline-none" type="number" value={it.reps ?? ''} onChange={(e) => onItemChange(idx, { reps: Number(e.target.value) })} />
+                                  <input className="w-14 border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none" type="number" value={it.reps ?? ''} onChange={(e) => onItemChange(idx, { reps: Number(e.target.value) })} />
                                 ) : (
                                   <span>{it.reps ?? '-'}</span>
                                 )}
                               </td>
                               <td className="px-3 py-2 text-gray-600">
                                 {editMode ? (
-                                  <input className="w-16 border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-[#2b5069] focus:border-[#2b5069] outline-none" type="number" value={it.restSeconds ?? ''} onChange={(e) => onItemChange(idx, { restSeconds: Number(e.target.value) })} />
+                                  <input className="w-16 border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none" type="number" value={it.restSeconds ?? ''} onChange={(e) => onItemChange(idx, { restSeconds: Number(e.target.value) })} />
                                 ) : (
                                   <span>{it.restSeconds ? `${it.restSeconds}s` : '-'}</span>
                                 )}
                               </td>
                               <td className="px-3 py-2 text-gray-500 text-xs">
                                 {editMode ? (
-                                  <input className="w-full border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-[#2b5069] focus:border-[#2b5069] outline-none" type="text" value={it.notes ?? ''} onChange={(e) => onItemChange(idx, { notes: e.target.value })} />
+                                  <input className="w-full border border-gray-200 rounded-lg px-2 py-1 text-sm focus:ring-1 focus:ring-brand-primary focus:border-brand-primary outline-none" type="text" value={it.notes ?? ''} onChange={(e) => onItemChange(idx, { notes: e.target.value })} />
                                 ) : (
                                   <span>{it.notes ?? '-'}</span>
                                 )}
@@ -755,7 +755,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                       </table>
                       {editMode && (
                         <div className="px-3 py-2 border-t border-gray-50">
-                          <button onClick={addItem} className="text-xs font-medium text-[#2b5069] hover:text-[#2b5069]/80">+ Add Exercise</button>
+                          <button onClick={addItem} className="text-xs font-medium text-brand-primary hover:text-brand-primary/80">+ Add Exercise</button>
                         </div>
                       )}
                     </div>
@@ -773,7 +773,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
               <button
                 key={i}
                 onClick={() => { setInput(s); setTimeout(() => sendMessage(), 0) }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border border-[#2b5069]/20 text-[#2b5069] bg-[#2b5069]/5 hover:bg-[#2b5069]/10 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border border-brand-primary/20 text-brand-primary bg-brand-primary/5 hover:bg-brand-primary/10 transition-colors"
               >
                 <ArrowRight size={12} />
                 {s}
@@ -792,7 +792,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                 placeholder="Ask me about your workout..."
-                className="h-11 w-full px-4 text-base sm:text-sm bg-gray-50 rounded-xl border border-transparent focus:bg-white focus:border-gray-200 focus:ring-2 focus:ring-[#2b5069]/20 outline-none transition-all placeholder:text-gray-400"
+                className="h-11 w-full px-4 text-base sm:text-sm bg-gray-50 rounded-xl border border-transparent focus:bg-white focus:border-gray-200 focus:ring-2 focus:ring-brand-primary/20 outline-none transition-all placeholder:text-gray-400"
               />
             </div>
             <button
@@ -801,7 +801,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
               aria-label="Send message"
               className={`w-11 h-11 flex items-center justify-center rounded-xl transition-all flex-shrink-0 ${
                 input.trim()
-                  ? 'bg-[#2b5069] text-white hover:bg-brand-primary-dark shadow-sm'
+                  ? 'bg-brand-primary text-white hover:bg-brand-primary-dark shadow-sm'
                   : 'bg-gray-100 text-muted-foreground'
               } disabled:opacity-50`}
             >
@@ -829,13 +829,13 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                   value={templateForm.name}
                   onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })}
                   placeholder="Template name"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#2b5069]/20 focus:border-[#2b5069] outline-none transition-all"
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary outline-none transition-all"
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Difficulty</label>
                 <select aria-label="Difficulty"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#2b5069]/20 focus:border-[#2b5069] outline-none transition-all"
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary outline-none transition-all"
                   value={templateForm.difficulty}
                   onChange={(e) => setTemplateForm({ ...templateForm, difficulty: e.target.value as any })}
                 >
@@ -851,11 +851,11 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
                   value={templateForm.tags}
                   onChange={(e) => setTemplateForm({ ...templateForm, tags: e.target.value })}
                   placeholder="e.g., arms, hypertrophy"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:ring-2 focus:ring-[#2b5069]/20 focus:border-[#2b5069] outline-none transition-all"
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary outline-none transition-all"
                 />
               </div>
               <div className="flex items-center gap-2">
-                <input id="tmpl-public" type="checkbox" className="h-4 w-4 rounded border-gray-300 text-[#2b5069] focus:ring-[#2b5069]" checked={templateForm.isPublic} onChange={(e) => setTemplateForm({ ...templateForm, isPublic: e.target.checked })} />
+                <input id="tmpl-public" type="checkbox" className="h-4 w-4 rounded border-gray-300 text-brand-primary focus:ring-brand-primary" checked={templateForm.isPublic} onChange={(e) => setTemplateForm({ ...templateForm, isPublic: e.target.checked })} />
                 <label htmlFor="tmpl-public" className="text-sm text-gray-700">Make template public</label>
               </div>
             </div>
@@ -870,7 +870,7 @@ export function MassichatInterface({ initialSessionId, flashMessage }: { initial
               <button
                 onClick={saveAsTemplate}
                 disabled={templateSaving}
-                className="px-4 py-2 text-sm font-medium text-white bg-[#2b5069] rounded-xl hover:bg-brand-primary-dark transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium text-white bg-brand-primary rounded-xl hover:bg-brand-primary-dark transition-colors disabled:opacity-50"
               >
                 {templateSaving ? 'Saving...' : 'Save'}
               </button>

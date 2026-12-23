@@ -6,6 +6,7 @@
 // proportional symbols for counts, identify-on-click, a linked attribute table, and
 // CSV / GeoJSON export of the joined attribute table.
 
+import { readableColour } from '@/lib/theme';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -512,7 +513,7 @@ export function SportAtlas() {
             align: 'right',
             sortable: true,
             sortValue: (r) => valueOf(r, layer.id)!,
-            render: (r) => <span className="font-semibold tabular-nums" style={{ color: theme.accent }}>{formatLayerValue(layer, valueOf(r, layer.id)!)}</span>,
+            render: (r) => <span className="font-semibold tabular-nums" style={{ color: readableColour(theme.accent) }}>{formatLayerValue(layer, valueOf(r, layer.id)!)}</span>,
           },
           ...(layer.reference
             ? [

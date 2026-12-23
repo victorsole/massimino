@@ -79,7 +79,7 @@ export function DashboardSidebar({ open, onClose, userRole, userName, userImage 
   return (
     <aside
       className={`
-        fixed top-0 left-0 h-screen bg-[#2b5069] z-50 flex flex-col overflow-y-auto
+        fixed top-0 left-0 h-screen bg-brand-primary z-50 flex flex-col overflow-y-auto
         transition-all duration-300 ease-in-out font-sans
         lg:w-[200px] lg:translate-x-0
         md:w-[70px] md:translate-x-0

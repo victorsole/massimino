@@ -112,8 +112,8 @@ export default async function AccreditedPage(props: PageProps) {
       <div className="flex items-center justify-between">
         <div className="text-sm text-gray-600">Page {page} · Showing {items.length} of {total}</div>
         <div className="flex gap-2">
-          <a className={`btn-outline ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/accredited?${new URLSearchParams({ q, page: String(page - 1) })}`}>Prev</a>
-          <a className={`btn-outline ${!hasNext ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/accredited?${new URLSearchParams({ q, page: String(page + 1) })}`}>Next</a>
+          <a aria-disabled={!hasPrev} className={`btn-outline ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/accredited?${new URLSearchParams({ q, page: String(page - 1) })}`}>Prev</a>
+          <a aria-disabled={!hasNext} className={`btn-outline ${!hasNext ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/accredited?${new URLSearchParams({ q, page: String(page + 1) })}`}>Next</a>
         </div>
       </div>
 

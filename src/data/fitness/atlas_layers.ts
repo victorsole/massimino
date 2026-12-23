@@ -23,7 +23,7 @@ export interface AtlasTheme {
 
 export const ATLAS_THEMES: AtlasTheme[] = [
   { id: 'market', label: 'Gym market', ramp: ['#e0e9ef', '#a9c1d1', '#6489a3', '#2b5069', '#16303f'], accent: '#2b5069' },
-  { id: 'participation', label: 'Sport participation', ramp: ['#d5f0ee', '#9bd8d2', '#4fb3ab', '#1f8a82', '#0f5c57'], accent: '#1f8a82' },
+  { id: 'participation', label: 'Sport participation', ramp: ['#d5f0ee', '#9bd8d2', '#4fb3ab', '#1f8a82', '#0f5c57'], accent: '#1a7770' },
   { id: 'health', label: 'Health', ramp: ['#e5f5e0', '#a1d99b', '#74c476', '#31a354', '#006d2c'], accent: '#31a354' },
   { id: 'workforce', label: 'Sport workforce', ramp: ['#fee6ce', '#fdae6b', '#f16913', '#c2410c', '#7f2704'], accent: '#c2410c' },
   { id: 'olympics', label: 'Paris 2024', ramp: ['#efedf5', '#c4c1df', '#9e9ac8', '#6a51a3', '#3f007d'], accent: '#6a51a3' },

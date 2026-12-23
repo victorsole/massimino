@@ -1,5 +1,6 @@
 // src/app/layout.tsx
 
+import { THEME_SCRIPT } from '@/lib/theme'
 import './globals.css'
 import type { Metadata } from 'next'
 import Layout from '@/components/layout/Layout'
@@ -89,8 +90,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${interTight.variable} ${inter.variable}`}>
+    <html lang="en" className={`${interTight.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
         {/* Icon font for the `mdi mdi-*` classes used across the app (self-hosted subset) */}
         <link rel="stylesheet" href="/fonts/mdi/mdi.css" />

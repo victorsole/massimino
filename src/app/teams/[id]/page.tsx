@@ -1,4 +1,5 @@
 // src/app/teams/[id]/page.tsx
+import { readableColour } from '@/lib/theme';
 import React, { cache } from 'react';
 import { TeamService } from '@/services/teams/team_service';
 import type { Metadata } from 'next';
@@ -56,11 +57,11 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
             <Users className="h-8 w-8 text-gray-400" />
           </div>
-          <h2 className="font-display text-xl font-bold text-[#2b5069] mb-2">Team not found</h2>
+          <h2 className="font-display text-xl font-bold text-brand-primary mb-2">Team not found</h2>
           <p className="font-body text-sm text-gray-500 mb-6">This team may have been removed or the link is incorrect.</p>
           <Link
             href="/teams/discover"
-            className="inline-flex items-center gap-2 bg-[#2b5069] text-white px-5 py-2.5 rounded-lg font-display text-sm uppercase tracking-wider hover:bg-[#1e3d52] transition-colors"
+            className="inline-flex items-center gap-2 bg-brand-primary text-white px-5 py-2.5 rounded-lg font-display text-sm uppercase tracking-wider hover:bg-brand-primary-dark transition-colors"
           >
             <ArrowLeft size={16} />
             Back to Discovery
@@ -214,7 +215,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
           ].map((stat) => (
             <div key={stat.label} className="bg-white rounded-2xl shadow-sm p-5 text-center">
               <p className="text-xs font-body text-muted-foreground uppercase tracking-wider mb-1">{stat.label}</p>
-              <p className="font-display text-lg font-bold capitalize" style={{ color: primary }}>{stat.value}</p>
+              <p className="font-display text-lg font-bold capitalize" style={{ color: readableColour(primary) }}>{stat.value}</p>
             </div>
           ))}
         </div>
@@ -224,10 +225,10 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
           <div className="bg-white rounded-2xl shadow-sm p-5 mb-8 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: primary + '15' }}>
-                <Music size={18} style={{ color: primary }} />
+                <Music size={18} style={{ color: readableColour(primary) }} />
               </div>
               <div>
-                <p className="font-display text-sm font-bold text-[#2b5069]">Team Playlist</p>
+                <p className="font-display text-sm font-bold text-brand-primary">Team Playlist</p>
                 <p className="font-body text-xs text-muted-foreground">Listen while you train</p>
               </div>
             </div>
@@ -246,7 +247,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         {/* Social links */}
         {(social.instagramUrl || social.instagram_url || social.tiktokUrl || social.tiktok_url || social.facebookUrl || social.facebook_url || social.youtubeUrl || social.youtube_url) && (
           <div className="mb-8">
-            <h3 className="font-display text-sm font-bold text-[#2b5069] uppercase tracking-wider mb-3">Social</h3>
+            <h3 className="font-display text-sm font-bold text-brand-primary uppercase tracking-wider mb-3">Social</h3>
             <div className="flex flex-wrap gap-2">
               {(social.instagramUrl || social.instagram_url) && (
                 <a
@@ -295,7 +296,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         {/* Media gallery */}
         {gallery.length > 0 && (
           <div className="mb-8">
-            <h3 className="font-display text-sm font-bold text-[#2b5069] uppercase tracking-wider mb-3">Gallery</h3>
+            <h3 className="font-display text-sm font-bold text-brand-primary uppercase tracking-wider mb-3">Gallery</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {gallery.slice(0, 9).map((item, idx) => (
                 <div key={idx} className="rounded-xl overflow-hidden aspect-video group cursor-pointer">
@@ -318,13 +319,13 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         {teamProgram?.training_days && teamProgram.training_days.length > 0 && (
           <div className="bg-white rounded-2xl shadow-sm p-6">
             <div className="flex items-center justify-between mb-1">
-              <h3 className="font-display text-sm font-bold text-[#2b5069] uppercase tracking-wider">
+              <h3 className="font-display text-sm font-bold text-brand-primary uppercase tracking-wider">
                 Team Workouts
               </h3>
               <Link
                 href={`/workout-log/programs/${teamProgram.program_id || aesthetic.programId || 'castellers'}`}
                 className="text-xs font-body hover:underline"
-                style={{ color: primary }}
+                style={{ color: readableColour(primary) }}
               >
                 View full program →
               </Link>
@@ -352,7 +353,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
                         {day.day}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-display text-sm font-bold text-[#2b5069] truncate">
+                        <p className="font-display text-sm font-bold text-brand-primary truncate">
                           {day.day_name}
                         </p>
                       </div>
@@ -363,7 +364,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
                       {day.position && (
                         <span
                           className="inline-flex items-center gap-1 text-[10px] font-body font-medium uppercase tracking-wider px-2 py-0.5 rounded-full"
-                          style={{ backgroundColor: `${primary}15`, color: primary }}
+                          style={{ backgroundColor: `${primary}15`, color: readableColour(primary) }}
                         >
                           <Target size={10} />
                           {day.position}
@@ -439,14 +440,14 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
         {(!teamProgram?.training_days || teamProgram.training_days.length === 0) && (
           <div className="grid md:grid-cols-2 gap-6">
             <div className="bg-white rounded-2xl shadow-sm p-6">
-              <h3 className="font-display text-sm font-bold text-[#2b5069] uppercase tracking-wider mb-3">Team Workouts</h3>
+              <h3 className="font-display text-sm font-bold text-brand-primary uppercase tracking-wider mb-3">Team Workouts</h3>
               <p className="font-body text-sm text-gray-500 mb-4">
                 Team workouts are managed by the trainer. Members can complete team sessions from the dashboard.
               </p>
               <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 text-sm font-body hover:gap-2 transition-all"
-                style={{ color: primary }}
+                style={{ color: readableColour(primary) }}
               >
                 Open team management <span>→</span>
               </Link>

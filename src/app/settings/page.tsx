@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ThemeChoice } from '@/components/ui/theme_choice';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -161,6 +162,16 @@ export default function SettingsPage() {
       )}
 
       <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Appearance</CardTitle>
+            <CardDescription>Kept on this device</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ThemeChoice />
+          </CardContent>
+        </Card>
+
         {/* Privacy Settings */}
         <Card>
           <CardHeader>

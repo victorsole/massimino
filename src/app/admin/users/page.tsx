@@ -1040,8 +1040,8 @@ export default async function AdminUsersPage(props: PageProps) {
           Page {page} · Showing {users.length} of {total}
         </div>
         <div className="flex gap-2">
-          <a className={`btn-outline ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/users?${new URLSearchParams({ q, page: String(page - 1) })}`}>Prev</a>
-          <a className={`btn-outline ${!hasNext ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/users?${new URLSearchParams({ q, page: String(page + 1) })}`}>Next</a>
+          <a aria-disabled={!hasPrev} className={`btn-outline ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/users?${new URLSearchParams({ q, page: String(page - 1) })}`}>Prev</a>
+          <a aria-disabled={!hasNext} className={`btn-outline ${!hasNext ? 'pointer-events-none opacity-50' : ''}`} href={`/admin/users?${new URLSearchParams({ q, page: String(page + 1) })}`}>Next</a>
         </div>
       </div>
     </div>

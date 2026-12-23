@@ -15,7 +15,7 @@ interface Workout {
 }
 
 const categoryColors: Record<string, string> = {
-  Strength: 'bg-[#2b5069]',
+  Strength: 'bg-brand-primary',
   Cardio: 'bg-[#E855A0]',
   Flexibility: 'bg-[#22D3EE]',
   Balance: 'bg-[#4ADE80]',
@@ -109,7 +109,7 @@ export default function ActivityPage() {
           </p>
           <a
             href="/workout-log"
-            className="mt-4 px-4 py-2 bg-[#2b5069] text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
+            className="mt-4 px-4 py-2 bg-brand-primary text-white text-sm font-medium rounded-lg hover:bg-[#1e3a4d] transition-colors"
           >
             Log a Workout
           </a>
@@ -117,7 +117,7 @@ export default function ActivityPage() {
       ) : (
         <div className="flex flex-col gap-3">
           {workouts.map((w) => {
-            const colour = categoryColors[w.category] || 'bg-[#2b5069]';
+            const colour = categoryColors[w.category] || 'bg-brand-primary';
             const volume = volumeForDisplay(w.volumeKg, weightUnit);
             const details = [
               `${w.sets.length} ${w.sets.length === 1 ? 'set' : 'sets'}: ${w.sets.map((set) => describeSet(set, weightUnit)).join(', ')}`,

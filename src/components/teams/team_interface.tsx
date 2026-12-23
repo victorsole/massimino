@@ -1,6 +1,7 @@
 // src/components/teams/team_interface.tsx
 
 'use client';
+import { readableColour } from '@/lib/theme';
 import { notify, confirmAction } from '@/lib/notify';
 
 /**
@@ -199,7 +200,7 @@ export function TeamInterface({
       {/* Trainer/Admin toolbar */}
       {session?.user?.role && (session.user.role === 'TRAINER' || session.user.role === 'ADMIN') && (
         <div className="flex justify-end">
-          <Link href="/dashboard" className="font-body text-sm text-[#2b5069] hover:text-[#1e3d52] flex items-center gap-1 transition-colors">
+          <Link href="/dashboard" className="font-body text-sm text-brand-primary hover:text-brand-primary-dark flex items-center gap-1 transition-colors">
             Manage my teams <ArrowRight size={14} />
           </Link>
         </div>
@@ -220,7 +221,7 @@ export function TeamInterface({
               placeholder="Search teams by name, trainer, or type..."
               value={filters.searchQuery || ''}
               onChange={(e) => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
-              className="pl-12 h-12 rounded-xl bg-gray-50/50 border-gray-200 focus:border-[#2b5069] focus:ring-[#2b5069] text-sm"
+              className="pl-12 h-12 rounded-xl bg-gray-50/50 border-gray-200 focus:border-brand-primary focus:ring-brand-primary text-sm"
             />
           </div>
 
@@ -255,7 +256,7 @@ export function TeamInterface({
                   type="checkbox"
                   checked={filters.trainerVerified}
                   onChange={(e) => setFilters(prev => ({ ...prev, trainerVerified: e.target.checked }))}
-                  className="rounded border-gray-300 text-[#2b5069] focus:ring-[#2b5069]"
+                  className="rounded border-gray-300 text-brand-primary focus:ring-brand-primary"
                 />
                 <span className="text-sm font-body text-gray-600">Verified only</span>
               </label>
@@ -265,7 +266,7 @@ export function TeamInterface({
                   type="checkbox"
                   checked={filters.hasSpots}
                   onChange={(e) => setFilters(prev => ({ ...prev, hasSpots: e.target.checked }))}
-                  className="rounded border-gray-300 text-[#2b5069] focus:ring-[#2b5069]"
+                  className="rounded border-gray-300 text-brand-primary focus:ring-brand-primary"
                 />
                 <span className="text-sm font-body text-gray-600">Open spots</span>
               </label>
@@ -273,7 +274,7 @@ export function TeamInterface({
 
             <Button
               onClick={discoverTeams}
-              className="bg-[#2b5069] hover:bg-[#1e3d52] text-white h-10 px-6 rounded-lg font-display uppercase tracking-wider text-xs w-full sm:w-auto"
+              className="bg-brand-primary hover:bg-brand-primary-dark text-white h-10 px-6 rounded-lg font-display uppercase tracking-wider text-xs w-full sm:w-auto"
             >
               Search
             </Button>
@@ -311,7 +312,7 @@ export function TeamInterface({
           <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
             <Users className="h-8 w-8 text-gray-400" />
           </div>
-          <h3 className="font-display text-lg font-bold text-[#2b5069] mb-1">No teams found</h3>
+          <h3 className="font-display text-lg font-bold text-brand-primary mb-1">No teams found</h3>
           <p className="font-body text-sm text-gray-500 mb-6">Try adjusting your search or filters</p>
           <Button
             variant="outline"
@@ -357,7 +358,7 @@ export function TeamInterface({
                   <div className="p-5 flex-1 flex flex-col">
                     {/* Header: name + type */}
                     <div className="mb-3">
-                      <h3 className="font-display text-lg font-bold text-[#2b5069] leading-tight">
+                      <h3 className="font-display text-lg font-bold text-brand-primary leading-tight">
                         {team.name}
                       </h3>
                       <p className="text-[10px] font-body uppercase tracking-wider text-muted-foreground mt-0.5">
@@ -407,7 +408,7 @@ export function TeamInterface({
                         className="text-[10px] font-display uppercase tracking-wider px-2 py-0.5 rounded-full"
                         style={{
                           backgroundColor: primary + '15',
-                          color: primary
+                          color: readableColour(primary)
                         }}
                       >
                         {team.visibility === 'INVITE_ONLY' ? 'Invite Only' : team.visibility === 'PUBLIC' ? 'Public' : 'Private'}
@@ -418,7 +419,7 @@ export function TeamInterface({
                     <div className="flex items-center justify-between pt-3 border-t border-gray-100">
                       <Link
                         href={`/teams/${team.id}`}
-                        className="font-body text-sm text-gray-500 hover:text-[#2b5069] flex items-center gap-1 transition-colors"
+                        className="font-body text-sm text-gray-500 hover:text-brand-primary flex items-center gap-1 transition-colors"
                       >
                         View team <ArrowRight size={14} />
                       </Link>
@@ -455,7 +456,7 @@ export function TeamInterface({
 
                               <div className="flex justify-end gap-2">
                                 <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
-                                <Button onClick={() => applyToTeam(team)} className="bg-[#2b5069] hover:bg-[#1e3d52] text-white">
+                                <Button onClick={() => applyToTeam(team)} className="bg-brand-primary hover:bg-brand-primary-dark text-white">
                                   Submit Application
                                 </Button>
                               </div>
@@ -468,7 +469,7 @@ export function TeamInterface({
                     {/* Trainer/Admin quick actions */}
                     {canManageTeam && (
                       <div className="flex gap-3 justify-end pt-2 mt-2 border-t border-gray-50">
-                        <a href="/dashboard" className="text-xs font-body text-muted-foreground hover:text-[#2b5069] transition-colors">Edit</a>
+                        <a href="/dashboard" className="text-xs font-body text-muted-foreground hover:text-brand-primary transition-colors">Edit</a>
                         <button
                           className="text-xs font-body text-red-400 hover:text-red-600 transition-colors"
                           onClick={async () => {
