@@ -10,6 +10,7 @@ import { readableColour } from '@/lib/theme';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { canDrawMaps } from './can_draw_maps';
 import type { FeatureCollection, Geometry } from 'geojson';
 import {
   ATLAS_LAYERS,
@@ -19,6 +20,7 @@ import {
   THEME_BY_ID,
   type AtlasLayer,
   type AtlasRecord,
+  formatLayerValue,
 } from '@/data/fitness/atlas_layers';
 import { COUNTRY_CENTROIDS } from './country_centroids';
 import { DataTable, type DataColumn } from './data_table';
@@ -42,24 +44,6 @@ const EUROPE_BOUNDS: [[number, number], [number, number]] = [[-25, 34], [45, 71]
 const RATE_LAYERS = ATLAS_LAYERS.filter((l) => l.kind === 'rate');
 const COUNT_LAYERS = ATLAS_LAYERS.filter((l) => l.kind === 'count');
 const RECORD_BY_ISO = new Map(ATLAS_RECORDS.map((r) => [r.iso_code, r]));
-
-export function formatLayerValue(layer: AtlasLayer, v: number): string {
-  const x = v.toLocaleString('en-GB', { minimumFractionDigits: layer.decimals, maximumFractionDigits: layer.decimals });
-  switch (layer.unit) {
-    case '%':
-      return `${x}%`;
-    case 'pts':
-      return `${v > 0 ? '+' : ''}${x} pts`;
-    case 'M':
-      return `${x}M`;
-    case 'k':
-      return `${x}k`;
-    case '€M':
-      return v >= 1000 ? `€${(v / 1000).toFixed(1)}B` : `€${Math.round(v)}M`;
-    default:
-      return x;
-  }
-}
 
 function valueOf(r: AtlasRecord | undefined, id: string): number | undefined {
   const v = r?.values[id];
@@ -283,6 +267,10 @@ export function SportAtlas() {
   /* Initialise the map once */
   useEffect(() => {
     if (!container.current || map.current) return;
+    if (!canDrawMaps()) {
+      setFailed(true);
+      return;
+    }
     let cancelled = false;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -442,6 +430,19 @@ export function SportAtlas() {
   useEffect(() => {
     if (ready) setHover(tableHover);
   }, [ready, tableHover, setHover]);
+
+  // The decathlon opens a layer here: "See it on the atlas"
+  useEffect(() => {
+    const show = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (LAYER_BY_ID.get(id)?.kind === 'count') setSymbolId(id);
+      else setLayerId(id);
+      setMode('single');
+      setSelected(null);
+    };
+    window.addEventListener('atlas-layer', show);
+    return () => window.removeEventListener('atlas-layer', show);
+  }, []);
 
   useEffect(() => {
     if (!selected) return;

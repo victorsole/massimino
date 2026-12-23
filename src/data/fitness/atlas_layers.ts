@@ -268,3 +268,21 @@ function buildRecords(): AtlasRecord[] {
 }
 
 export const ATLAS_RECORDS: AtlasRecord[] = buildRecords();
+
+export function formatLayerValue(layer: AtlasLayer, v: number): string {
+  const x = v.toLocaleString('en-GB', { minimumFractionDigits: layer.decimals, maximumFractionDigits: layer.decimals });
+  switch (layer.unit) {
+    case '%':
+      return `${x}%`;
+    case 'pts':
+      return `${v > 0 ? '+' : ''}${x} pts`;
+    case 'M':
+      return `${x}M`;
+    case 'k':
+      return `${x}k`;
+    case '€M':
+      return v >= 1000 ? `€${(v / 1000).toFixed(1)}B` : `€${Math.round(v)}M`;
+    default:
+      return x;
+  }
+}

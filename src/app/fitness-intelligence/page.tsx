@@ -9,6 +9,7 @@ import { FitnessMapSection } from './components/fitness_map_section';
 import { ScrollCue } from '@/components/ui/scroll_cue';
 import { SportAtlas } from './components/sport_atlas';
 import { SportStory } from './components/sport_story';
+import { Decathlon } from './decathlon/decathlon';
 import {
   PenetrationTable,
   MarketTable,
@@ -193,8 +194,9 @@ export default function FitnessIntelligencePage() {
             </div>
           </div>
 
-          <div className="flex justify-center pb-5 sm:pb-7">
+          <div className="flex flex-wrap items-end justify-center gap-x-8 pb-5 sm:pb-7">
             <ScrollCue targetId="map" label="Explore the map" ariaLabel="Explore the map: scroll to the map" />
+            <ScrollCue targetId="decathlon" label="Play with the data" ariaLabel="Play with the data: scroll to the games" />
           </div>
         </section>
       </div>
@@ -203,6 +205,17 @@ export default function FitnessIntelligencePage() {
         {/* ════════ Map, as large as possible ════════ */}
         <section id="map" className="scroll-mt-20">
           <FitnessMapSection data={EUROPE_FITNESS_DATA_2024} totalMarketEur={EUROPE_TOTALS.total_market_eur} />
+        </section>
+
+        {/* ════════ The data decathlon: ten small games over the figures of this page ════════ */}
+        <section id="decathlon" className="mt-16 scroll-mt-20" aria-labelledby="decathlon-title">
+          <h2 id="decathlon-title" className="font-display text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">
+            Play with the data
+          </h2>
+          <p className="mt-2 mb-5 max-w-3xl text-sm text-gray-600 sm:text-base">
+            A decathlon of ten events, one question each. Guess first, then see the real figure. A good guess wins a medal.
+          </p>
+          <Decathlon />
         </section>
 
         {/* ════════ Sport in Europe (data.europa.eu data story, recomputed from source) ════════ */}

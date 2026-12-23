@@ -222,6 +222,20 @@
       height: clamp(520px, calc(100svh - 4rem - 8rem), 900px);
     }
   }
+  /* The data decathlon: the runners of the sprint, and the number that climbs out of the headline */
+  .fi-racing .fi-limb {
+    transform-origin: 24px 36px;
+    animation: fiStride 0.36s ease-in-out infinite alternate;
+  }
+  .fi-racing .fi-arm {
+    transform-origin: 27px 21px;
+  }
+  .fi-racing .fi-limb-b {
+    animation-direction: alternate-reverse;
+  }
+  .fi-climb {
+    animation: fiClimb 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
   .animate-scroll-cue {
     animation: scrollCue 2s ease-in-out infinite;
   }
@@ -713,3 +727,15 @@
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: rgb(var(--bg-white)) !important; }
 .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: rgb(var(--bg-white)) !important; }
 .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: rgb(var(--bg-white)) !important; }
+
+@keyframes fiStride {
+  from { transform: rotate(-32deg); }
+  to { transform: rotate(38deg); }
+}
+@keyframes fiClimb {
+  from { transform: translateY(110%) rotate(10deg); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fi-climb { animation: none; }
+}

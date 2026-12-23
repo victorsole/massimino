@@ -4,6 +4,7 @@ import { inkOn } from '@/lib/theme';
 import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { canDrawMaps } from './can_draw_maps';
 import type { CountryFitnessData } from '@/types/fitness_data';
 import { COUNTRY_CENTROIDS } from './country_centroids';
 
@@ -110,6 +111,7 @@ const EUROPE_BOUNDS: [[number, number], [number, number]] = [[-25, 34], [42, 71]
 export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClassName }: EuropeMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
+  const [noMap, setNoMap] = useState(false);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const markerElementsRef = useRef<Map<string, { content: HTMLDivElement; data: CountryFitnessData }>>(new Map());
   const popupRef = useRef<maplibregl.Popup | null>(null);
@@ -236,6 +238,10 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
 
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
+    if (!canDrawMaps()) {
+      setNoMap(true);
+      return;
+    }
 
     // Initialize map
     map.current = new maplibregl.Map({
@@ -348,7 +354,7 @@ export function EuropeMap({ data, onCountrySelect, onMetricChange, containerClas
       {/* Loading indicator */}
       {!isLoaded && (
         <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-          <div className="text-gray-500">Loading map...</div>
+          <div className="text-gray-500">{noMap ? 'This device cannot draw the map. The tables below hold the same figures.' : 'Loading map...'}</div>
         </div>
       )}
 
