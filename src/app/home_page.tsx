@@ -11,7 +11,6 @@ import { ScrollCue } from '@/components/ui/scroll_cue';
 
 /* ─── Pexels fallback image URLs (stable, publicly accessible) ─── */
 const FALLBACK_IMAGES = {
-  hero: 'https://images.pexels.com/photos/416717/pexels-photo-416717.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260',
   about: 'https://images.pexels.com/photos/136409/pexels-photo-136409.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260',
   cta: 'https://images.pexels.com/photos/2403027/pexels-photo-2403027.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260',
   gallery: [
@@ -105,6 +104,10 @@ function PartnerLogo({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+/* Hero photo: an empty gym, one crop for wide screens and one for upright ones. */
+const HERO_WIDE = '/images/background/gym_hero.webp';
+const HERO_UPRIGHT = '/images/background/gym_hero_upright.webp';
+
 export default function HomePage() {
   const heroRef = useRef<HTMLElement>(null);
   const heroImageRef = useRef<HTMLDivElement>(null);
@@ -139,13 +142,11 @@ export default function HomePage() {
 
   const [partners, setPartners] = useState<Array<any>>([]);
   const [pexelsImages, setPexelsImages] = useState<{
-    hero?: string;
     about?: string;
     cta?: string;
     gallery: string[];
     features: string[];
   }>({
-    hero: FALLBACK_IMAGES.hero,
     about: FALLBACK_IMAGES.about,
     cta: FALLBACK_IMAGES.cta,
     gallery: FALLBACK_IMAGES.gallery,
@@ -184,15 +185,13 @@ export default function HomePage() {
     }
 
     (async () => {
-      const [heroImgs, aboutImgs, galleryImgs, featureImgs, ctaImgs] = await Promise.all([
-        fetchPexels('fitness gym workout', 1),
+      const [aboutImgs, galleryImgs, featureImgs, ctaImgs] = await Promise.all([
         fetchPexels('personal trainer coaching', 1),
         fetchPexels('sport fitness training exercise', 5),
         fetchPexels('gym equipment weights', 3),
         fetchPexels('running athlete outdoor', 1),
       ]);
       setPexelsImages(prev => ({
-        hero: heroImgs[0] || prev.hero,
         about: aboutImgs[0] || prev.about,
         cta: ctaImgs[0] || prev.cta,
         gallery: galleryImgs.length >= 5 ? galleryImgs : prev.gallery,
@@ -224,14 +223,15 @@ export default function HomePage() {
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center text-center overflow-hidden">
         {/* Background image (moves at ~0.3x scroll speed for a soft parallax) */}
         <div ref={heroImageRef} className="absolute inset-0 will-change-transform">
-          <Image
-            src={pexelsImages.hero!}
-            alt="Fitness training"
-            fill
-            className="object-cover"
-            priority
-            sizes="100vw"
-          />
+          <picture>
+            <source media="(orientation: portrait)" srcSet={HERO_UPRIGHT} />
+            <img
+              src={HERO_WIDE}
+              alt="Barbell on the floor of an empty gym"
+              fetchPriority="high"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </picture>
           <div className="absolute inset-0 bg-gradient-to-b from-brand-primary/60 via-brand-primary/45 to-brand-primary/90" />
           {/* Soft radial scrim behind the centred title so it reads on any photo */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(15,32,44,0.55)_0%,rgba(15,32,44,0.25)_45%,transparent_75%)]" />

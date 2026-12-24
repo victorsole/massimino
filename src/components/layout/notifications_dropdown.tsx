@@ -9,10 +9,12 @@ import { markRead, NotificationList, type AppNotification } from '@/components/n
 import { renewDevice } from '@/lib/push_device';
 
 interface NotificationsDropdownProps {
+  /** Light icon while the menu lies over the home page photo */
+  onPhoto?: boolean;
   userId?: string;
 }
 
-export function NotificationsDropdown({ userId }: NotificationsDropdownProps) {
+export function NotificationsDropdown({ userId, onPhoto = false }: NotificationsDropdownProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -86,7 +88,7 @@ export function NotificationsDropdown({ userId }: NotificationsDropdownProps) {
       <Button
         variant="ghost"
         size="sm"
-        className="relative"
+        className={`relative ${onPhoto ? 'text-white hover:bg-white/15 hover:text-white' : ''}`}
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}

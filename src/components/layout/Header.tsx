@@ -331,16 +331,16 @@ export default function Header({ user, sessionLoading = false }: HeaderProps) {
             {user ? (
               <>
                 {/* Notifications */}
-                <NotificationsDropdown userId={user.id} />
+                <NotificationsDropdown userId={user.id} onPhoto={overHero} />
 
                 {/* Messages */}
-                <MessagesDropdown userId={user.id} />
+                <MessagesDropdown userId={user.id} onPhoto={overHero} />
 
                 {/* XP Progress Bar */}
                 {user_stats && (
                   <div className="hidden md:flex items-center gap-3 mr-4">
                     <div className="text-right">
-                      <p className="text-xs text-gray-500">Level {user_stats.level}</p>
+                      <p className={`text-xs ${overHero ? 'text-white' : 'text-gray-500'}`}>Level {user_stats.level}</p>
                       <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-gradient-to-r from-blue-500 to-purple-600 transition-all duration-500"
@@ -350,7 +350,7 @@ export default function Header({ user, sessionLoading = false }: HeaderProps) {
                         />
                       </div>
                     </div>
-                    <div className="text-sm font-semibold text-blue-600">
+                    <div className={`text-sm font-semibold ${overHero ? 'text-white' : 'text-blue-600'}`}>
                       {user_stats.current_level_xp}/{user_stats.xp_to_next_level} XP
                     </div>
                   </div>
@@ -364,7 +364,7 @@ export default function Header({ user, sessionLoading = false }: HeaderProps) {
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
                     aria-label="Your account"
                     aria-expanded={isProfileOpen}
-                    className="flex items-center space-x-2"
+                    className={`flex items-center space-x-2 ${overHero ? 'text-white hover:bg-white/15 hover:text-white' : ''}`}
                   >
                     {user.image && !avatarError ? (
                       <Image

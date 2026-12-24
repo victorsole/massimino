@@ -26,10 +26,12 @@ interface ChatRoom {
 }
 
 interface MessagesDropdownProps {
+  /** Light icon while the menu lies over the home page photo */
+  onPhoto?: boolean;
   userId?: string;
 }
 
-export function MessagesDropdown({ userId }: MessagesDropdownProps) {
+export function MessagesDropdown({ userId, onPhoto = false }: MessagesDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [conversations, setConversations] = useState<ChatRoom[]>([]);
   const [loading, setLoading] = useState(false);
@@ -126,7 +128,7 @@ export function MessagesDropdown({ userId }: MessagesDropdownProps) {
       <Button
         variant="ghost"
         size="sm"
-        className="relative"
+        className={`relative ${onPhoto ? 'text-white hover:bg-white/15 hover:text-white' : ''}`}
         aria-label={totalUnread > 0 ? `Messages, ${totalUnread} unread` : 'Messages'}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
