@@ -4,7 +4,7 @@
 // figures in plain sentences. Nothing is created here: every value comes from the atlas records.
 
 import { ATLAS_RECORDS, LAYER_BY_ID, formatLayerValue, type AtlasLayer, type AtlasRecord } from './atlas_layers';
-import { EUROBAROMETER_2026, SPORT_EUROPE, SPORT_EUROPE_META } from './sport_europe';
+import { SPORT_EUROPE, SPORT_EUROPE_META } from './sport_europe';
 import { EUROPE_TOTALS } from '@/types/fitness_data';
 
 /** Fewer figures than this do not make a page. */
@@ -68,6 +68,11 @@ export interface Answer {
   answer: string;
 }
 
+/** Said without "up" or "down": about 1,000 people answer in each country, so a point or two is not a change. */
+function in2022(country: AtlasRecord): string {
+  return `${Math.round(SPORT_EUROPE.find((c) => c.iso_code === country.iso_code)!.survey_2022!.regular_pct)}% in 2022`;
+}
+
 /** The questions the figures of this country can answer. */
 export function countryAnswers(country: AtlasRecord): Answer[] {
   const v = country.values;
@@ -90,7 +95,7 @@ export function countryAnswers(country: AtlasRecord): Answer[] {
   if (v.regular_sport !== undefined && v.never !== undefined) {
     add(
       `How many people in ${name} exercise every week?`,
-      `${show('regular_sport', v.regular_sport)} of adults exercise or play sport at least once a week, against ${reference('regular_sport')} in the EU. ${show('never', v.never)} never do. (Special Eurobarometer 525, 2022.)`,
+      `${show('regular_sport', v.regular_sport)} of adults exercise or play sport at least once a week (${in2022(country)}). The EU figure is ${reference('regular_sport')}. ${show('never', v.never)} never do. (Special Eurobarometer 574, 2026.)`,
     );
   }
   if (v.who_guideline !== undefined) {
@@ -136,7 +141,7 @@ export function europeAnswers(): Answer[] {
     },
     {
       question: 'How many Europeans exercise every week?',
-      answer: `In 2026, ${EUROBAROMETER_2026.several_times_a_week_pct}% of adults in the EU exercise or play sport several times a week and ${EUROBAROMETER_2026.almost_daily_pct}% almost daily, while ${EUROBAROMETER_2026.never_pct}% never do. By country, the figures here are from 2022: ${weekly.highest[0]} had the highest share of adults exercising every week (${weekly.highest[1]}) and ${inSentence(weekly.lowest[0])} the lowest (${weekly.lowest[1]}). (Special Eurobarometers 574 and 525.)`,
+      answer: `${reference('regular_sport')} of adults in the EU exercise or play sport at least once a week, up from ${Math.round(SPORT_EUROPE_META.survey_2022.eu27_regular_pct)}% in 2022, and ${reference('never')} never do. ${weekly.highest[0]} has the highest share (${weekly.highest[1]}) and ${inSentence(weekly.lowest[0])} the lowest (${weekly.lowest[1]}). (Special Eurobarometer 574, 2026.)`,
     },
     {
       question: 'How many people work in sport in the EU?',

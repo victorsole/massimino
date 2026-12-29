@@ -31,6 +31,8 @@ describe('ranking pages', () => {
       expect(answer).toContain(r.layer.source.name);
       expect(answer).not.toMatch(/undefined|NaN|null/);
     }
+    // Countries with equal figures are all named
+    expect(rankingAnswer(rankingOf('sport-jobs-growth')!).answer).toContain('Greece and Portugal share the highest');
     // Many countries won no medal: none of them is "the lowest"
     expect(rankingAnswer(rankingOf('olympic-medals')!).answer).not.toContain('The lowest');
   });

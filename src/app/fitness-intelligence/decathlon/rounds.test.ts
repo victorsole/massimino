@@ -43,6 +43,8 @@ describe('the medals', () => {
   const guess = { value: 44.7 } as GuessRound;
   it('goes by place', () => {
     expect(ranked(pick.choices).map((c) => judgePick(pick, c.iso))).toEqual(['gold', 'silver', 'bronze', null]);
+    const tied = { ...pick, choices: [90, 50, 36, 36].map((value, i) => ({ iso: `C${i}`, name: `C${i}`, value, shown: `${value}%` })) };
+    expect(tied.choices.map((c) => judgePick(tied, c.iso))).toEqual(['gold', 'silver', 'bronze', 'bronze']);
   });
   it('goes by distance', () => {
     expect([45, 47, 48, 51, 52, 57, 58].map((g) => judgeGuess(guess, g))).toEqual(['gold', 'gold', 'silver', 'silver', 'bronze', 'bronze', null]);

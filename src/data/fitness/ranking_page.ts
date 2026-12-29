@@ -14,8 +14,8 @@ const PAGES: Record<string, { slug: string; title: string }> = {
   cagr: { slug: 'gym-membership-growth', title: 'Gym Membership Growth in Europe by Country' },
   regular_sport: { slug: 'weekly-exercise', title: 'Weekly Exercise in the EU by Country' },
   never: { slug: 'people-who-never-exercise', title: 'People Who Never Exercise in the EU by Country' },
-  gender_gap: { slug: 'exercise-gender-gap', title: 'The Exercise Gender Gap in the EU by Country' },
-  fitness_member: { slug: 'fitness-centre-members-survey', title: 'Fitness Centre Members in the EU, by Survey' },
+  gender_gap: { slug: 'exercise-gender-gap', title: 'Exercise Gender Gap in the EU by Country, 2022' },
+  fitness_member: { slug: 'fitness-centre-members-survey', title: 'Active People Who Belong to a Gym, by EU Country' },
   trains_at_fc: { slug: 'active-people-who-train-in-a-gym', title: 'Active People Who Train in a Gym, by EU Country' },
   no_time: { slug: 'no-time-for-sport', title: 'No Time for Sport: the EU by Country' },
   who_guideline: { slug: 'who-activity-guideline', title: 'Who Meets the WHO Activity Guideline, by Country' },
@@ -57,11 +57,15 @@ export function rankedCountries(layer: AtlasLayer): RankedCountry[] {
 /** The question of the measure, answered in a few sentences that make sense on their own. */
 export function rankingAnswer({ layer }: Ranking): Answer {
   const rows = rankedCountries(layer);
-  const [first, second, third] = rows as [RankedCountry, RankedCountry, RankedCountry];
+  const first = rows[0]!;
   const last = rows[rows.length - 1]!;
   const named = (row: RankedCountry) => `${inSentence(row.country.name)} (${inWords(layer, row.value)})`;
+  // Countries with equal figures share a place, so all of them are named
+  const top = rows.filter((row) => row.place === 1).map((row) => inSentence(row.country.name));
+  const next = rows.filter((row) => row.place > 1 && row.place <= 3).map(named);
+  const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
   const parts = [
-    `Of the ${rows.length} European countries with a figure, ${inSentence(first.country.name)} has the highest, ${inWords(layer, first.value)}, followed by ${named(second)} and ${named(third)}.`,
+    `Of the ${rows.length} European countries with a figure, ${list(top)} ${top.length > 1 ? 'share' : 'has'} the highest, ${inWords(layer, first.value)}${next.length ? `, followed by ${list(next)}` : ''}.`,
   ];
   // Several countries can share the last place: then none of them is "the lowest"
   if (rows[rows.length - 2]!.value !== last.value) parts.push(`The lowest is ${named(last)}.`);

@@ -38,8 +38,8 @@ function ChartCard({ title, takeaway, source, children }: { title: string; takea
 /* ---------- Chart 1: weekly exercise by gender (dumbbell) ---------- */
 
 function GenderDumbbell() {
-  const rows = SPORT_EUROPE.filter((c) => c.participation)
-    .map((c) => ({ name: c.name, men: c.participation!.men_pct, women: c.participation!.women_pct, all: c.participation!.regular_pct }))
+  const rows = SPORT_EUROPE.filter((c) => c.survey_2022)
+    .map((c) => ({ name: c.name, men: c.survey_2022!.men_pct, women: c.survey_2022!.women_pct, all: c.survey_2022!.regular_pct }))
     .sort((a, b) => b.all - a.all);
   const W = 440;
   const rowH = 20;
@@ -49,12 +49,12 @@ function GenderDumbbell() {
   const H = top + rows.length * rowH + 8;
   const max = 80;
   const x = (v: number) => left + (v / max) * (W - left - right);
-  const eu = SPORT_EUROPE_META.participation;
+  const eu = SPORT_EUROPE_META.survey_2022;
 
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-labelledby="gd-title gd-desc">
-        <title id="gd-title">Share of adults who exercise at least weekly, men and women, by EU country</title>
+        <title id="gd-title">Share of adults who exercise at least weekly, men and women, by EU country, 2022</title>
         <desc id="gd-desc">
           Finland leads at 71 percent with almost no gender gap. Ireland, Poland and Slovakia show gaps of 13 to 15 points. EU average: men{' '}
           {eu.eu27_men_pct} percent, women {eu.eu27_women_pct} percent.
@@ -94,7 +94,7 @@ function GenderDumbbell() {
           <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: PINK }} /> Women
         </span>
         <span className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="inline-block w-4 border-t border-dashed border-brand-primary" /> EU27 average {eu.eu27_regular_pct}%
+          <span aria-hidden="true" className="inline-block w-4 border-t border-dashed border-brand-primary" /> EU27 average in 2022: {eu.eu27_regular_pct}%
         </span>
       </div>
     </div>
@@ -237,8 +237,8 @@ export function SportStory() {
         <Kpi
           label="Adults who exercise at least weekly"
           value={`${Math.round(p.eu27_regular_pct)}%`}
-          delta={`Men ${p.eu27_men_pct}% vs women ${p.eu27_women_pct}%; ${Math.round(p.eu27_never_pct)}% never exercise`}
-          frame="EU27 · Eurobarometer 525, spring 2022"
+          delta={`Up from ${Math.round(SPORT_EUROPE_META.survey_2022.eu27_regular_pct)}% in 2022. Men ${p.eu27_men_pct}% vs women ${p.eu27_women_pct}%; ${p.eu27_never_pct}% never exercise`}
+          frame="EU27 · Eurobarometer 574, spring 2026"
           accent={TEAL}
         />
         <Kpi
@@ -259,12 +259,12 @@ export function SportStory() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChartCard
-          title="Who plays: weekly exercise by gender"
-          takeaway="Finland, the Netherlands and Denmark have almost no gender gap. In Ireland, Poland and Slovakia men are 13 to 15 points more likely to exercise weekly. Luxembourg is the one country where women are slightly ahead."
+          title="Who plays: weekly exercise by gender, 2022"
+          takeaway="Finland, the Netherlands and Denmark had almost no gender gap. In Ireland, Poland and Slovakia men were 13 to 15 points more likely to exercise weekly. Luxembourg was the one country where women were slightly ahead."
           source={
             <>
-              Share of adults who exercise or play sport at least once a week. Source: {link(p.url, 'Special Eurobarometer 525')} (fieldwork April to May
-              2022), Volumes A and C, computed from weighted counts.
+              Share of adults who exercise or play sport at least once a week. Source: {link(SPORT_EUROPE_META.survey_2022.url, 'Special Eurobarometer 525')} (fieldwork April to May
+              2022), Volumes A and C, computed from weighted counts. The survey of 2026 has no such table by country.
             </>
           }
         >

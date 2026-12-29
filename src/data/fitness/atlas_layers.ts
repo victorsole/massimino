@@ -7,7 +7,7 @@
 
 import { EUROPE_FITNESS_DATA_2024 } from './europe_2024';
 import { EUROSTAT_ACTIVITY, EUROSTAT_ACTIVITY_META } from './eurostat_activity';
-import { EUROBAROMETER_2026, SPORT_EUROPE, SPORT_EUROPE_META } from './sport_europe';
+import { SPORT_EUROPE, SPORT_EUROPE_META } from './sport_europe';
 import { EUROPE_TOTALS } from '@/types/fitness_data';
 
 export type ThemeId = 'market' | 'participation' | 'health' | 'workforce' | 'olympics';
@@ -49,9 +49,17 @@ const SRC = {
     open: false,
     readOn: '2026-06-21',
   },
+  eb574: {
+    name: 'Special Eurobarometer 574: Sport and physical activity',
+    url: SPORT_EUROPE_META.participation.url,
+    year: '2026 fieldwork',
+    licence: '© European Union, reuse authorised (Decision 2011/833/EU)',
+    open: true,
+    readOn: SPORT_EUROPE_META.participation.read_on,
+  },
   eb525: {
     name: 'Special Eurobarometer 525: Sport and physical activity',
-    url: SPORT_EUROPE_META.participation.url,
+    url: SPORT_EUROPE_META.survey_2022.url,
     year: '2022 fieldwork',
     licence: '© European Union, reuse authorised (Decision 2011/833/EU)',
     open: true,
@@ -113,8 +121,6 @@ export interface AtlasLayer {
   source: AtlasSource;
 }
 
-const NEWER_SURVEY = `The figures by country are from 2022. In the 2026 survey, ${EUROBAROMETER_2026.several_times_a_week_pct}% of adults in the EU exercise or play sport several times a week, ${EUROBAROMETER_2026.almost_daily_pct}% almost daily, and ${EUROBAROMETER_2026.never_pct}% never.`;
-
 export const ATLAS_LAYERS: AtlasLayer[] = [
   // Gym market
   {
@@ -139,49 +145,48 @@ export const ATLAS_LAYERS: AtlasLayer[] = [
     question: 'How big is each national fitness market?',
     source: SRC.market,
   },
-  // Sport participation (Eurobarometer 525)
+  // Sport participation (Eurobarometer 574; men and women by country from 525)
   {
-    id: 'regular_sport', theme: 'participation', label: 'Exercise at least weekly', unit: '%', kind: 'rate', decimals: 1,
+    id: 'regular_sport', theme: 'participation', label: 'Exercise at least weekly', unit: '%', kind: 'rate', decimals: 0,
     question: 'What share of adults exercise or play sport at least once a week?',
     reference: { label: 'EU27', value: SPORT_EUROPE_META.participation.eu27_regular_pct },
-    note: NEWER_SURVEY,
-    source: SRC.eb525,
+    note: 'Adults who answer "almost daily" or "several times a week". The two are published as whole percentages, so the sum can be one point off.',
+    source: SRC.eb574,
   },
   {
-    id: 'never', theme: 'participation', label: 'Never exercise', unit: '%', kind: 'rate', decimals: 1,
+    id: 'never', theme: 'participation', label: 'Never exercise', unit: '%', kind: 'rate', decimals: 0,
     question: 'What share of adults never exercise or play sport?',
     reference: { label: 'EU27', value: SPORT_EUROPE_META.participation.eu27_never_pct },
-    note: NEWER_SURVEY,
-    source: SRC.eb525,
+    source: SRC.eb574,
   },
   {
     id: 'gender_gap', theme: 'participation', label: 'Gender gap in weekly exercise', unit: 'pts', kind: 'rate', decimals: 1,
     question: 'How many points more likely are men than women to exercise weekly?',
     reference: {
       label: 'EU27',
-      value: Math.round((SPORT_EUROPE_META.participation.eu27_men_pct - SPORT_EUROPE_META.participation.eu27_women_pct) * 10) / 10,
+      value: Math.round((SPORT_EUROPE_META.survey_2022.eu27_men_pct - SPORT_EUROPE_META.survey_2022.eu27_women_pct) * 10) / 10,
     },
-    note: 'Men minus women. A negative value means women are more active.',
+    note: `Men minus women, in 2022. A negative value means women are more active. In 2026, ${SPORT_EUROPE_META.participation.eu27_men_pct}% of men and ${SPORT_EUROPE_META.participation.eu27_women_pct}% of women in the EU exercise every week; that survey has no table of men and women by country.`,
     source: SRC.eb525,
   },
   {
-    id: 'fitness_member', theme: 'participation', label: 'Fitness centre members (survey)', unit: '%', kind: 'rate', decimals: 1,
-    question: 'What share of adults say they belong to a health or fitness centre?',
-    reference: { label: 'EU27', value: SPORT_EUROPE_META.participation.eu27_fitness_centre_member_pct },
+    id: 'fitness_member', theme: 'participation', label: 'Active people who are fitness centre members', unit: '%', kind: 'rate', decimals: 0,
+    question: 'Of adults who are physically active, how many are members of a health or fitness centre?',
+    reference: { label: 'EU27', value: SPORT_EUROPE_META.participation.eu27_active_fitness_centre_member_pct },
     note: 'Self-reported in a survey, so it differs from industry membership counts.',
-    source: SRC.eb525,
+    source: SRC.eb574,
   },
   {
-    id: 'trains_at_fc', theme: 'participation', label: 'Active people training in a gym', unit: '%', kind: 'rate', decimals: 1,
+    id: 'trains_at_fc', theme: 'participation', label: 'Active people training in a gym', unit: '%', kind: 'rate', decimals: 0,
     question: 'Of adults who are physically active, how many do it in a health or fitness centre?',
     reference: { label: 'EU27', value: SPORT_EUROPE_META.participation.eu27_trains_at_fitness_centre_pct },
-    source: SRC.eb525,
+    source: SRC.eb574,
   },
   {
-    id: 'no_time', theme: 'participation', label: '"No time" as main barrier', unit: '%', kind: 'rate', decimals: 1,
+    id: 'no_time', theme: 'participation', label: '"No time" as main barrier', unit: '%', kind: 'rate', decimals: 0,
     question: 'What share of adults say lack of time stops them doing more sport?',
     reference: { label: 'EU27', value: SPORT_EUROPE_META.participation.eu27_barrier_no_time_pct },
-    source: SRC.eb525,
+    source: SRC.eb574,
   },
   // Health
   {
@@ -269,11 +274,11 @@ function buildRecords(): AtlasRecord[] {
       const p = s.participation;
       r.values.regular_sport = p.regular_pct;
       r.values.never = p.never_pct;
-      r.values.gender_gap = Math.round((p.men_pct - p.women_pct) * 10) / 10;
-      r.values.fitness_member = p.fitness_centre_member_pct;
+      r.values.fitness_member = p.active_fitness_centre_member_pct;
       r.values.trains_at_fc = p.trains_at_fitness_centre_pct;
       r.values.no_time = p.barrier_no_time_pct;
     }
+    if (s.survey_2022) r.values.gender_gap = Math.round((s.survey_2022.men_pct - s.survey_2022.women_pct) * 10) / 10;
     if (s.employment) {
       const e = s.employment;
       r.values.sport_emp_share = e.share_pct;

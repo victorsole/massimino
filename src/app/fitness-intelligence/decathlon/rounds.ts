@@ -76,7 +76,9 @@ export const ranked = (choices: Choice[]): Choice[] => [...choices].sort((a, b) 
 
 function pick(layerId: string, isos: string, question: string, measure: string): PickRound {
   const choices = isos.split(' ').map((iso) => choice(iso, layerId));
-  const [first, second, third] = ranked(choices);
+  const [first, second, third, fourth] = ranked(choices);
+  // Two countries can share the third place: then both are named
+  const thirds = fourth?.value === third.value ? `${called(third.name)} and ${called(fourth.name)} (${third.shown} each)` : `${called(third.name)} (${third.shown})`;
   return {
     kind: 'pick',
     question,
@@ -84,7 +86,7 @@ function pick(layerId: string, isos: string, question: string, measure: string):
     choices,
     layerId,
     source: sourceOf(layerId),
-    fact: starting(`${called(first.name)} comes first: ${first.shown} ${measure}. Then ${called(second.name)} (${second.shown}) and ${called(third.name)} (${third.shown}).`),
+    fact: starting(`${called(first.name)} comes first: ${first.shown} ${measure}. Then ${called(second.name)} (${second.shown}) and ${thirds}.`),
   };
 }
 
@@ -156,30 +158,30 @@ function count(iso: string): CountRound {
 const never = 'in 100 adults never exercise or play sport.';
 const weekly = 'in 100 adults exercise at least once a week.';
 const noTime = 'in 100 adults say they have no time for more sport.';
-const member = 'in 100 adults belong to a fitness centre.';
+const member = 'in 100 active adults belong to a fitness centre.';
 
 export const ROUNDS: Record<EventId, Round[]> = {
   sprint: [
     pick('regular_sport', 'ES FI PL IE', 'Where do the most adults exercise at least once a week?', 'exercise weekly'),
     pick('who_guideline', 'IT DE SE FR', 'Where do the most adults meet the activity guideline of the World Health Organization?', 'meet the guideline'),
     pick('sport_emp_share', 'DE SE ES RO', 'Where is the largest share of all jobs in sport?', 'of all jobs'),
-    pick('trains_at_fc', 'FR NL PT DE', 'Of the people who are active, where do most train in a gym?', 'train in a gym'),
+    pick('trains_at_fc', 'FR SE PT DE', 'Of the people who are active, where do most train in a gym?', 'train in a gym'),
   ],
   headline: [
     guess(eu.eu27_never_pct, 'Make the sentence true.', 'In the EU,', never, 'never', `The figure is ${eu.eu27_never_pct}%. In Finland it is ${pct('FI', 'never')}%, in Portugal ${pct('PT', 'never')}%.`),
     guessCountry('SE', 'never', () => 'Make the sentence true.', never),
     guessCountry('PT', 'never', () => 'Make the sentence true.', never),
-    guess(eu.eu27_fitness_centre_member_pct, 'Make the sentence true.', 'In the EU,', member, 'fitness_member', `The figure is ${eu.eu27_fitness_centre_member_pct}%, from a survey. In Sweden it is ${pct('SE', 'fitness_member')}%.`),
+    guess(eu.eu27_active_fitness_centre_member_pct, 'Make the sentence true.', 'In the EU,', member, 'fitness_member', `The figure is ${eu.eu27_active_fitness_centre_member_pct}%, from a survey. In Sweden it is ${pct('SE', 'fitness_member')}%.`),
   ],
   crowd: [
     guess(eu.eu27_regular_pct, 'These are 100 adults in the EU. How many exercise at least once a week?', 'In the EU,', weekly, 'regular_sport', `The figure is ${eu.eu27_regular_pct}%: ${eu.eu27_men_pct}% of men and ${eu.eu27_women_pct}% of women.`),
     guessCountry('FI', 'regular_sport', (n) => `These are 100 adults in ${n}. How many exercise at least once a week?`, weekly),
-    guessCountry('NL', 'fitness_member', (n) => `These are 100 adults in ${n}. How many belong to a fitness centre?`, member),
+    guessCountry('NL', 'fitness_member', (n) => `These are 100 adults in ${n} who are active. How many belong to a fitness centre?`, member),
     guessCountry('GR', 'never', (n) => `These are 100 adults in ${n}. How many never exercise or play sport?`, never),
   ],
   'long-run': [longRun([2011, 2012, 2013, 2016, 2019, 2020, 2025])],
   postcards: [
-    pick('fitness_member', 'FR ES NL GR IT', 'Where do the most adults belong to a fitness centre?', 'belong to a fitness centre'),
+    pick('fitness_member', 'FR ES NL GR IT', 'Of the people who are active, where do most belong to a fitness centre?', 'belong to a fitness centre'),
     pick('never', 'NL IT FR GR ES', 'Where do the most adults never exercise or play sport?', 'never exercise'),
     pick('sport_jobs', 'GR NL ES IT FR', 'Where do the most people work in sport?', 'people work in sport'),
     pick('no_time', 'ES FR GR IT NL', 'Where do the most adults say they have no time for sport?', 'say they have no time'),
@@ -192,7 +194,7 @@ export const ROUNDS: Record<EventId, Round[]> = {
   ],
   lap: [
     pick('medals_per_million', 'FR IT HU DE IE SE', 'Run to the country that won the most medals at Paris 2024 for its size.', 'medals per million people'),
-    pick('gender_gap', 'FI NL FR IE DK SE', 'Run to the country with the largest gap between men and women in weekly exercise.', 'between men and women'),
+    pick('gender_gap', 'FI NL FR IE DK SE', 'Run to the country with the largest gap between men and women in weekly exercise in 2022.', 'between men and women'),
     pick('youth_share', 'IT DE FI ES HU PL', 'Run to the country with the largest share of sport workers under 30.', 'are aged 15 to 29'),
   ],
   pool: [
@@ -205,9 +207,10 @@ export const ROUNDS: Record<EventId, Round[]> = {
 
 // ---- Judging
 
-/** First choice of all is gold, second silver, third bronze */
+/** First choice of all is gold, second silver, third bronze. Equal figures earn the same medal. */
 export function judgePick(round: PickRound, iso: string): Medal | null {
-  const place = ranked(round.choices).findIndex((c) => c.iso === iso);
+  const picked = round.choices.find((c) => c.iso === iso)!;
+  const place = round.choices.filter((c) => c.value > picked.value).length;
   return (['gold', 'silver', 'bronze'] as const)[place] ?? null;
 }
 

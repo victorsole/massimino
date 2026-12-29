@@ -28,7 +28,7 @@ import {
   TikTokHashtagsTable,
   ActivityTable,
 } from './components/fitness_tables';
-import { EUROBAROMETER_2026 } from '@/data/fitness/sport_europe';
+import { SPORT_EUROPE_META } from '@/data/fitness/sport_europe';
 import { EUROSTAT_ACTIVITY, EUROSTAT_ACTIVITY_META } from '@/data/fitness/eurostat_activity';
 import {
   EUROPE_GYM_CHAINS_2024,
@@ -253,7 +253,7 @@ export default function FitnessIntelligencePage() {
         <div className="mt-16">
           <Answers title="Quick answers" answers={answers} />
           <p className="mt-4 text-xs text-gray-500">
-            Figures last updated on {dayInWords(EUROBAROMETER_2026.readOn)}. The sources are at the end of this page.
+            Figures last updated on {dayInWords(ATLAS_UPDATED)}. The sources are at the end of this page.
           </p>
         </div>
 
@@ -275,8 +275,8 @@ export default function FitnessIntelligencePage() {
             Sport in Europe: who plays, who works, who wins
           </h2>
           <p className="mt-2 mb-6 max-w-3xl text-sm text-gray-600 sm:text-base">
-            Gym membership is one part of the picture. In 2022, fewer than four in ten Europeans exercised every week. The sport workforce is
-            young and growing, and medals do not follow population.
+            Gym membership is one part of the picture. Almost half of Europeans exercise every week, the sport workforce is young and
+            growing, and medals do not follow population.
           </p>
           <SportStory />
         </section>
@@ -729,8 +729,8 @@ export default function FitnessIntelligencePage() {
                 <li><a href="https://www.healthandfitness.org/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Health &amp; Fitness Association (HFA)</a> - 2026 Global Report</li>
                 <li>National bodies: ukactive, DSSV (Germany), AGAP (Portugal), swiss active</li>
                 <li>Company filings: Basic-Fit, PureGym, The Gym Group, SATS, Benefit Systems FY2025</li>
-                <li><a href="https://europa.eu/eurobarometer/surveys/detail/2668" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Special Eurobarometer 525</a> - Sport and physical activity (2022)</li>
-                <li><a href={EUROBAROMETER_2026.url} target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">{EUROBAROMETER_2026.label}</a> - EU totals of the newest survey</li>
+                <li><a href={SPORT_EUROPE_META.participation.url} target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Special Eurobarometer 574</a> - Sport and physical activity (fieldwork April to May 2026), by country</li>
+                <li><a href={SPORT_EUROPE_META.survey_2022.url} target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Special Eurobarometer 525</a> - The same survey in 2022, for men and women by country</li>
                 <li><a href="https://ec.europa.eu/eurostat/databrowser/view/sprt_emp_sex/default/table?lang=en" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Eurostat sprt_emp_sex, sprt_emp_age</a> - Employment in sport (2025)</li>
                 <li><a href="https://data.education.gouv.fr/explore/assets/paris-2024-results-medals-oly-eng/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Paris 2024 medal results</a> - data.education.gouv.fr; population from Eurostat tps00001</li>
                 <li><a href="https://data.europa.eu/en/publications/datastories/sport-europe-who-plays-who-works-who-wins" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">data.europa.eu data story</a> - Sport in Europe (27 October 2026)</li>
