@@ -448,7 +448,7 @@ export default function ExerciseLibrary() {
       >
       <Card className="mb-8">
         <CardHeader>
-          <CardTitle className="flex items-center">
+          <CardTitle as="h2" className="flex items-center">
             <Filter className="h-5 w-5 mr-2" />
             Filters
           </CardTitle>
@@ -480,7 +480,7 @@ export default function ExerciseLibrary() {
                 value={filters.category}
                 onValueChange={(value) => setFilters(prev => ({ ...prev, category: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Category">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
                 <SelectContent>
@@ -500,7 +500,7 @@ export default function ExerciseLibrary() {
                 value={filters.muscleGroup}
                 onValueChange={(value) => setFilters(prev => ({ ...prev, muscleGroup: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Muscle Group">
                   <SelectValue placeholder="All muscle groups" />
                 </SelectTrigger>
                 <SelectContent>
@@ -520,7 +520,7 @@ export default function ExerciseLibrary() {
                 value={filters.equipment}
                 onValueChange={(value) => setFilters(prev => ({ ...prev, equipment: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Equipment">
                   <SelectValue placeholder="All equipment" />
                 </SelectTrigger>
                 <SelectContent>
@@ -540,7 +540,7 @@ export default function ExerciseLibrary() {
                 value={filters.difficulty}
                 onValueChange={(value) => setFilters(prev => ({ ...prev, difficulty: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Difficulty">
                   <SelectValue placeholder="All difficulties" />
                 </SelectTrigger>
                 <SelectContent>
@@ -554,7 +554,7 @@ export default function ExerciseLibrary() {
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Body Part</label>
               <Select value={filters.bodyPart} onValueChange={(value) => setFilters(prev => ({ ...prev, bodyPart: value }))}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Body Part">
                   <SelectValue placeholder="All body parts" />
                 </SelectTrigger>
                 <SelectContent>
@@ -568,7 +568,7 @@ export default function ExerciseLibrary() {
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Movement Pattern</label>
               <Select value={filters.movementPattern} onValueChange={(value) => setFilters(prev => ({ ...prev, movementPattern: value }))}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Movement Pattern">
                   <SelectValue placeholder="All movement patterns" />
                 </SelectTrigger>
                 <SelectContent>
@@ -582,7 +582,7 @@ export default function ExerciseLibrary() {
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Type</label>
               <Select value={filters.type} onValueChange={(value) => setFilters(prev => ({ ...prev, type: value }))}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Type">
                   <SelectValue placeholder="All types" />
                 </SelectTrigger>
                 <SelectContent>
@@ -596,7 +596,7 @@ export default function ExerciseLibrary() {
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Tag</label>
               <Select value={filters.tag} onValueChange={(value) => setFilters(prev => ({ ...prev, tag: value }))}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Tag">
                   <SelectValue placeholder="All tags" />
                 </SelectTrigger>
                 <SelectContent>
@@ -610,7 +610,7 @@ export default function ExerciseLibrary() {
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Media Status</label>
               <Select value={filters.mediaStatus || 'all'} onValueChange={(value) => setFilters(prev => ({ ...prev, mediaStatus: value as any }))}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Media Status">
                   <SelectValue placeholder="All media statuses" />
                 </SelectTrigger>
                 <SelectContent>
@@ -648,7 +648,7 @@ export default function ExerciseLibrary() {
       {/* Exercise Grid */}
       <Card>
         <CardHeader>
-          <CardTitle>Browse Exercises</CardTitle>
+          <CardTitle as="h2">Browse Exercises</CardTitle>
           <CardDescription>Browse through our curated collection with visual covers</CardDescription>
         </CardHeader>
         <CardContent>
@@ -784,6 +784,7 @@ export default function ExerciseLibrary() {
                       <span className="text-sm text-gray-600">Go to page:</span>
                       <Input
                         type="number"
+                        aria-label="Page number"
                         min="1"
                         max={totalPages}
                         value={currentPage}
@@ -976,7 +977,7 @@ export default function ExerciseLibrary() {
               <div>
                 <label className="text-sm block mb-1">Provider</label>
                 <Select value={mediaForm.provider} onValueChange={(v) => setMediaForm(prev => ({ ...prev, provider: v }))}>
-                  <SelectTrigger><SelectValue placeholder="Select provider" /></SelectTrigger>
+                  <SelectTrigger aria-label="Provider"><SelectValue placeholder="Select provider" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="youtube">YouTube</SelectItem>
                     <SelectItem value="instagram">Instagram</SelectItem>
@@ -1052,7 +1053,7 @@ export default function ExerciseLibrary() {
                 <div>
                   <label className="text-sm">Difficulty</label>
                   <Select value={createForm.difficulty} onValueChange={(v)=>setCreateForm({...createForm, difficulty: v})}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Difficulty"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="BEGINNER">Beginner</SelectItem>
                       <SelectItem value="INTERMEDIATE">Intermediate</SelectItem>
@@ -1063,7 +1064,7 @@ export default function ExerciseLibrary() {
                 <div>
                   <label className="text-sm">Visibility</label>
                   <Select value={createForm.visibility} onValueChange={(v)=>setCreateForm({...createForm, visibility: v})}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Visibility"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="private">Private</SelectItem>
                       <SelectItem value="followers">Followers</SelectItem>
