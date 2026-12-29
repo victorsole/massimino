@@ -5,7 +5,10 @@ import type { MetadataRoute } from 'next'
 import { prisma } from '@/core/database/client'
 import { bioProfileUrl } from '@/lib/bio-url'
 import { programmePath } from '@/lib/programme_page'
+import { COUNTRIES, countryPath } from '@/data/fitness/country_page'
+import { exercisePath, MUSCLES, musclePath } from '@/lib/exercise_page'
 import { publicProgrammes } from '@/services/workout/catalogue'
+import { publicExercises } from '@/services/workout/public_exercises'
 
 const BASE_URL = 'https://massimino.fitness'
 
@@ -105,6 +108,32 @@ async function getProgrammes(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
+/** A page for each muscle and for each exercise with a full guide. The short ones are left out. */
+async function getExercises(): Promise<MetadataRoute.Sitemap> {
+  const muscles = MUSCLES.map((muscle) => ({ url: `${BASE_URL}${musclePath(muscle)}`, changeFrequency: 'monthly' as const, priority: 0.7 }))
+  try {
+    const exercises = (await publicExercises()).filter((exercise) => exercise.full)
+    return [
+      ...muscles,
+      ...exercises.map((exercise) => ({
+        url: `${BASE_URL}${exercisePath(exercise.slug)}`,
+        lastModified: exercise.updatedAt,
+        changeFrequency: 'yearly' as const,
+        priority: 0.5,
+      })),
+    ]
+  } catch (error) {
+    console.warn('Sitemap: could not load exercises', error)
+    return muscles
+  }
+}
+
+const COUNTRY_PAGES: MetadataRoute.Sitemap = COUNTRIES.map((country) => ({
+  url: `${BASE_URL}${countryPath(country)}`,
+  changeFrequency: 'yearly',
+  priority: 0.8,
+}))
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const exercisesLastModified = await getExercisesLastModified()
 
@@ -118,6 +147,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   })
 
-  const [programmes, trainers] = await Promise.all([getProgrammes(), getTrainerProfiles()])
-  return [...staticEntries, ...programmes, ...trainers]
+  const [programmes, exercises, trainers] = await Promise.all([getProgrammes(), getExercises(), getTrainerProfiles()])
+  return [...staticEntries, ...COUNTRY_PAGES, ...programmes, ...exercises, ...trainers]
 }

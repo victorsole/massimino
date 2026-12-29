@@ -1,7 +1,16 @@
 /** Where a programme's page is, and its text in one short line: for lists, search engines and link previews. */
 
+import addresses from '@/data/programme_addresses.json';
+
+// Thirteen stored ids are only a code; their address says what the programme is (see next.config.js).
+const ADDRESSES: Record<string, string> = {
+  ...addresses,
+  // The same programme, imported twice: search engines are sent to one of them
+  '17c68871-e476-44d7-b06a-e91830d3ab3b': addresses['cf536aed-36cb-4910-9779-883468e83fb5'],
+};
+
 // Three stored ids begin with the name of a third party. The page answers without it (see next.config.js).
-export const programmePath = (id: string): string => `/workout-log/programs/${id.replace(/^nasm-/, '')}`;
+export const programmePath = (id: string): string => `/workout-log/programs/${ADDRESSES[id] ?? id.replace(/^nasm-/, '')}`;
 
 /** The descriptions were written with **bold** marks, which the page would show as asterisks. */
 export const withoutMarks = (text: string): string => text.replace(/\*\*/g, '');

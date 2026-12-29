@@ -4,6 +4,7 @@ import { isoWeeks, programmePath, shortText, withoutMarks } from './programme_pa
 describe('programme page', () => {
   it('leaves the third party out of the address', () => {
     expect(programmePath('nasm-fat-loss-program')).toBe('/workout-log/programs/fat-loss-program');
+    expect(programmePath('446d2007-9dcc-4677-97c7-91fdc8be3c28')).toBe('/workout-log/programs/spine-safe-strength');
     expect(programmePath('hiit-workout')).toBe('/workout-log/programs/hiit-workout');
   });
   it('shortens to the first paragraph and a whole word', () => {

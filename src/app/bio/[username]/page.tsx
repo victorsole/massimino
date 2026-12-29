@@ -11,6 +11,7 @@ import { prisma } from '@/core/database/client'
 import { UserPublicProfile } from '@/components/layout/user_public_profile'
 import { Share2 } from 'lucide-react'
 import { ShareButton } from '@/components/ui/share_button'
+import { JsonLd, organisationId } from '@/components/seo/json_ld'
 import { bioProfileUrl } from '@/lib/bio-url'
 import { effectiveVisibility } from '@/lib/profile_visibility'
 
@@ -145,18 +146,42 @@ export default async function BioPage(
     )
   }
 
+  // Search engines read the name only when the profile is public
+  const open = user.status === 'ACTIVE' && effectiveVisibility(user) === 'PUBLIC'
+
   // Share functionality (client-side)
   const shareUrl = bioProfileUrl(params.username)
   const shareText = `Check out ${user.name || 'this trainer'}'s profile on Massimino!`
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+      {open && (
+        <JsonLd
+          data={[
+            {
+              '@type': 'ProfilePage',
+              '@id': shareUrl,
+              url: shareUrl,
+              inLanguage: 'en',
+              publisher: { '@id': organisationId() },
+              mainEntity: {
+                '@type': 'Person',
+                name: user.name || params.username,
+                alternateName: params.username,
+                url: shareUrl,
+                ...(user.image?.startsWith('https://') && { image: user.image }),
+                ...(user.role === 'TRAINER' && { jobTitle: 'Fitness trainer', memberOf: { '@id': organisationId() } }),
+              },
+            },
+          ]}
+        />
+      )}
       {/* Header */}
       <header className="border-b bg-white">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-purple-600">
+          <a href="/" className="text-xl font-bold text-purple-600">
             Massimino
-          </h1>
+          </a>
           <div className="flex items-center gap-2">
             <Share2 size={16} className="text-gray-700" />
             <ShareButton shareUrl={shareUrl} shareText={shareText} />
@@ -166,6 +191,7 @@ export default async function BioPage(
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 py-8">
+        {open && <h1 className="sr-only">{user.name || params.username}</h1>}
         <UserPublicProfile
           userId={user.id}
           variant="massitree"

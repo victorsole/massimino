@@ -1,3 +1,5 @@
+const programmeAddresses = require('./src/data/programme_addresses.json')
+
 // The live site's address comes from Vercel's own record of its domain, so that a forgotten
 // setting cannot put a dead address in emails. Everywhere else it is NEXTAUTH_URL.
 const siteUrl =
@@ -153,6 +155,14 @@ const nextConfig = {
         // (two rules: with one, Vercel leaves a slash at the end)
         { source: '/workout-log/programs/nasm-:name', destination: '/workout-log/programs/:name', permanent: true },
         { source: '/workout-log/programs/nasm-:name/join', destination: '/workout-log/programs/:name/join', permanent: true },
+        // Thirteen programmes are stored under a code; their address says what they are
+        ...Object.entries(programmeAddresses).flatMap(([id, address]) =>
+          ['', '/join'].map((end) => ({
+            source: `/workout-log/programs/${id}${end}`,
+            destination: `/workout-log/programs/${address}${end}`,
+            permanent: true,
+          }))
+        ),
         // Redirect missing /bio routes to /login
         {
           source: '/bio/signup',
@@ -189,6 +199,10 @@ const nextConfig = {
           source: '/workout-log/programs/:name(fat-loss-program|muscle-gain-program|performance-program)/:rest*',
           destination: '/workout-log/programs/nasm-:name/:rest*',
         },
+        ...Object.entries(programmeAddresses).map(([id, address]) => ({
+          source: `/workout-log/programs/${address}/:rest*`,
+          destination: `/workout-log/programs/${id}/:rest*`,
+        })),
       ];
     },
   

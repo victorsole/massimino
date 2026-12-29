@@ -16,6 +16,8 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/core/database';
 import { exerciseImageUrl } from '@/lib/exercise-image';
+import { exercisePath } from '@/lib/exercise_page';
+import { programmePath } from '@/lib/programme_page';
 import { EUROSTAT_ACTIVITY, EUROSTAT_ACTIVITY_META } from '@/data/fitness/eurostat_activity';
 import { SPORT_EUROPE, SPORT_EUROPE_META } from '@/data/fitness/sport_europe';
 import { ApiError, SITE_URL, type Page } from './http';
@@ -34,6 +36,7 @@ const EXERCISE_SOURCE = {
 
 const exerciseSelect = {
   id: true,
+  slug: true,
   name: true,
   category: true,
   type: true,
@@ -72,7 +75,7 @@ function toExercise(row: ExerciseRow) {
     muscle_groups: row.muscleGroups.map((m) => slugValue(m)).filter(Boolean),
     equipment: row.equipment.map((e) => slugValue(e)).filter(Boolean),
     image_uri: absoluteUri(exerciseImageUrl(row.imageUrl)),
-    uri: `${SITE_URL}/exercises`,
+    uri: `${SITE_URL}${row.slug ? exercisePath(row.slug) : '/exercises'}`,
     source: EXERCISE_SOURCE,
     license: 'Unlicense',
     create_time: timestamp(row.createdAt),
@@ -317,7 +320,7 @@ function toProgram(row: ProgramRow) {
     equipment: strings(data?.equipment),
     workout_count: workouts.length,
     workouts: `programs/${row.id}/workouts`,
-    uri: `${SITE_URL}/workout-log/programs/${row.id}`,
+    uri: `${SITE_URL}${programmePath(row.id)}`,
     source: PROGRAM_SOURCE,
     license: 'Apache-2.0',
     create_time: timestamp(row.createdAt),
@@ -352,7 +355,7 @@ function toWorkout(row: ProgramRow, raw: RawWorkout, index: number) {
     focus: raw.focus,
     duration_minutes: raw.duration_minutes,
     exercises: raw.exercises,
-    uri: `${SITE_URL}/workout-log/programs/${row.id}`,
+    uri: `${SITE_URL}${programmePath(row.id)}`,
     source: PROGRAM_SOURCE,
     license: 'Apache-2.0',
     create_time: timestamp(row.createdAt),

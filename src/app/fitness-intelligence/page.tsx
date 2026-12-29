@@ -6,6 +6,12 @@ import Image from 'next/image';
 import { EUROPE_FITNESS_DATA_2024, getByPenetrationRate, getByMarketSize, getByGrowthRate } from '@/data/fitness/europe_2024';
 import { EUROPE_TOTALS } from '@/types/fitness_data';
 import { FitnessMapSection } from './components/fitness_map_section';
+import { JsonLd, organisationId } from '@/components/seo/json_ld';
+import { appUrl } from '@/lib/app-url';
+import { ATLAS_LAYERS } from '@/data/fitness/atlas_layers';
+import { europeAnswers } from '@/data/fitness/country_page';
+import { Answers, answersData } from './components/answers';
+import { CountryLinks } from './components/country_links';
 import { ScrollCue } from '@/components/ui/scroll_cue';
 import { SportAtlas } from './components/sport_atlas';
 import { SportStory } from './components/sport_story';
@@ -31,12 +37,14 @@ import {
   formatNumber,
 } from '@/data/fitness/industry_2024';
 
+const TITLE = 'European Fitness Statistics by Country';
+
 export const metadata: Metadata = {
-  title: 'Fitness Intelligence',
+  title: TITLE,
   alternates: { canonical: '/fitness-intelligence' },
   description: 'European fitness and sport data, mapped. Gym penetration, market size and growth, plus who plays sport, who works in sport and who wins across Europe, in an interactive atlas with downloadable data.',
   openGraph: {
-    title: 'Fitness Intelligence | Massimino',
+    title: `${TITLE} | Massimino`,
     description: 'Europe\'s fitness market and sport participation, employment and Olympic results, in interactive maps.',
     type: 'website',
     url: '/fitness-intelligence',
@@ -124,10 +132,37 @@ export default function FitnessIntelligencePage() {
   const allByPenetration = getByPenetrationRate();
   const allByMarket = getByMarketSize();
   const allByGrowth = getByGrowthRate();
+  const url = `${appUrl()}/fitness-intelligence`;
+  const answers = europeAnswers();
   const totalChainMembers = EUROPE_GYM_CHAINS_2024.reduce((sum, c) => sum + c.members, 0);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-brand-secondary">
+      <JsonLd
+        data={[
+          {
+            '@type': 'Dataset',
+            '@id': `${url}#dataset`,
+            url,
+            name: 'Sport Europe atlas: fitness and sport in Europe by country',
+            description:
+              'Gym membership, market size and growth, weekly exercise, the WHO activity guideline, sport jobs and Paris 2024 medals for the countries of Europe, joined in one table. It can be downloaded as CSV or GeoJSON from the page.',
+            inLanguage: 'en',
+            isAccessibleForFree: true,
+            keywords: ['gym penetration', 'fitness market', 'physical activity', 'sport participation', 'sport employment', 'Europe'],
+            creator: { '@id': organisationId() },
+            publisher: { '@id': organisationId() },
+            temporalCoverage: '2014/2025',
+            spatialCoverage: { '@type': 'Place', name: 'Europe' },
+            variableMeasured: ATLAS_LAYERS.map((layer) => ({ '@type': 'PropertyValue', name: layer.label, description: layer.question, ...(layer.unit && { unitText: layer.unit }) })),
+            // Each source keeps its own licence
+            isBasedOn: [...new Map(ATLAS_LAYERS.map((layer) => [layer.source.name, layer.source])).values()].map((source) => ({
+              '@type': 'CreativeWork', name: source.name, url: source.url, creditText: source.licence,
+            })),
+          },
+          answersData(answers, url),
+        ]}
+      />
       {/* ════════ Full-screen hero ════════ */}
       <div className="px-4 pt-4 sm:px-6 lg:px-8">
         <section className="fi-hero-h relative isolate mx-auto flex max-w-[1600px] flex-col overflow-hidden rounded-card shadow-soft">
@@ -241,7 +276,12 @@ export default function FitnessIntelligencePage() {
             once, add circles for counts, click a country for all its figures, and download the lot as CSV or GeoJSON.
           </p>
           <SportAtlas />
+          <CountryLinks title="Country by country" />
         </section>
+
+        <div className="mt-16">
+          <Answers title="Quick answers" answers={answers} />
+        </div>
 
         {/* ════════ Rankings, two per row on desktop ════════ */}
         <h2 className="mt-16 mb-6 font-display text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">Rankings</h2>

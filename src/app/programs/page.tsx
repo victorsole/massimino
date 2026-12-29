@@ -8,14 +8,15 @@ import { publicProgrammes } from '@/services/workout/catalogue';
 export const dynamic = 'force-dynamic';
 
 const title = 'Training Programs';
+const headTitle = 'Training Programs for Strength, Muscle and Fat Loss';
 const description =
   'Training programs on Massimino: strength, muscle, fat loss, cardio, mobility, Hyrox, castellers and training around an injury. See every workout before you start.';
 
 export const metadata: Metadata = {
-  title,
+  title: headTitle,
   description,
   alternates: { canonical: '/programs' },
-  openGraph: { title: `${title} | Massimino`, description, type: 'website', url: '/programs', images: ['/opengraph-image'] },
+  openGraph: { title: `${headTitle} | Massimino`, description, type: 'website', url: '/programs', images: ['/opengraph-image'] },
 };
 
 export default async function ProgramsPage() {

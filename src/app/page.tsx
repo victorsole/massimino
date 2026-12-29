@@ -8,6 +8,7 @@ import { appUrl } from '@/lib/app-url';
 import HomePage from './home_page';
 
 export const metadata: Metadata = {
+  title: { absolute: 'Massimino - Safe Workouts, Training Programs and Workout Log' },
   alternates: { canonical: '/' },
 };
 
@@ -23,6 +24,9 @@ export default function Page() {
             url: appUrl(),
             logo: `${appUrl()}/icons/icon-512x512.png`,
             slogan: 'Safe Workouts for Everyone',
+            description:
+              'A safety-first fitness community where athletes and personal trainers log workouts, follow training programmes and connect.',
+            sameAs: ['https://github.com/Beresol-BV/massimino'],
             email: 'hello@beresol.eu',
             parentOrganization: { '@type': 'Organization', name: 'Beresol BV', url: 'https://beresol.eu' },
           },
