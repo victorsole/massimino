@@ -5,6 +5,7 @@ import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import type maplibregl from 'maplibre-gl';
 import { useMapLibrary } from './use_map_library';
 import type { CountryFitnessData } from '@/types/fitness_data';
+import { EUROPE_TOTALS } from '@/types/fitness_data';
 import { COUNTRY_CENTROIDS } from './country_centroids';
 
 export type MetricType = 'penetration' | 'market' | 'members' | 'growth';
@@ -44,7 +45,7 @@ const METRIC_CONFIG: Record<MetricType, {
     },
     format: (v) => `${v}%`,
     legendMin: '<5%',
-    legendMid: '8.9% avg',
+    legendMid: `${EUROPE_TOTALS.average_penetration}% avg`,
     legendMax: '22%+',
     colorScale: ['#e0e9ef', '#94b2c6', '#6489a3', '#3d6a85', '#2b5069', '#24475d', '#1e3d52'],
   },

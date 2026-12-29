@@ -2,7 +2,7 @@
 // Data sources: company FY2025 filings (Basic-Fit, PureGym, The Gym Group, SATS, etc.),
 // EuropeActive/Deloitte EHFMR 2026, registry/press for supplements, live social trackers.
 // Gym chains, supplement companies, influencers, and hashtag statistics.
-// Last updated: June 2026
+// Last updated: June 2026; gym chains 29 December 2026
 
 import type {
   GymChainData,
@@ -12,76 +12,108 @@ import type {
 } from '@/types/fitness_data';
 
 // ===== PAN-EUROPEAN GYM CHAINS =====
+/** Where the members and clubs of the ten largest operators were published */
+export const GYM_CHAINS_SOURCE = {
+  name: 'EuropeActive/Deloitte European Health & Fitness Market Report 2026, in Health Club Management',
+  url: 'https://www.healthclubmanagement.co.uk/health-club-management-features/Research-Record-highs/38441',
+};
+
+// Members and clubs in Europe at the end of 2025, all from the report above so that they compare.
+// Worldwide figures stay out: RSG Group itself says 4.5M+, which counts franchises and digital members.
 export const EUROPE_GYM_CHAINS_2024: GymChainData[] = [
   {
     rank: 1,
     name: 'Basic-Fit',
     country_code: 'NL',
-    members: 4820000,         // FY2025: 4.82M owned-club members (+564K YoY)
-    locations: 1660,          // FY2025: 1,660 owned clubs
+    members: 5785000,
+    locations: 2151,          // with the Clever Fit franchise; 1,660 owned clubs
     revenue_eur: 1420000000,  // FY2025: €1.42B (+17% YoY)
     website: 'https://www.basic-fit.com',
-    year: 2026
+    year: 2025
   },
   {
     rank: 2,
     name: 'PureGym',
     country_code: 'GB',
-    members: 2300000,         // FY2025: ~2.3M (record)
-    locations: 714,           // FY2025: 714 sites (UK 455, DK 128, CH 48, US 60, ME 23)
-    revenue_eur: 868000000,   // FY2025: £742M ≈ €868M (+23% YoY)
+    members: 2141000,
+    locations: 612,           // Europe only: the US and Middle East clubs are not counted
+    revenue_eur: 750000000,   // 2025, EuropeActive press release of 15 April 2026
     website: 'https://www.puregym.com',
-    year: 2026
+    year: 2025
   },
   {
     rank: 3,
     name: 'RSG Group (McFit)',
     country_code: 'DE',
-    members: 4500000,         // 4.5M+ worldwide (Gold's Gym franchise-inflated); ~1.7-1.8M owned core
-    locations: 900,           // 900+ locations across 30+ countries
-    revenue_eur: 523000000,   // FY2022 (latest confirmable; newer filings paywalled)
+    members: 1785000,
+    locations: 292,           // no 2025 revenue published
     website: 'https://www.mcfit.com',
-    year: 2026
+    year: 2025
   },
   {
     rank: 4,
-    name: 'David Lloyd Leisure',
-    country_code: 'GB',
-    members: 785000,          // FY2024: ~785K (audited record); "811K+" is a marketing figure
-    locations: 134,           // 134 clubs (105 UK + 29 Europe)
-    revenue_eur: 995000000,   // FY2024: £860.7M ≈ €995M (first pre-tax profit in a decade)
-    website: 'https://www.davidlloyd.co.uk',
-    year: 2026
+    name: 'Fitness Park',
+    country_code: 'FR',
+    members: 1380000,
+    locations: 403,
+    website: 'https://www.fitnesspark.fr',
+    year: 2025
   },
   {
     rank: 5,
-    name: 'The Gym Group',
-    country_code: 'GB',
-    members: 945000,          // FY2025: 945K average, 923K year-end
-    locations: 260,           // FY2025: 260 gyms
-    revenue_eur: 287000000,   // FY2025: £244.9M ≈ €287M (+8% YoY)
-    website: 'https://www.thegymgroup.com',
-    year: 2026
+    name: 'FitX',
+    country_code: 'DE',
+    members: 990000,
+    locations: 112,
+    website: 'https://www.fitx.de',
+    year: 2025
   },
   {
     rank: 6,
-    name: 'SATS',
-    country_code: 'NO',
-    members: 757000,          // FY2025; members as of Q1 2026
-    locations: 275,
-    revenue_eur: 496000000,   // FY2025: NOK 5.51bn ≈ €496M (+9%)
-    website: 'https://www.sats.com',
-    year: 2026
+    name: 'The Gym Group',
+    country_code: 'GB',
+    members: 923000,
+    locations: 260,
+    revenue_eur: 287000000,   // FY2025: £244.9M ≈ €287M (+8% YoY)
+    website: 'https://www.thegymgroup.com',
+    year: 2025
   },
   {
     rank: 7,
-    name: 'Nordic Wellness',
-    country_code: 'SE',
-    members: 560000,          // >560K (FY2024)
-    locations: 412,           // first Nordic chain past 400 clubs
-    revenue_eur: 178000000,   // FY2024: SEK 2,019M ≈ €178M (record)
-    website: 'https://www.nordicwellness.se',
-    year: 2026
+    name: 'David Lloyd Leisure',
+    country_code: 'GB',
+    members: 822000,
+    locations: 137,
+    revenue_eur: 1100000000,  // 2025, EuropeActive press release of 15 April 2026
+    website: 'https://www.davidlloyd.co.uk',
+    year: 2025
+  },
+  {
+    rank: 8,
+    name: 'SATS',
+    country_code: 'NO',
+    members: 755000,
+    locations: 273,
+    revenue_eur: 496000000,   // FY2025: NOK 5.51bn ≈ €496M (+9%)
+    website: 'https://www.sats.com',
+    year: 2025
+  },
+  {
+    rank: 9,
+    name: 'LifeFit Group',
+    country_code: 'DE',
+    members: 735000,
+    locations: 214,
+    year: 2025
+  },
+  {
+    rank: 10,
+    name: 'All Inclusive Fitness',
+    country_code: 'DE',
+    members: 653000,
+    locations: 172,
+    website: 'https://www.all-inclusive-fitness.de',
+    year: 2025
   }
 ];
 

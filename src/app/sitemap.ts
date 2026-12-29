@@ -6,6 +6,7 @@ import { prisma } from '@/core/database/client'
 import { bioProfileUrl } from '@/lib/bio-url'
 import { programmePath } from '@/lib/programme_page'
 import { COUNTRIES, countryPath } from '@/data/fitness/country_page'
+import { RANKINGS, rankingPath } from '@/data/fitness/ranking_page'
 import { exercisePath, MUSCLES, musclePath } from '@/lib/exercise_page'
 import { publicProgrammes } from '@/services/workout/catalogue'
 import { publicExercises } from '@/services/workout/public_exercises'
@@ -15,6 +16,9 @@ const BASE_URL = 'https://massimino.fitness'
 
 // Regenerate once a day so new trainer profiles are picked up
 export const revalidate = 86400
+
+/** The day the Fitness Intelligence pages last changed */
+const FITNESS_PAGES_CHANGED = '2026-12-29'
 
 type StaticRoute = {
   path: string
@@ -29,8 +33,7 @@ const STATIC_ROUTES: StaticRoute[] = [
   { path: '/', priority: 1, changeFrequency: 'weekly' },
   { path: '/exercises', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/programs', priority: 0.9, changeFrequency: 'weekly' },
-  // "Last updated: June 2026" in src/data/fitness/europe_2024.ts
-  { path: '/fitness-intelligence', priority: 0.9, changeFrequency: 'monthly', lastModified: '2026-06-01' },
+  { path: '/fitness-intelligence', priority: 0.9, changeFrequency: 'monthly', lastModified: FITNESS_PAGES_CHANGED },
   { path: '/community', priority: 0.7, changeFrequency: 'daily' },
   { path: '/teams/discover', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/partnerships', priority: 0.7, changeFrequency: 'monthly' },
@@ -122,8 +125,9 @@ async function getExercises(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
-const COUNTRY_PAGES: MetadataRoute.Sitemap = COUNTRIES.map((country) => ({
-  url: `${BASE_URL}${countryPath(country)}`,
+const FITNESS_PAGES: MetadataRoute.Sitemap = [...RANKINGS.map((r) => rankingPath(r.layer.id)), ...COUNTRIES.map(countryPath)].map((path) => ({
+  url: `${BASE_URL}${path}`,
+  lastModified: FITNESS_PAGES_CHANGED,
   changeFrequency: 'yearly',
   priority: 0.8,
 }))
@@ -142,5 +146,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   })
 
   const [programmes, exercises, trainers] = await Promise.all([getProgrammes(), getExercises(), getTrainerProfiles()])
-  return [...staticEntries, ...COUNTRY_PAGES, ...programmes, ...exercises, ...trainers]
+  return [...staticEntries, ...FITNESS_PAGES, ...programmes, ...exercises, ...trainers]
 }

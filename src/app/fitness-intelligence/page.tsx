@@ -8,10 +8,11 @@ import { EUROPE_TOTALS } from '@/types/fitness_data';
 import { FitnessMapSection } from './components/fitness_map_section';
 import { JsonLd, organisationId } from '@/components/seo/json_ld';
 import { appUrl } from '@/lib/app-url';
-import { ATLAS_LAYERS } from '@/data/fitness/atlas_layers';
+import { ATLAS_LAYERS, ATLAS_UPDATED, dayInWords } from '@/data/fitness/atlas_layers';
 import { europeAnswers } from '@/data/fitness/country_page';
 import { Answers, answersData } from './components/answers';
 import { CountryLinks } from './components/country_links';
+import { RankingLinks } from './components/ranking_links';
 import { ScrollCue } from '@/components/ui/scroll_cue';
 import { SportAtlas } from './components/sport_atlas';
 import { SportStory } from './components/sport_story';
@@ -27,9 +28,11 @@ import {
   TikTokHashtagsTable,
   ActivityTable,
 } from './components/fitness_tables';
+import { EUROBAROMETER_2026 } from '@/data/fitness/sport_europe';
 import { EUROSTAT_ACTIVITY, EUROSTAT_ACTIVITY_META } from '@/data/fitness/eurostat_activity';
 import {
   EUROPE_GYM_CHAINS_2024,
+  GYM_CHAINS_SOURCE,
   EUROPE_SUPPLEMENTS_2024,
   EUROPE_INFLUENCERS_2024,
   HASHTAG_COMPARISON_2024,
@@ -48,8 +51,6 @@ export const metadata: Metadata = {
     description: 'Europe\'s fitness market and sport participation, employment and Olympic results, in interactive maps.',
     type: 'website',
     url: '/fitness-intelligence',
-    // Setting openGraph here replaces the layout's, so point back to the default card
-    images: ['/opengraph-image'],
   },
 };
 
@@ -147,6 +148,7 @@ export default function FitnessIntelligencePage() {
             name: 'Sport Europe atlas: fitness and sport in Europe by country',
             description:
               'Gym membership, market size and growth, weekly exercise, the WHO activity guideline, sport jobs and Paris 2024 medals for the countries of Europe, joined in one table. It can be downloaded as CSV or GeoJSON from the page.',
+            dateModified: ATLAS_UPDATED,
             inLanguage: 'en',
             isAccessibleForFree: true,
             keywords: ['gym penetration', 'fitness market', 'physical activity', 'sport participation', 'sport employment', 'Europe'],
@@ -155,6 +157,12 @@ export default function FitnessIntelligencePage() {
             temporalCoverage: '2014/2025',
             spatialCoverage: { '@type': 'Place', name: 'Europe' },
             variableMeasured: ATLAS_LAYERS.map((layer) => ({ '@type': 'PropertyValue', name: layer.label, description: layer.question, ...(layer.unit && { unitText: layer.unit }) })),
+            distribution: {
+              '@type': 'DataDownload',
+              name: 'The open figures: Eurobarometer, Eurostat and Paris 2024',
+              encodingFormat: 'text/csv',
+              contentUrl: `${url}/open-data.csv`,
+            },
             // Each source keeps its own licence
             isBasedOn: [...new Map(ATLAS_LAYERS.map((layer) => [layer.source.name, layer.source])).values()].map((source) => ({
               '@type': 'CreativeWork', name: source.name, url: source.url, creditText: source.licence,
@@ -242,6 +250,13 @@ export default function FitnessIntelligencePage() {
           <FitnessMapSection data={EUROPE_FITNESS_DATA_2024} totalMarketEur={EUROPE_TOTALS.total_market_eur} />
         </section>
 
+        <div className="mt-16">
+          <Answers title="Quick answers" answers={answers} />
+          <p className="mt-4 text-xs text-gray-500">
+            Figures last updated on {dayInWords(EUROBAROMETER_2026.readOn)}. The sources are at the end of this page.
+          </p>
+        </div>
+
         {/* ════════ The data decathlon: ten small games over the figures of this page ════════ */}
         <section id="decathlon" className="mt-16 scroll-mt-20" aria-labelledby="decathlon-title">
           <h2 id="decathlon-title" className="font-display text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">
@@ -260,7 +275,7 @@ export default function FitnessIntelligencePage() {
             Sport in Europe: who plays, who works, who wins
           </h2>
           <p className="mt-2 mb-6 max-w-3xl text-sm text-gray-600 sm:text-base">
-            Gym membership is one part of the picture. Fewer than four in ten Europeans exercise every week, the sport workforce is
+            Gym membership is one part of the picture. In 2022, fewer than four in ten Europeans exercised every week. The sport workforce is
             young and growing, and medals do not follow population.
           </p>
           <SportStory />
@@ -277,11 +292,8 @@ export default function FitnessIntelligencePage() {
           </p>
           <SportAtlas />
           <CountryLinks title="Country by country" />
+          <RankingLinks title="Figure by figure, every country ranked" />
         </section>
-
-        <div className="mt-16">
-          <Answers title="Quick answers" answers={answers} />
-        </div>
 
         {/* ════════ Rankings, two per row on desktop ════════ */}
         <h2 className="mt-16 mb-6 font-display text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">Rankings</h2>
@@ -296,8 +308,8 @@ export default function FitnessIntelligencePage() {
           subtitle="Gym penetration rates by country. Sweden leads at 21.6%"
           caption={
             <>
-              {allByPenetration.length} countries · EU average: {EUROPE_TOTALS.average_penetration}% · US comparison: 23.7%.
-              National leaders (Sweden, Norway, Netherlands) far exceed the EU average, which is held down by
+              {allByPenetration.length} countries · European average: {EUROPE_TOTALS.average_penetration}% · US comparison: 23.7%.
+              National leaders (Sweden, Norway, Denmark) far exceed the average, which is held down by
               Eastern and Southern markets.
             </>
           }
@@ -368,37 +380,19 @@ export default function FitnessIntelligencePage() {
 
         {/* Top Operators */}
         <div className="min-w-0 rounded-card bg-white p-4 shadow-soft sm:p-6 animate-fade-in-up lg:col-span-2">
-          <h3 className="mb-4 text-base font-semibold text-brand-primary sm:text-lg">Top European Operators (2026)</h3>
+          <h3 className="mb-4 text-base font-semibold text-brand-primary sm:text-lg">Top European Operators by Members (end of 2025)</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            {[
-              {
-                rank: 1,
-                name: 'Basic-Fit',
-                href: 'https://www.basic-fit.com',
-                stat: '4.82M members · 1,660 clubs',
-                note: '+17% revenue FY25 (€1.42B)',
-                ring: 'bg-brand-primary',
-                tint: 'bg-brand-primary/5',
-              },
-              {
-                rank: 2,
-                name: 'PureGym',
-                href: 'https://www.puregym.com',
-                stat: '2.3M members · 714 sites',
-                note: '+23% revenue FY25 (€868M)',
-                ring: 'bg-gray-600',
-                tint: 'bg-gray-50',
-              },
-              {
-                rank: 3,
-                name: 'RSG Group',
-                href: 'https://rsggroup.com/en/',
-                stat: '4.5M+ members · 900+ sites',
-                note: "McFit, Gold's Gym, John Reed",
-                ring: 'bg-amber-600',
-                tint: 'bg-amber-50',
-              },
-            ].map((op) => (
+            {EUROPE_GYM_CHAINS_2024.slice(0, 3).map((chain, i) => ({
+              rank: chain.rank,
+              name: chain.name,
+              href: chain.website,
+              stat: `${(chain.members / 1e6).toFixed(1)}M members · ${chain.locations.toLocaleString('en-GB')} clubs`,
+              ...[
+                { note: '+17% revenue FY25 (€1.42B)', ring: 'bg-brand-primary', tint: 'bg-brand-primary/5' },
+                { note: '€750M revenue in 2025', ring: 'bg-gray-600', tint: 'bg-gray-50' },
+                { note: "McFit, Gold's Gym, John Reed", ring: 'bg-amber-600', tint: 'bg-amber-50' },
+              ][i]!,
+            })).map((op) => (
               <div
                 key={op.name}
                 className={`flex items-center gap-4 rounded-xl p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${op.tint}`}
@@ -417,7 +411,11 @@ export default function FitnessIntelligencePage() {
             ))}
           </div>
           <p className="mt-4 text-xs text-gray-500">
-            By revenue, David Lloyd (~€995M FY24) and Benefit Systems (~€1.0B FY25) rank just behind Basic-Fit.
+            Members and clubs in Europe. By revenue, David Lloyd Leisure (€1.1B) comes second, behind Basic-Fit. Source:{' '}
+            <a href={GYM_CHAINS_SOURCE.url} target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">
+              {GYM_CHAINS_SOURCE.name}
+            </a>
+            .
           </p>
         </div>
 
@@ -427,11 +425,11 @@ export default function FitnessIntelligencePage() {
           iconBg="bg-orange-100"
           iconColor="text-orange-600"
           title="Top European Gym Chains"
-          subtitle="Membership, locations, and revenue data (FY2025)"
+          subtitle="Members and clubs in Europe at the end of 2025, and revenue where published"
           caption={
             <>
               {EUROPE_GYM_CHAINS_2024.length} chains · Combined members: {formatNumber(totalChainMembers)} · Basic-Fit
-              FY2025: +564K members, +17% revenue
+              FY2025: +17% revenue
             </>
           }
         >
@@ -732,6 +730,7 @@ export default function FitnessIntelligencePage() {
                 <li>National bodies: ukactive, DSSV (Germany), AGAP (Portugal), swiss active</li>
                 <li>Company filings: Basic-Fit, PureGym, The Gym Group, SATS, Benefit Systems FY2025</li>
                 <li><a href="https://europa.eu/eurobarometer/surveys/detail/2668" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Special Eurobarometer 525</a> - Sport and physical activity (2022)</li>
+                <li><a href={EUROBAROMETER_2026.url} target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">{EUROBAROMETER_2026.label}</a> - EU totals of the newest survey</li>
                 <li><a href="https://ec.europa.eu/eurostat/databrowser/view/sprt_emp_sex/default/table?lang=en" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Eurostat sprt_emp_sex, sprt_emp_age</a> - Employment in sport (2025)</li>
                 <li><a href="https://data.education.gouv.fr/explore/assets/paris-2024-results-medals-oly-eng/" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">Paris 2024 medal results</a> - data.education.gouv.fr; population from Eurostat tps00001</li>
                 <li><a href="https://data.europa.eu/en/publications/datastories/sport-europe-who-plays-who-works-who-wins" target="_blank" rel="noopener noreferrer" className="text-brand-primary underline underline-offset-2 hover:no-underline">data.europa.eu data story</a> - Sport in Europe (27 October 2026)</li>
@@ -747,6 +746,13 @@ export default function FitnessIntelligencePage() {
               </ul>
             </div>
           </div>
+          <p className="mt-4">
+            <a href="/fitness-intelligence/open-data.csv" className="inline-flex min-h-11 items-center text-brand-primary underline underline-offset-2 hover:no-underline">
+              Open data file (CSV)
+            </a>{' '}
+            - every figure from Eurobarometer, Eurostat and Paris 2024 by country, each with its source and licence. The gym market
+            figures are quoted from published reports, so they are not in this file.
+          </p>
           <p className="mt-4 text-xs text-gray-500">
             Europe-wide totals as of FY2025 (EuropeActive/Deloitte 2026 report). Per-country figures blend FY2024 and
             FY2025 national-body data; some smaller markets are estimates. Social figures observed June 2026 and change

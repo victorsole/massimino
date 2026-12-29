@@ -44,19 +44,14 @@ export const metadata: Metadata = {
     template: '%s | Massimino',
   },
   description: siteDescription,
-  // Defaults for link previews; the image comes from src/app/opengraph-image.tsx
+  // Link previews: no title or description here, so that each page shows its own. The image comes
+  // from src/app/opengraph-image.tsx
   openGraph: {
     type: 'website',
     siteName: 'Massimino',
     locale: 'en_US',
-    title: 'Massimino - Safe Workouts for Everyone',
-    description: siteDescription,
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Massimino - Safe Workouts for Everyone',
-    description: siteDescription,
-  },
+  twitter: { card: 'summary_large_image' },
   manifest: '/manifest.json',
   // Lets AdSense verify the site without the ad script, which waits for consent
   other: { 'google-adsense-account': ADSENSE_CLIENT_ID },

@@ -7,7 +7,7 @@
 
 import { EUROPE_FITNESS_DATA_2024 } from './europe_2024';
 import { EUROSTAT_ACTIVITY, EUROSTAT_ACTIVITY_META } from './eurostat_activity';
-import { SPORT_EUROPE, SPORT_EUROPE_META } from './sport_europe';
+import { EUROBAROMETER_2026, SPORT_EUROPE, SPORT_EUROPE_META } from './sport_europe';
 import { EUROPE_TOTALS } from '@/types/fitness_data';
 
 export type ThemeId = 'market' | 'participation' | 'health' | 'workforce' | 'olympics';
@@ -34,6 +34,10 @@ export interface AtlasSource {
   url: string;
   year: string;
   licence: string;
+  /** Free to copy with its source named. The market report is quoted, not open. */
+  open: boolean;
+  /** The day the figures were read from the source */
+  readOn: string;
 }
 
 const SRC = {
@@ -42,32 +46,48 @@ const SRC = {
     url: 'https://www.europeactive.eu/',
     year: 'FY2024 to FY2025',
     licence: 'Figures quoted from published reports',
+    open: false,
+    readOn: '2026-06-21',
   },
   eb525: {
     name: 'Special Eurobarometer 525: Sport and physical activity',
     url: SPORT_EUROPE_META.participation.url,
     year: '2022 fieldwork',
     licence: '© European Union, reuse authorised (Decision 2011/833/EU)',
+    open: true,
+    readOn: '2026-11-18',
   },
   ehis: {
     name: `Eurostat ${EUROSTAT_ACTIVITY_META.dataset_code} (EHIS)`,
     url: EUROSTAT_ACTIVITY_META.public_url,
     year: '2019 wave (UK 2014)',
     licence: 'Eurostat, CC BY 4.0',
+    open: true,
+    readOn: EUROSTAT_ACTIVITY_META.retrieved,
   },
   employment: {
     name: 'Eurostat sprt_emp_sex and sprt_emp_age',
     url: SPORT_EUROPE_META.employment.url,
     year: '2025',
     licence: 'Eurostat, CC BY 4.0',
+    open: true,
+    readOn: '2026-11-18',
   },
   olympics: {
     name: 'Paris 2024 medal results (data.education.gouv.fr) and Eurostat tps00001 population',
     url: SPORT_EUROPE_META.olympics.url,
     year: '2024',
     licence: 'Licence Ouverte / Eurostat CC BY 4.0',
+    open: true,
+    readOn: '2026-11-18',
   },
 } satisfies Record<string, AtlasSource>;
+
+/** The day the newest of the figures was read */
+export const ATLAS_UPDATED = Object.values(SRC).map((source) => source.readOn).sort().at(-1)!;
+
+/** "18 November 2026" */
+export const dayInWords = (iso: string): string => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** One row of the joined attribute table */
 export interface AtlasRecord {
@@ -92,6 +112,8 @@ export interface AtlasLayer {
   note?: string;
   source: AtlasSource;
 }
+
+const NEWER_SURVEY = `The figures by country are from 2022. In the 2026 survey, ${EUROBAROMETER_2026.several_times_a_week_pct}% of adults in the EU exercise or play sport several times a week, ${EUROBAROMETER_2026.almost_daily_pct}% almost daily, and ${EUROBAROMETER_2026.never_pct}% never.`;
 
 export const ATLAS_LAYERS: AtlasLayer[] = [
   // Gym market
@@ -122,12 +144,14 @@ export const ATLAS_LAYERS: AtlasLayer[] = [
     id: 'regular_sport', theme: 'participation', label: 'Exercise at least weekly', unit: '%', kind: 'rate', decimals: 1,
     question: 'What share of adults exercise or play sport at least once a week?',
     reference: { label: 'EU27', value: SPORT_EUROPE_META.participation.eu27_regular_pct },
+    note: NEWER_SURVEY,
     source: SRC.eb525,
   },
   {
     id: 'never', theme: 'participation', label: 'Never exercise', unit: '%', kind: 'rate', decimals: 1,
     question: 'What share of adults never exercise or play sport?',
     reference: { label: 'EU27', value: SPORT_EUROPE_META.participation.eu27_never_pct },
+    note: NEWER_SURVEY,
     source: SRC.eb525,
   },
   {

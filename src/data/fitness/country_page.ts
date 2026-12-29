@@ -4,7 +4,7 @@
 // figures in plain sentences. Nothing is created here: every value comes from the atlas records.
 
 import { ATLAS_RECORDS, LAYER_BY_ID, formatLayerValue, type AtlasLayer, type AtlasRecord } from './atlas_layers';
-import { SPORT_EUROPE, SPORT_EUROPE_META } from './sport_europe';
+import { EUROBAROMETER_2026, SPORT_EUROPE, SPORT_EUROPE_META } from './sport_europe';
 import { EUROPE_TOTALS } from '@/types/fitness_data';
 
 /** Fewer figures than this do not make a page. */
@@ -44,6 +44,24 @@ const reference = (id: string): string => {
 };
 const euros = (millions: number): string =>
   millions >= 1000 ? `€${(millions / 1000).toLocaleString('en-GB', { maximumFractionDigits: 1 })} billion` : `€${millions.toLocaleString('en-GB')} million`;
+
+/** A figure as it reads inside a sentence: "12.36 million people", "15 points" */
+export function inWords(layer: AtlasLayer, value: number): string {
+  if (layer.id === 'medals') return `${value} ${value === 1 ? 'medal' : 'medals'}`;
+  if (layer.id === 'medals_per_million') return `${formatLayerValue(layer, value)} medals per million people`;
+  switch (layer.unit) {
+    case 'M':
+      return `${people(value)} people`;
+    case 'k':
+      return `${Math.round(value * 1000).toLocaleString('en-GB')} people`;
+    case '€M':
+      return euros(value);
+    case 'pts':
+      return `${value.toLocaleString('en-GB')} points`;
+    default:
+      return formatLayerValue(layer, value);
+  }
+}
 
 export interface Answer {
   question: string;
@@ -118,7 +136,7 @@ export function europeAnswers(): Answer[] {
     },
     {
       question: 'How many Europeans exercise every week?',
-      answer: `${reference('regular_sport')} of adults in the EU exercise or play sport at least once a week, and ${reference('never')} never do. ${weekly.highest[0]} has the highest share (${weekly.highest[1]}) and ${inSentence(weekly.lowest[0])} the lowest (${weekly.lowest[1]}). (Special Eurobarometer 525, 2022.)`,
+      answer: `In 2026, ${EUROBAROMETER_2026.several_times_a_week_pct}% of adults in the EU exercise or play sport several times a week and ${EUROBAROMETER_2026.almost_daily_pct}% almost daily, while ${EUROBAROMETER_2026.never_pct}% never do. By country, the figures here are from 2022: ${weekly.highest[0]} had the highest share of adults exercising every week (${weekly.highest[1]}) and ${inSentence(weekly.lowest[0])} the lowest (${weekly.lowest[1]}). (Special Eurobarometers 574 and 525.)`,
     },
     {
       question: 'How many people work in sport in the EU?',

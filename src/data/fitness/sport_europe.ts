@@ -57,6 +57,19 @@ export interface SportCountry {
   };
 }
 
+/**
+ * The survey after Eurobarometer 525. Only its published EU totals are here; the figures by country
+ * on this site are still those of 2022. The same question: 32% + 6% was the 38% of 2022.
+ */
+export const EUROBAROMETER_2026 = {
+  label: 'Special Eurobarometer 574 (fieldwork April to May 2026)',
+  url: 'https://europa.eu/eurobarometer/surveys/detail/3685',
+  several_times_a_week_pct: 38,
+  almost_daily_pct: 9,
+  never_pct: 39,
+  readOn: '2026-12-29',
+} as const;
+
 export const SPORT_EUROPE_META = {
   story_url: 'https://data.europa.eu/en/publications/datastories/sport-europe-who-plays-who-works-who-wins',
   story_date: '27 October 2026',

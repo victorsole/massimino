@@ -5,10 +5,12 @@ import { ArrowLeft } from 'lucide-react';
 import { JsonLd, organisationId } from '@/components/seo/json_ld';
 import { ATLAS_LAYERS, ATLAS_THEMES, formatLayerValue } from '@/data/fitness/atlas_layers';
 import { COUNTRIES, countryAnswers, countryOf, countryPath, countrySlug, inSentence, ordinal, rank } from '@/data/fitness/country_page';
+import { rankingPath } from '@/data/fitness/ranking_page';
 import { appUrl } from '@/lib/app-url';
 import { shortText } from '@/lib/programme_page';
 import { Answers, answersData } from '../components/answers';
 import { CountryLinks } from '../components/country_links';
+import { SourceList } from '../components/source_list';
 
 type Props = { params: Promise<{ country: string }> };
 
@@ -17,10 +19,11 @@ export const generateStaticParams = () => COUNTRIES.map((c) => ({ country: count
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const country = countryOf((await params).country);
   if (!country) return { title: 'Page not found', robots: { index: false } };
-  const title = `Fitness in ${inSentence(country.name)}: Gym and Sport Statistics`;
+  // A long name leaves less room in the results: 60 characters or so are shown
+  const title = `Fitness in ${inSentence(country.name)}: ${country.name.length > 20 ? 'Statistics' : 'Gym and Sport Statistics'}`;
   const description = shortText(countryAnswers(country)[0]!.answer.replace(/ \([^)]*\)$/, '') + ' See the fitness market, weekly exercise, sport jobs and medals too.', 160);
   const url = countryPath(country);
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'article', images: ['/opengraph-image'] } };
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'article' } };
 }
 
 export default async function CountryPage({ params }: Props) {
@@ -30,7 +33,6 @@ export default async function CountryPage({ params }: Props) {
   const answers = countryAnswers(country);
   const url = `${appUrl()}${countryPath(country)}`;
   const layers = ATLAS_LAYERS.filter((layer) => country.values[layer.id] !== undefined);
-  const sources = [...new Map(layers.map((layer) => [layer.source.name, layer.source])).values()];
 
   return (
     <div className="mx-auto max-w-[1000px] px-4 py-6 sm:px-6">
@@ -88,7 +90,9 @@ export default async function CountryPage({ params }: Props) {
                   return (
                     <tr key={layer.id} className="border-t">
                       <th scope="row" className="p-3 text-left font-normal">
-                        {layer.label}
+                        <Link href={rankingPath(layer.id)} prefetch={false} className="underline decoration-dotted underline-offset-4 hover:decoration-solid">
+                          {layer.label}
+                        </Link>
                         {compare && <span className="block text-xs text-muted-foreground sm:hidden">{compare}</span>}
                       </th>
                       <td className="p-3 text-right font-semibold tabular-nums">{formatLayerValue(layer, country.values[layer.id]!)}</td>
@@ -102,20 +106,9 @@ export default async function CountryPage({ params }: Props) {
           })}
         </table>
       </div>
-      <div className="mt-4 space-y-1 text-xs text-muted-foreground">
-        {[...new Set(layers.flatMap((layer) => layer.note ?? []))].map((note) => <p key={note}>{note}</p>)}
+      <SourceList layers={layers}>
         <p>Place 1 is the highest figure among the countries that have one.</p>
-        <p>
-          Sources:{' '}
-          {sources.map((source, i) => (
-            <span key={source.name}>
-              {i > 0 && '; '}
-              <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{source.name}</a> ({source.year})
-            </span>
-          ))}
-          .
-        </p>
-      </div>
+      </SourceList>
 
       <Link
         href="/fitness-intelligence#atlas"
