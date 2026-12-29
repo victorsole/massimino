@@ -129,12 +129,13 @@ class PrismaExerciseRepository implements ExerciseRepository {
   }
 
   async update(id: string, data: any): Promise<ExerciseDTO> {
+    const before = await prisma.exercises.findUnique({ where: { id }, select: { name: true } })
     const updated = await prisma.exercises.update({
       where: { id },
-      data,
+      data: { ...data, updatedAt: new Date() },
     })
-    // If name changed and slug not provided, backfill slug
-    if (data.name && !data.slug) {
+    // A new name gives a new slug. The same name keeps it: it is the address of the public page
+    if (data.name && !data.slug && data.name !== before?.name) {
       try {
         const slug = this.slugify(data.name)
         await prisma.exercises.update({ where: { id }, data: { slug } })
@@ -145,16 +146,16 @@ class PrismaExerciseRepository implements ExerciseRepository {
   }
 
   async softDelete(id: string): Promise<void> {
-    await prisma.exercises.update({ where: { id }, data: { isActive: false } })
+    await prisma.exercises.update({ where: { id }, data: { isActive: false, updatedAt: new Date() } })
   }
 
   async bulkUpdate(ids: string[], data: any): Promise<number> {
-    const res = await prisma.exercises.updateMany({ where: { id: { in: ids } }, data })
+    const res = await prisma.exercises.updateMany({ where: { id: { in: ids } }, data: { ...data, updatedAt: new Date() } })
     return res.count
   }
 
   async bulkSoftDelete(ids: string[]): Promise<number> {
-    const res = await prisma.exercises.updateMany({ where: { id: { in: ids } }, data: { isActive: false } })
+    const res = await prisma.exercises.updateMany({ where: { id: { in: ids } }, data: { isActive: false, updatedAt: new Date() } })
     return res.count
   }
 }

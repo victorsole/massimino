@@ -11,6 +11,7 @@ import { getFirestoreUserByEmail } from '@/core/integrations/firebase'
 import { prisma } from '@/core/database'
 import crypto from 'crypto'
 import { RESERVED_USERNAMES } from '@/lib/reserved_usernames'
+import { watchProfile } from '@/services/search/page_news'
 
 // Points system constants
 const INVITATION_POINTS = {
@@ -149,6 +150,7 @@ export async function updateUserAction(formData: FormData) {
   if (!Number.isNaN(warningCount as any) && warningCount != null) data.warningCount = warningCount
 
   const repo = getUserRepository()
+  const tell = await watchProfile(id)
   const updated = await repo.updateUser(id, data)
 
   // Optional: update public username if provided
@@ -162,6 +164,9 @@ export async function updateUserAction(formData: FormData) {
       }
     }
   }
+
+  // Reputation or warnings are not public news
+  tell({ onlyIfListed: true })
 
   // Optionally mirror to Firestore if configured
   try {
@@ -220,7 +225,9 @@ export async function syncUserFromFirestoreAction(formData: FormData) {
   }
 
   if (Object.keys(updates).length > 0) {
+    const tell = await watchProfile(id)
     const updated = await repo.updateUser(id, updates)
+    tell()
     try {
       await publishUserSummary(updated)
     } catch {}

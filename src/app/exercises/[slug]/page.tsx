@@ -19,7 +19,9 @@ export const generateStaticParams = () => [];
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const exercise = await publicExercise((await params).slug);
   if (!exercise) return { title: 'Exercise not found', robots: { index: false } };
-  const title = `${exercise.name}: How to Do It${exercise.name.length <= 20 ? ' and Muscles Worked' : ''}`;
+  // With the brand behind it, a title over 70 characters is cut off in the results
+  const { length } = exercise.name;
+  const title = `${exercise.name}${length <= 44 ? ': How to Do It' : ''}${length <= 20 ? ' and Muscles Worked' : ''}`;
   const description = shortText(`${exercise.name} step by step. Works the ${inWords(exercise.muscles)}. ${exercise.level} level, ${inWords(exercise.equipment.map(equipmentName))}.`);
   const url = exercisePath(exercise.slug);
   const image = exerciseImageUrl(exercise.image);

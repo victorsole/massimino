@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { getExerciseRepository } from '@/services/repository/exercises'
 import { publishExercise, deleteExerciseDoc, getFirestoreExercise } from '@/core/integrations/firebase'
 import { prisma } from '@/core/database'
+import { watchExercises } from '@/services/search/page_news'
 
 export async function createExerciseAction(formData: FormData) {
   const session = await getServerSession(authOptions)
@@ -68,6 +69,9 @@ export async function createExerciseAction(formData: FormData) {
   revalidatePath('/admin/exercises')
 }
 
+// Browsers send Windows line breaks: without this an unchanged text looks changed
+const unixLines = (text: string) => text.replace(/\r\n/g, '\n')
+
 export async function updateExerciseAction(formData: FormData) {
   const session = await getServerSession(authOptions)
   if (!session?.user || session.user.role !== 'ADMIN') throw new Error('Unauthorized')
@@ -78,7 +82,9 @@ export async function updateExerciseAction(formData: FormData) {
   const mapFields = ['name','category','difficulty','instructions','safetyNotes','imageUrl','videoUrl'] as const
   mapFields.forEach((f) => {
     const v = formData.get(f)
-    if (v !== null) data[f] = String(v)
+    if (v === null) return
+    const text = unixLines(String(v))
+    data[f] = text || (f === 'name' || f === 'category' || f === 'difficulty' ? text : null)
   })
   const mg = formData.get('muscleGroups') as string | null
   if (mg != null) data.muscleGroups = mg.split(',').map(s=>s.trim()).filter(Boolean)
@@ -99,7 +105,9 @@ export async function updateExerciseAction(formData: FormData) {
   const curatedRaw = formData.get('curated')
   if (curatedRaw != null) data.curated = curatedRaw === 'on' || curatedRaw === 'true'
 
+  const tell = await watchExercises([id])
   const updated = await repo.update(id, data)
+  await tell()
   try { await publishExercise(updated) } catch {}
   revalidatePath('/admin/exercises')
 }
@@ -110,7 +118,9 @@ export async function deleteExerciseAction(formData: FormData) {
   const repo = getExerciseRepository()
   const id = String(formData.get('id') || '')
   if (!id) throw new Error('Missing id')
+  const tell = await watchExercises([id])
   await repo.softDelete(id)
+  await tell()
   try { await deleteExerciseDoc(id) } catch {}
   revalidatePath('/admin/exercises')
 }
@@ -130,7 +140,9 @@ export async function syncExerciseFromFirestoreAction(formData: FormData) {
   if (Array.isArray(fsDoc.muscleGroups)) updates.muscleGroups = fsDoc.muscleGroups
   if (Array.isArray(fsDoc.equipment)) updates.equipment = fsDoc.equipment
   if (typeof fsDoc.isActive === 'boolean') updates.isActive = fsDoc.isActive
+  const tell = await watchExercises([id])
   const updated = await repo.update(id, updates)
+  await tell()
   try { await publishExercise(updated) } catch {}
   revalidatePath('/admin/exercises')
 }
@@ -143,6 +155,8 @@ export async function bulkUpdateExercisesAction(formData: FormData) {
   const ids = formData.getAll('ids') as string[]
   const action = String(formData.get('bulkAction') || '')
   if (!ids.length || !action) return
+
+  const tell = await watchExercises(ids)
 
   if (action === 'deactivate') {
     await repo.bulkSoftDelete(ids)
@@ -170,6 +184,7 @@ export async function bulkUpdateExercisesAction(formData: FormData) {
       }
     }
   }
+  await tell()
 
   revalidatePath('/admin/exercises')
 }
@@ -221,12 +236,13 @@ export async function syncAllExercisesToFirestoreAction() {
 export async function importExercisesCsvAction(formData: FormData) {
   const session = await getServerSession(authOptions)
   if (!session?.user || session.user.role !== 'ADMIN') throw new Error('Unauthorized')
-  // const repo = getExerciseRepository() // not needed here; we use prisma directly
+  const repo = getExerciseRepository()
 
   // Prefer uploaded file over pasted text
   const file = formData.get('csvFile') as unknown as File | null
   let csvText = (formData.get('csvText') as string | null) || ''
-  if (file) {
+  // An empty file field still arrives as a file, and would win over the pasted text
+  if (file?.size) {
     const anyFile = file as any
     const hasArrayBuffer = anyFile && typeof anyFile.arrayBuffer === 'function'
     const buf = hasArrayBuffer ? Buffer.from(await anyFile.arrayBuffer()) : Buffer.from('')
@@ -237,7 +253,7 @@ export async function importExercisesCsvAction(formData: FormData) {
   }
 
   const { parse } = await import('csv-parse/sync')
-  const rows = parse(csvText, { columns: true, skip_empty_lines: true }) as any[]
+  const rows = parse(unixLines(csvText), { columns: true, skip_empty_lines: true }) as any[]
 
   const normalizeDifficulty = (d: string) => {
     const n = (d || '').trim().toUpperCase()
@@ -247,6 +263,11 @@ export async function importExercisesCsvAction(formData: FormData) {
     .split(',')
     .map(x => x.trim())
     .filter(Boolean)
+
+  const names = rows.map((row) => (row.name || row.Exercise || '').trim()).filter(Boolean)
+  const known = await prisma.exercises.findMany({ where: { name: { in: names } }, select: { id: true, name: true } })
+  const idOf = new Map(known.map(({ id, name }) => [name, id]))
+  const tell = await watchExercises([...idOf.values()])
 
   let imported = 0, updated = 0, failed = 0
   for (const row of rows) {
@@ -276,13 +297,17 @@ export async function importExercisesCsvAction(formData: FormData) {
       const safetyNotes = (row.safetyNotes || row['Posture'] || '').trim() || null
 
       const data: any = { name, category, muscleGroups, equipment, instructions, videoUrl, imageUrl, difficulty, safetyNotes, isActive: true }
-      const upserted = await prisma.exercises.upsert({
-        where: { name },
-        create: data,
-        update: data,
-      })
-      if (upserted.createdAt.getTime() === upserted.updatedAt.getTime()) imported++
-      else updated++
+      // For an exercise we already have, what the file leaves out stays as it is
+      const given = Object.fromEntries(Object.entries({
+        ...data,
+        category: row.category || row['Primary Exercise Classification'] ? category : null,
+        difficulty: row.difficulty || row['Difficulty Level'] ? difficulty : null,
+      }).filter(([, value]) => value !== null && !(Array.isArray(value) && !value.length)))
+      const id = idOf.get(name)
+      const upserted = id ? await repo.update(id, given) : await repo.create(data)
+      idOf.set(name, upserted.id)
+      if (id) updated++
+      else imported++
 
       try {
         await publishExercise({
@@ -301,9 +326,11 @@ export async function importExercisesCsvAction(formData: FormData) {
           lastUsed: upserted.lastUsed,
         })
       } catch {}
-    } catch {
+    } catch (error) {
+      console.error('Exercise import: row skipped', error)
       failed++
     }
   }
+  await tell()
   revalidatePath('/admin/exercises')
 }

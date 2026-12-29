@@ -11,6 +11,7 @@ import crypto from 'crypto'
 import { listBlocked } from '@/services/safety/blocks'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/core/database'
+import { watchProfile } from '@/services/search/page_news'
 
 export const DELETION_GRACE_DAYS = 30
 const DELETION_PREFIX = 'account-deletion:'
@@ -83,6 +84,7 @@ export async function exportAccountData(userId: string) {
 export async function requestAccountDeletion(userId: string): Promise<Date> {
   const eraseAt = new Date(Date.now() + DELETION_GRACE_DAYS * 24 * 60 * 60 * 1000)
   const identifier = `${DELETION_PREFIX}${userId}`
+  const tell = await watchProfile(userId)
   await prisma.$transaction([
     prisma.verificationtokens.deleteMany({ where: { identifier } }),
     prisma.verificationtokens.create({
@@ -97,6 +99,7 @@ export async function requestAccountDeletion(userId: string): Promise<Date> {
     prisma.sessions.deleteMany({ where: { userId } }),
     prisma.api_keys.deleteMany({ where: { userId } }),
   ])
+  tell()
   return eraseAt
 }
 

@@ -10,6 +10,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/core/auth/config'
 import { prisma } from '@/core/database/client'
 import { bioProfileUrl } from '@/lib/bio-url'
+import { watchProfile } from '@/services/search/page_news'
 
 // ===== INLINE VALIDATION =====
 
@@ -199,10 +200,12 @@ export async function POST(request: NextRequest) {
     // 8. Claim username
     const normalizedUsername = username.toLowerCase()
 
+    const tell = await watchProfile(user.id)
     await prisma.users.update({
       where: { id: user.id },
       data: { massiminoUsername: normalizedUsername }
     })
+    tell()
 
     // 9. Success
     return NextResponse.json({

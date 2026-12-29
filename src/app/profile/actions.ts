@@ -15,6 +15,7 @@ import { logModerationAction } from '@/services/moderation/loggers'
 import { ModerationAction } from '@prisma/client'
 import { appUrl } from '@/lib/app-url'
 import { RESERVED_USERNAMES } from '@/lib/reserved_usernames'
+import { watchProfile } from '@/services/search/page_news'
 
 function isSignedIn(session: any) {
   return Boolean(session?.user?.id)
@@ -130,6 +131,7 @@ export async function updateProfileBasicsAction(formData: FormData): Promise<voi
     const nickname = String(formData.get('nickname') || '').trim()
     const bio = String(formData.get('bio') || '').trim()
 
+    const tell = await watchProfile(userId)
     // Always update basic fields first
     await prisma.users.update({
       where: { id: userId },
@@ -163,6 +165,7 @@ export async function updateProfileBasicsAction(formData: FormData): Promise<voi
         console.warn('Skipping default username set (taken/invalid):', fullNameCandidate)
       }
     }
+    tell()
     revalidatePath('/profile')
   } catch (e) {
     console.error('updateProfileBasicsAction error', e)
@@ -208,7 +211,9 @@ export async function uploadAvatarAction(formData: FormData): Promise<ActionResu
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: 'Please choose a photo.' }
   try {
     const image = await storePublicUpload(`avatars/${session.user.id}`, file)
+    const tell = await watchProfile(session.user.id)
     await prisma.users.update({ where: { id: session.user.id }, data: { image }, select: { id: true } })
+    tell()
     revalidatePath('/profile')
     return { ok: true, message: 'Photo updated.' }
   } catch (e) {
@@ -298,6 +303,7 @@ export async function updateSocialMediaAction(formData: FormData): Promise<void>
       linkedinUrl
     })
 
+    const tell = await watchProfile(userId)
     // Update user with social media data (saves all valid URLs)
     await prisma.users.update({
       where: { id: userId },
@@ -311,6 +317,7 @@ export async function updateSocialMediaAction(formData: FormData): Promise<void>
         showSocialMedia
       }
     })
+    tell()
 
     revalidatePath('/profile')
   } catch (e) {
@@ -386,6 +393,7 @@ export async function updateLocationAction(formData: FormData): Promise<void> {
       return
     }
 
+    const tell = await watchProfile(userId)
     // Update user with location data
     await prisma.users.update({
       where: { id: userId },
@@ -398,6 +406,7 @@ export async function updateLocationAction(formData: FormData): Promise<void> {
         enableDiscovery
       }
     })
+    tell()
 
     revalidatePath('/profile')
   } catch (e) {

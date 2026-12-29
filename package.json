@@ -23,7 +23,6 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "indexnow": "node scripts/indexnow.mjs --run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "safety:check": "npm run type-check && npm run test",

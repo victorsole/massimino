@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import { ThemeChoice } from '@/components/ui/theme_choice';
 import { openCookieSettings } from '@/components/ui/cookie_consent';
+import { SOCIAL_PAGES } from '@/lib/social_pages';
 
 export default function Footer() {
   const pathname = usePathname();
@@ -101,6 +102,20 @@ export default function Footer() {
               <p className="text-sm text-gray-500">
                 Massimino is a product of Beresol BV. Copyright of Beresol BV
               </p>
+              <ul className="mt-2 flex flex-wrap gap-x-6" aria-label="Beresol on social media">
+                {SOCIAL_PAGES.map(({ name, url }) => (
+                  <li key={name}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center text-gray-600 hover:text-brand-primary transition-colors"
+                    >
+                      {name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {/* Quick Links */}

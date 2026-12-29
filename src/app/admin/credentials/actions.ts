@@ -7,6 +7,7 @@ import { requireAdmin } from '@/lib/auth/require_admin'
 import { sendEmail } from '@/services/email/email_service'
 import { parseCredentials } from '@/services/trainer/credentials'
 import { appUrl } from '@/lib/app-url'
+import { watchProfile } from '@/services/search/page_news'
 
 /**
  * Decide on the latest certificate of a person. Approving gives the verified badge, and makes
@@ -33,6 +34,7 @@ export async function reviewCredentialAction(formData: FormData): Promise<void> 
     verificationNotes: notes || null,
   })
 
+  const tell = approved ? await watchProfile(userId) : null
   await prisma.$transaction([
     prisma.users.update({
       where: { id: userId },
@@ -52,6 +54,7 @@ export async function reviewCredentialAction(formData: FormData): Promise<void> 
         ]
       : []),
   ])
+  tell?.()
 
   const site = appUrl()
   const sent = await sendEmail({

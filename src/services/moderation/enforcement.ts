@@ -5,6 +5,7 @@
 
 import { prisma } from '@/lib/database/client';
 import { logModerationAction } from './loggers';
+import { watchProfile } from '@/services/search/page_news';
 import type {
   ModerationResult,
   EnforcementConfig,
@@ -326,6 +327,8 @@ async function applyEnforcementAction(
   contentType?: string
 ): Promise<EnforcementResult> {
   const actionDetails = parseUserAction(action);
+  // A suspension or a ban takes the public page away
+  const tell = actionDetails.newStatus ? await watchProfile(userId) : null;
   
       // Start database transaction
     const result = await prisma.$transaction(async (tx) => {
@@ -392,6 +395,8 @@ async function applyEnforcementAction(
 
     return result;
   });
+
+  tell?.({ onlyIfListed: true });
 
   // Log the enforcement action
   await logModerationAction({

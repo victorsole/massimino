@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/core/auth/config';
 import { prisma } from '@/core/database/client';
 import { randomUUID } from 'crypto';
+import { watchProfile } from '@/services/search/page_news';
 
 export const dynamic = 'force-dynamic';
 
@@ -160,10 +161,12 @@ export async function PUT(request: NextRequest) {
         updatedAt: new Date(),
       },
     });
+    const tell = await watchProfile(session.user.id);
     const [settings] = await prisma.$transaction([
       saveSettings,
       prisma.users.update({ where: { id: session.user.id }, data: onUser, select: { id: true } }),
     ]);
+    tell({ onlyIfListed: true });
 
     return NextResponse.json({
       success: true,

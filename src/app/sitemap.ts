@@ -9,6 +9,7 @@ import { COUNTRIES, countryPath } from '@/data/fitness/country_page'
 import { exercisePath, MUSCLES, musclePath } from '@/lib/exercise_page'
 import { publicProgrammes } from '@/services/workout/catalogue'
 import { publicExercises } from '@/services/workout/public_exercises'
+import { LISTED_TRAINER } from '@/services/search/page_news'
 
 const BASE_URL = 'https://massimino.fitness'
 
@@ -67,14 +68,7 @@ async function getExercisesLastModified(): Promise<Date | undefined> {
 async function getTrainerProfiles(): Promise<MetadataRoute.Sitemap> {
   try {
     const trainers = await prisma.users.findMany({
-      where: {
-        massiminoUsername: { not: null },
-        trainerVerified: true,
-        status: 'ACTIVE',
-        profileVisibility: 'PUBLIC',
-        // Same rule as effectiveVisibility(): the stricter of the two settings wins
-        OR: [{ safety_settings: null }, { safety_settings: { profileVisibility: 'PUBLIC' } }],
-      },
+      where: LISTED_TRAINER,
       select: { massiminoUsername: true, updatedAt: true },
       take: 5000,
     })

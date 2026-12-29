@@ -13,6 +13,8 @@ User-agent: PerplexityBot
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
+# The description of the open API, for assistants and developers
+Allow: /api/v1/openapi.json
 Disallow: /dashboard/
 Disallow: /profile/
 Disallow: /messages/

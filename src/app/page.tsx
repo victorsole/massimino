@@ -5,6 +5,7 @@
 import type { Metadata } from 'next';
 import { JsonLd, organisationId } from '@/components/seo/json_ld';
 import { appUrl } from '@/lib/app-url';
+import { SOCIAL_PAGES } from '@/lib/social_pages';
 import HomePage from './home_page';
 
 export const metadata: Metadata = {
@@ -29,7 +30,12 @@ export default function Page() {
               'Massimino is a safety-first fitness community where athletes and personal trainers log workouts, follow training programmes and connect.',
             sameAs: ['https://github.com/Beresol-BV/massimino'],
             email: 'hello@beresol.eu',
-            parentOrganization: { '@type': 'Organization', name: 'Beresol BV', url: 'https://beresol.eu' },
+            parentOrganization: {
+              '@type': 'Organization',
+              name: 'Beresol BV',
+              url: 'https://beresol.eu',
+              sameAs: [...SOCIAL_PAGES.map(({ url }) => url), 'https://github.com/Beresol-BV'],
+            },
           },
           {
             '@type': 'WebSite',
