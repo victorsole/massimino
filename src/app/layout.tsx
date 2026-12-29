@@ -33,7 +33,7 @@ const inter = Inter({
   display: 'swap',
 })
 
-const siteDescription = 'The safety-first fitness community platform where trainers and athletes connect, track workouts, and achieve goals together.'
+const siteDescription = 'Massimino is the safety-first fitness community platform where trainers and athletes connect, track workouts, and achieve goals together.'
 
 // Pages set only the first part of the title ("Safety Guidelines"); the template adds the brand.
 // No canonical here: it would be inherited by every page. Each public page sets its own.
