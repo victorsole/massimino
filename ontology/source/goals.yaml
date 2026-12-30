@@ -1,0 +1,15 @@
+title: Goals
+definition: What a person or a programme trains for.
+concepts:
+  general-fitness: { label: General fitness, alt: [stay fit, get fit, overall fitness], def: "Being fit for daily life." }
+  health: { label: Health, alt: [better health, improve health], def: "Feeling better and lowering the risk of illness." }
+  strength: { label: Strength, alt: [get stronger, maximal strength, increase strength, build strength], def: "Moving heavier weights." }
+  hypertrophy: { label: Muscle growth, alt: [hypertrophy, muscle gain, build muscle, muscle building, gain muscle, muscle hypertrophy], def: "Making the muscles larger." }
+  muscular-endurance: { label: Muscular endurance, alt: [strength endurance], def: "Repeating an effort many times." }
+  power: { label: Power, alt: [explosive power, explosiveness], def: "Making force quickly." }
+  fat-loss: { label: Fat loss, alt: [lose fat, weight loss, lose weight], def: "Having less body fat." }
+  endurance: { label: Endurance, alt: [cardiovascular endurance, stamina, improve endurance, aerobic fitness], def: "Keeping up an effort such as running or cycling for longer." }
+  flexibility-goal: { label: Flexibility and mobility, alt: [improve flexibility, better mobility], def: "Moving further and more freely." }
+  balance-goal: { label: Balance and stability, alt: [better balance, stability], def: "Standing and moving with more control." }
+  sport-performance: { label: Sport performance, alt: [athletic performance, sport specific, performance], def: "Doing better in a sport." }
+  recovery-goal: { label: Recovery and rehabilitation, alt: [rehabilitation, return to exercise], def: "Coming back to exercise after a break or a health problem." }

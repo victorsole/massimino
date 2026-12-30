@@ -1,0 +1,7 @@
+title: Professions
+definition: The people who guide training.
+concepts:
+  personal-trainer: { label: Personal trainer, alt: [pt, fitness coach], def: "A professional who plans and guides the training of individual clients." }
+  fitness-instructor: { label: Fitness instructor, alt: [gym instructor], def: "A professional who guides people in a gym or in a class." }
+  group-fitness-instructor: { label: Group fitness instructor, alt: [class instructor, aerobics instructor], broader: [fitness-instructor], def: "A fitness instructor who leads classes." }
+  sports-coach: { label: Sports coach, alt: [coach], def: "A professional who trains athletes or teams in a sport." }

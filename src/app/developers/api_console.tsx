@@ -33,6 +33,8 @@ const ENDPOINTS: Endpoint[] = [
       { name: 'muscle_group', in: 'query', placeholder: 'quadriceps', hint: 'A muscle group.' },
       { name: 'equipment', in: 'query', placeholder: 'barbell', hint: 'A piece of equipment.' },
       { name: 'difficulty', in: 'query', placeholder: 'beginner', hint: 'beginner, intermediate or advanced.' },
+      { name: 'family', in: 'query', placeholder: 'squat', hint: 'An exercise family, with its variants.' },
+      { name: 'movement_pattern', in: 'query', placeholder: 'hinge', hint: 'A movement pattern.' },
       ...PAGE_PARAMS,
     ],
   },
@@ -96,6 +98,19 @@ const ENDPOINTS: Endpoint[] = [
     path: '/api/v1/fitness-intelligence/countries/{country}',
     summary: 'The figures for one country.',
     params: [{ name: 'country', in: 'path', placeholder: 'SE', hint: 'Two-letter ISO code.', required: true, example: 'SE' }],
+  },
+  { id: 'listVocabularies', group: 'Vocabulary', label: 'List vocabularies', path: '/api/v1/vocabularies', summary: 'The lists of the fitness vocabulary.', params: PAGE_PARAMS },
+  {
+    id: 'listConcepts',
+    group: 'Vocabulary',
+    label: 'List or find terms',
+    path: '/api/v1/vocabularies/{vocabulary}/concepts',
+    summary: 'The terms of a vocabulary, or the one with a given name.',
+    params: [
+      { name: 'vocabulary', in: 'path', placeholder: 'muscles', hint: 'The uid of a vocabulary.', required: true, example: 'muscles' },
+      { name: 'name', in: 'query', placeholder: 'quads', hint: 'Any name of a term, in any spelling.', example: 'quads' },
+      ...PAGE_PARAMS,
+    ],
   },
   {
     id: 'listMySets',

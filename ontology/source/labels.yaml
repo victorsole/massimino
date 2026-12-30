@@ -1,0 +1,46 @@
+# Names in other languages: the first is the main one. Taken from Wikidata (CC0) on 2026-12-30,
+# without the word "muscle" in front.
+muscles:
+  pectoralis-major: { es: "Pectoral mayor", ca: "Pectoral major", it: "Grande pettorale", fr: "Grand pectoral", nl: "Pectoralis major", de: "Pectoralis major", pt: "Peitoral maior" }
+  pectoralis-minor: { es: "Pectoral menor", ca: "Pectoral menor", it: "Piccolo pettorale", fr: "Petit pectoral", nl: "Pectoralis minor", de: "Pectoralis minor", pt: "Peitoral menor" }
+  serratus-anterior: { es: "Serrato anterior", ca: "Serrat major", it: "Dentato anteriore", fr: "Dentelé antérieur", nl: "Serratus anterior", de: "Serratus anterior", pt: "Serrátil anterior" }
+  latissimus-dorsi: { es: "Dorsal ancho", ca: "Dorsal ample", it: "Grande dorsale", fr: "Latissimus du dos", nl: "Latissimus dorsi", de: "Latissimus dorsi", pt: "Grande dorsal" }
+  trapezius: { es: "Trapecio", ca: "Trapezi", it: "Trapezio", fr: "Trapèze", nl: "Trapezius", de: "Trapezius", pt: "Trapézio" }
+  levator-scapulae: { es: "Elevador de la escápula", ca: "Angular de l'omòplat", it: "Elevatore della scapola", fr: "Élévateur de la scapula", nl: "Levator scapulae", de: "Levator scapulae", pt: "Levantador da escápula" }
+  teres-major: { es: "Redondo mayor", ca: "Rodó major", it: "Grande rotondo", fr: "Grand rond", nl: "Teres major", de: "Teres major", pt: "Redondo maior" }
+  teres-minor: { es: "Redondo menor", ca: "Rodó menor", it: "Piccolo rotondo", fr: "Petit rond", nl: "Teres minor", de: "Teres minor", pt: "Redondo menor" }
+  infraspinatus: { es: "Infraespinoso", ca: "Infraspinós", it: "Sottospinato", fr: "Infra-épineux", nl: "Infraspinatus", de: "Infraspinatus", pt: "Infraespinhal" }
+  supraspinatus: { es: "Supraespinoso", ca: "Supraspinós", it: "Sopraspinato", fr: "Supra-épineux", nl: "Supraspinatus", de: "Supraspinatus", pt: "Supraespinhal" }
+  subscapularis: { es: "Subescapular", ca: "Subescapular", it: "Sottoscapolare", fr: "Subscapulaire", nl: "Subscapularis", de: "Subscapularis", pt: "Subescapular" }
+  erector-spinae: { es: "Erector de la columna", ca: "Sacrospinal", it: "Sacrospinale", fr: "Érecteur du rachis", nl: "Erector spinae", de: "Erector spinae" }
+  deltoid: { es: "Deltoides", ca: "Deltoide", it: "Deltoide", fr: "Deltoïde", nl: "Deltoideus", de: "Deltoideus", pt: "Deltoide" }
+  biceps-brachii: { es: "Bíceps braquial", ca: "Bíceps braquial", it: "Bicipite brachiale", fr: "Biceps brachial", nl: "Biceps brachii", de: "Biceps brachii", pt: "Bíceps braquial" }
+  brachialis: { es: "Braquial", ca: "Braquial", it: "Brachiale", fr: "Brachial", nl: "Brachialis", de: "Brachialis", pt: "Braquial anterior" }
+  brachioradialis: { es: "Braquiorradial", ca: "Supinador llarg", it: "Brachioradiale", fr: "Brachio-radial", nl: "Brachioradialis", de: "Brachioradialis", pt: "Braquiorradial" }
+  triceps-brachii: { es: "Tríceps braquial", ca: "Tríceps braquial", it: "Tricipite brachiale", fr: "Triceps brachial", nl: "Triceps brachii", de: "Triceps brachii", pt: "Tríceps braquial" }
+  rectus-abdominis: { es: "Recto mayor del abdomen", ca: "Recte major de l'abdomen", it: "Retto dell'addome", fr: "Droit de l'abdomen", nl: "Rectus abdominis", de: "Rectus abdominis", pt: "Reto do abdome" }
+  external-oblique: { es: "Oblicuo externo del abdomen", ca: "Oblic major de l'abdomen", it: "Obliquo esterno", fr: "Oblique externe de l'abdomen", nl: "Obliquus externus abdominis", de: "Obliquus externus abdominis", pt: "Oblíquo externo do abdome" }
+  internal-oblique: { es: "Oblicuo interno abdominal", ca: "Oblic menor de l'abdomen", it: "Obliquo interno", fr: "Oblique interne de l'abdomen", nl: "Obliquus internus abdominis", de: "Obliquus internus abdominis" }
+  transversus-abdominis: { es: "Transverso del abdomen", ca: "Transvers de l'abdomen", it: "Trasverso dell'addome", fr: "Transverse de l'abdomen", nl: "Transversus abdominis", de: "Transversus abdominis", pt: "Transverso do abdome" }
+  quadratus-lumborum: { es: "Cuadrado lumbar", ca: "Quadrat lumbar", it: "Quadrato dei lombi", fr: "Carré des lombes", nl: "Quadratus lumborum", de: "Quadratus lumborum", pt: "Quadrado lombar" }
+  iliopsoas: { es: "Iliopsoas", ca: "Psoes ilíac", it: "Ileopsoas", fr: "Ilio-psoas", nl: "Iliopsoas", de: "Iliopsoas", pt: "Iliopsoas" }
+  gluteus-maximus: { es: "Glúteo mayor", ca: "Gluti major", it: "Grande gluteo", fr: "Grand glutéal", nl: "Gluteus maximus", de: "Gluteus maximus", pt: "Glúteo máximo" }
+  gluteus-medius: { es: "Glúteo medio", ca: "Gluti mitjà", it: "Medio gluteo", fr: "Moyen glutéal", nl: "Gluteus medius", de: "Gluteus medius", pt: "Glúteo médio" }
+  gluteus-minimus: { es: "Glúteo menor", ca: "Gluti menor", it: "Piccolo gluteo", fr: "Petit glutéal", nl: "Gluteus minimus", de: "Gluteus minimus", pt: "Glúteo mínimo" }
+  tensor-fasciae-latae: { es: "Tensor de la fascia lata", ca: "Tensor de la fàscia lata", it: "Tensore della fascia lata", fr: "Tenseur du fascia lata", nl: "Tensor fasciae latae", de: "Tensor fasciae latae", pt: "Tensor da fáscia lata" }
+  quadriceps: { es: ["Cuádriceps femoral", "Cuádriceps"], ca: ["Quàdriceps femoral", "Quàdriceps"], it: "Quadricipite femorale", fr: "Quadriceps fémoral", nl: "Quadriceps femoris", de: "Quadriceps femoris", pt: "Quadríceps femural" }
+  rectus-femoris: { es: "Recto femoral", ca: "Recte femoral", it: "Retto femorale", fr: "Droit fémoral", nl: "Rectus femoris", de: "Rectus femoris", pt: "Reto da coxa" }
+  vastus-lateralis: { es: "Vasto lateral", ca: "Vast lateral", it: "Vasto laterale", fr: "Vaste latéral", nl: "Vastus lateralis", de: "Vastus lateralis", pt: "Vasto lateral" }
+  vastus-medialis: { es: "Vasto medial", ca: "Vast medial", it: "Vasto mediale", fr: "Vaste médial", nl: "Vastus medialis", de: "Vastus medialis", pt: "Vasto medial" }
+  vastus-intermedius: { es: "Vasto intermedio", it: "Vasto intermedio", fr: "Vaste intermédiaire", nl: "Vastus intermedius", de: "Vastus intermedius", pt: "Vasto intermédio" }
+  hamstrings: { es: "Isquiotibiales", ca: "Isquiotibials", it: "Ischiocrurali", nl: "Hamstrings", de: "Ischiocrurale Muskulatur", pt: "Isquiossurais" }
+  biceps-femoris: { es: "Bíceps femoral", ca: "Bíceps crural", it: "Bicipite femorale", fr: "Biceps fémoral", nl: "Biceps femoris", de: "Biceps femoris", pt: "Bíceps da coxa" }
+  semitendinosus: { es: "Semitendinoso", ca: "Semitendinós", it: "Semitendinoso", fr: "Semi-tendineux", nl: "Semitendinosus", de: "Semitendinosus", pt: "Semitendíneo" }
+  semimembranosus: { es: "Semimembranoso", ca: "Semimembranós", it: "Semimembranoso", fr: "Semi-membraneux", nl: "Semimembranosus", de: "Semimembranosus", pt: "Semimembranáceo" }
+  adductors: { es: "Aductores de la cadera", fr: "Adducteurs de la hanche", nl: "Adductoren van het bovenbeen" }
+  sartorius: { es: "Sartorio", ca: "Sartori", it: "Sartorio", fr: "Sartorius", nl: "Sartorius", de: "Sartorius", pt: "Sartório" }
+  gracilis: { es: "Grácil", ca: "Recte intern de la cuixa", it: "Gracile", fr: "Gracile", nl: "Gracilis", de: "Gracilis", pt: "Grácil" }
+  gastrocnemius: { es: "Gastrocnemio", ca: "Gastrocnemi", it: "Gastrocnemio", fr: "Gastrocnémien", nl: "Gastrocnemius", de: "Gastrocnemius", pt: "Gastrocnêmio" }
+  soleus: { es: "Sóleo", ca: "Soli", it: "Soleo", fr: "Soléaire", nl: "Soleus", de: "Soleus", pt: "Sóleo" }
+  tibialis-anterior: { es: "Tibial anterior", ca: "Tibial anterior", it: "Tibiale anteriore", fr: "Tibial antérieur", nl: "Tibialis anterior", de: "Tibialis anterior", pt: "Tibial anterior" }
+  sternocleidomastoid: { es: "Esternocleidomastoideo", ca: "Esternoclidomastoidal", it: "Sternocleidomastoideo", fr: "Sterno-cléido-mastoïdien", nl: "Sternocleidomastoideus", de: "Sternocleidomastoideus", pt: "Esternocleidomastoideu" }

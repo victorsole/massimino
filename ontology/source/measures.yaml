@@ -1,0 +1,22 @@
+title: Measures
+definition: What the workout log and the body page record. Each measure has one unit in which it is stored and shared.
+concepts:
+  body-measures: { label: Body measures, def: "Measurements of the body." }
+  body-weight: { label: Body weight, alt: [weight of the body, body mass], unit: kg, broader: [body-measures], def: "How much the person weighs." }
+  body-fat: { label: Body fat, alt: [body fat percentage, fat], unit: "%", broader: [body-measures], def: "The share of the body weight that is fat." }
+  waist: { label: Waist, unit: cm, broader: [body-measures], def: "The distance around the waist." }
+  chest-girth: { label: Chest girth, unit: cm, broader: [body-measures], def: "The distance around the chest." }
+  hip-girth: { label: Hip girth, unit: cm, broader: [body-measures], def: "The distance around the hips." }
+  arm-girth: { label: Upper arm girth, unit: cm, broader: [body-measures], def: "The distance around the upper arm." }
+  thigh-girth: { label: Thigh girth, unit: cm, broader: [body-measures], def: "The distance around the thigh." }
+  set-measures: { label: Set measures, def: "What is written down for a set." }
+  load: { label: Load, alt: [weight, weight lifted], unit: kg, broader: [set-measures], def: "The weight moved in a set." }
+  repetitions: { label: Repetitions, alt: [reps, rep, repetition], unit: "1", broader: [set-measures], def: "How many times the movement is done in a set." }
+  duration: { label: Duration, alt: [time], unit: s, broader: [set-measures], def: "How long a set lasts." }
+  rest: { label: Rest, alt: [rest time, rest period], unit: s, broader: [set-measures], def: "The time between two sets." }
+  volume: { label: Volume, alt: [training volume, tonnage], unit: kg, broader: [set-measures], def: "The load multiplied by the repetitions." }
+  effort-measures: { label: Effort measures, def: "How hard a set is." }
+  percentage-1rm: { label: Share of one-repetition maximum, alt: [percentage 1rm, "% 1rm", percent of 1rm], unit: "%", broader: [effort-measures], def: "The load as a share of the most the person can lift once." }
+  rpe: { label: Rating of perceived exertion, alt: [rpe], unit: "1", broader: [effort-measures], def: "How hard the set felt, on a scale to 10." }
+  rir: { label: Repetitions in reserve, alt: [rir], unit: "1", broader: [effort-measures], def: "How many more repetitions the person could have done." }
+  one-repetition-maximum: { label: One-repetition maximum, alt: [1rm, one rep max, 1 rep max], unit: kg, broader: [effort-measures], def: "The most weight the person can lift once with good form." }

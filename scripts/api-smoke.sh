@@ -28,6 +28,11 @@ request() {
   local name="$1" want="$2" url="$3"; shift 3
   local got
   got=$(curl -s -o "$TMP/$name.json" -D "$TMP/$name.headers" -w '%{http_code}' --max-time 60 "$@" "$url")
+  if [ "$got" = 429 ] && [ "$want" != 429 ]; then
+    # The script makes about as many requests as the API allows in a minute without a key
+    sleep "$(grep -i '^retry-after:' "$TMP/$name.headers" | tr -dc '0-9')"
+    got=$(curl -s -o "$TMP/$name.json" -D "$TMP/$name.headers" -w '%{http_code}' --max-time 60 "$@" "$url")
+  fi
   if [ "$got" = "$want" ]; then ok "$name -> $got"; else bad "$name -> $got (wanted $want) $(head -c 200 "$TMP/$name.json")"; fi
 }
 
@@ -40,7 +45,7 @@ echo "1. Entry points"
 request index 200 "$API"
 request openapi 200 "$API/openapi.json"
 check "contract is OpenAPI 3.1" "$(field openapi "d['openapi']")" "3.1.0"
-check "contract lists 14 paths" "$(field openapi "len(d['paths'])")" "14"
+check "contract lists 18 paths" "$(field openapi "len(d['paths'])")" "18"
 
 echo "2. Collections"
 request exercises 200 "$API/exercises?page_size=3"
@@ -93,6 +98,27 @@ request filter_roundtrip 200 "$API/exercises?equipment=e_z_curl_bar&page_size=1"
 check "a returned value works as a filter" "$(field filter_roundtrip "d['total_size'] > 0 and 'e_z_curl_bar' in d['exercises'][0]['equipment']")" "True"
 request huge_page 200 "$API/exercises?page_size=100000"
 check "page_size capped at 100" "$(field huge_page "len(d['exercises'])")" "100"
+
+echo "6b. Vocabulary"
+request vocabularies 200 "$API/vocabularies"
+request vocabulary 200 "$API/vocabularies/muscles"
+request concepts 200 "$API/vocabularies/muscles/concepts?page_size=2"
+request concept 200 "$API/vocabularies/muscles/concepts/quadriceps"
+check "concept has the canonical fields" "$(field concept "all(k in d for k in ['name','uid','title','body_txt','body_html','lang','uri','source','license','create_time','update_time'])")" "True"
+request concept_name 200 "$API/vocabularies/muscles/concepts?name=Quads"
+check "a concept is found by another name" "$(field concept_name "d['concepts'][0]['uid']")" "quadriceps"
+request missing_vocabulary 404 "$API/vocabularies/does-not-exist/concepts"
+request missing_concept 404 "$API/vocabularies/muscles/concepts/does-not-exist"
+check "404 reason" "$(field missing_concept "d['error']['details'][0]['reason']")" "CONCEPT_NOT_FOUND"
+request by_value 200 "$API/exercises?muscle_group=quadriceps&page_size=1"
+request by_name 200 "$API/exercises?muscle_group=quads&page_size=1"
+check "every name of a muscle finds the same exercises" "$(field by_name "d['total_size']")" "$(field by_value "d['total_size']")"
+request by_group 200 "$API/exercises?muscle_group=back&page_size=1"
+check "a group finds the exercises of its muscles" "$(field by_group "d['total_size'] > 0")" "True"
+request by_family 200 "$API/exercises?family=RDL&page_size=1"
+check "a family finds its variants" "$(field by_family "d['exercises'][0]['concepts']['family']")" "vocabularies/exercise-families/concepts/romanian-deadlift"
+request by_pattern 200 "$API/exercises?movement_pattern=hinge&page_size=1"
+request bad_muscle 400 "$API/exercises?muscle_group=zzz"
 
 echo "7. Paging to the last page"
 TOKEN=""; seen=0; pages=0

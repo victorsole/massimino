@@ -1,0 +1,68 @@
+# The classes and the relations. Everything the platform stores that has a meaning outside it.
+classes:
+  Exercise: { label: Exercise, table: exercises, close: ["https://schema.org/PhysicalActivity"], def: "One movement or position that a person can train, with instructions." }
+  Programme: { label: Programme, table: program_templates, sub: "https://schema.org/ExercisePlan", def: "A plan of workouts for some weeks with an aim." }
+  ProgrammePhase: { label: Programme phase, table: program_phases, def: "A part of a programme with its own aim." }
+  Workout: { label: Workout, table: workout_templates, def: "A planned session: the exercises of one day, in order." }
+  ExercisePrescription: { label: Exercise prescription, table: workout_template_exercises, def: "What a workout asks for one exercise: sets, repetitions, rest and method." }
+  WorkoutSession: { label: Workout session, table: workout_sessions, close: ["https://schema.org/ExerciseAction"], def: "A session that a person did." }
+  LoggedSet: { label: Logged set, table: workout_log_entries, def: "One set that a person did, with what was lifted and how it felt." }
+  BodyMeasurement: { label: Body measurement, table: progress_metrics, close: ["https://schema.org/Observation"], def: "One measurement of the body on one day." }
+  Person: { label: Person, table: users, sub: "https://schema.org/Person", def: "Somebody who uses Massimino. Trainer and athlete are roles, not kinds of person: the same person can be both." }
+  Qualification: { label: Qualification, table: trainer_profiles, close: ["https://schema.org/EducationalOccupationalCredential"], def: "A certificate that shows what a trainer has learnt." }
+  Team: { label: Team, table: teams, def: "A group of athletes with a trainer." }
+# Each list of the vocabulary is a class too, so a relation can say which list its value comes from.
+concept_classes:
+  Muscle: muscles
+  BodyArea: body-areas
+  Equipment: equipment
+  MovementPattern: movement-patterns
+  Mechanics: mechanics
+  ExerciseFamily: exercise-families
+  TrainingType: training-types
+  Goal: goals
+  Level: levels
+  SetMethod: set-methods
+  Measure: measures
+  ProgrammingConcept: programming
+  Discipline: disciplines
+  Profession: professions
+relations:
+  mainMuscle: { label: main muscle, from: [Exercise, ExerciseFamily], to: Muscle, sub: worksMuscle, column: "exercises.muscleGroups (first value)", def: "The muscle or the group an exercise trains most." }
+  worksMuscle: { label: works muscle, from: [Exercise, ExerciseFamily], to: Muscle, column: exercises.muscleGroups, def: "A muscle or a group that works in an exercise." }
+  usesEquipment: { label: uses equipment, from: [Exercise, Programme], to: Equipment, column: exercises.equipment, def: "What is needed to do an exercise or a programme." }
+  hasMovementPattern: { label: has movement pattern, from: [Exercise, ExerciseFamily], to: MovementPattern, column: exercises.movementPattern, def: "The basic way the body moves in an exercise." }
+  hasMechanics: { label: has mechanics, from: [Exercise, ExerciseFamily], to: Mechanics, column: exercises.type, def: "Compound or isolation, push, pull or static, one side or both." }
+  inFamily: { label: in family, from: [Exercise], to: ExerciseFamily, def: "The basic exercise that an exercise is a variant of." }
+  hasTrainingType: { label: has training type, from: [Exercise, ExerciseFamily, Programme, WorkoutSession], to: TrainingType, column: exercises.category, def: "The kind of training." }
+  hasLevel: { label: has level, from: [Exercise, Programme], to: Level, column: "exercises.difficulty, program_templates.difficulty", def: "The experience an exercise or a programme asks for." }
+  hasGoal: { label: has goal, from: [Programme, ProgrammePhase, Person, ProgrammingConcept], to: Goal, column: "program_templates.category, users.fitnessGoals", def: "What somebody or something aims at." }
+  hasDiscipline: { label: has discipline, from: [Programme, Person], to: Discipline, def: "The sport or the way of training." }
+  inBodyArea: { label: in body area, from: [Muscle], to: BodyArea, def: "The part of the body where a muscle or a group is." }
+  partOf: { label: part of, from: [Muscle], to: Muscle, sub: "skos:broader", def: "A head or a region of a muscle, not a kind of it." }
+  hasPhase: { label: has phase, from: [Programme], to: ProgrammePhase, column: program_phases.programId, def: "A phase of a programme." }
+  phaseType: { label: phase type, from: [ProgrammePhase], to: ProgrammingConcept, column: program_phases.phaseType, def: "What kind of phase it is." }
+  usesProgression: { label: uses progression, from: [Programme], to: ProgrammingConcept, column: program_templates.progressionStrategy, def: "How a programme gets harder." }
+  hasWorkout: { label: has workout, from: [Programme, ProgrammePhase], to: Workout, def: "A workout of a programme." }
+  prescribes: { label: prescribes, from: [Workout], to: ExercisePrescription, def: "A line of a workout." }
+  ofExercise: { label: of exercise, from: [ExercisePrescription, LoggedSet], to: Exercise, column: "workout_template_exercises.exerciseId, workout_log_entries.exerciseId", def: "The exercise that is asked for or was done." }
+  usesSetMethod: { label: uses set method, from: [ExercisePrescription, LoggedSet], to: SetMethod, column: workout_log_entries.setType, def: "How the sets are organised." }
+  hasLoggedSet: { label: has logged set, from: [WorkoutSession], to: LoggedSet, column: workout_log_entries.sessionId, def: "A set of a session." }
+  doneBy: { label: done by, from: [WorkoutSession, LoggedSet], to: Person, column: "workout_sessions.userId, workout_log_entries.userId", def: "The person who did it." }
+  follows: { label: follows, from: [WorkoutSession, Person], to: Programme, column: program_subscriptions.programId, def: "The programme that a session or a person follows." }
+  measurementOf: { label: measurement of, from: [BodyMeasurement], to: Person, def: "The person who was measured." }
+  ofMeasure: { label: of measure, from: [BodyMeasurement], to: Measure, def: "What was measured." }
+  coaches: { label: coaches, from: [Person], to: Person, column: trainer_clients, def: "A trainer guides an athlete." }
+  leads: { label: leads, from: [Person], to: Team, column: teams.trainerId, def: "The trainer of a team." }
+  memberOf: { label: member of, from: [Person], to: Team, column: team_members, def: "An athlete of a team." }
+  holdsQualification: { label: holds qualification, from: [Person], to: Qualification, column: trainer_profiles.certifications, def: "A qualification that a trainer has." }
+  hasProfession: { label: has profession, from: [Person], to: Profession, def: "The profession of a trainer." }
+values:
+  setCount: { label: number of sets, from: [ExercisePrescription], type: integer, def: "How many sets." }
+  repetitionCount: { label: number of repetitions, from: [LoggedSet], type: integer, column: workout_log_entries.reps, def: "How many repetitions were done." }
+  loadKg: { label: load in kilograms, from: [LoggedSet, ExercisePrescription], type: decimal, column: "workout_log_entries.weight, workout_log_entries.unit", def: "The weight in kilograms. Pounds are only a way to show it." }
+  restSeconds: { label: rest in seconds, from: [LoggedSet, ExercisePrescription], type: integer, column: workout_log_entries.restSeconds, def: "The rest after a set." }
+  perceivedExertion: { label: perceived exertion, from: [LoggedSet], type: integer, column: workout_log_entries.actualRPE, def: "How hard the set felt, from 1 to 10." }
+  tempoNotation: { label: tempo, from: [LoggedSet, ExercisePrescription], type: string, column: workout_log_entries.tempo, def: "Four numbers of seconds: lowering, pause, lifting, pause. 3-1-1-0 is three seconds down, one still, one up and none at the top." }
+  measuredValue: { label: measured value, from: [BodyMeasurement], type: decimal, column: progress_metrics.value, def: "The number that was measured." }
+  weekCount: { label: length in weeks, from: [Programme], type: integer, column: program_templates.duration, def: "How many weeks the programme lasts." }

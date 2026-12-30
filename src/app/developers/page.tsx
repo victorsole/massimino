@@ -9,7 +9,7 @@ import { PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX, RATE_LIMIT } from '@/lib/public-api/h
 export const metadata: Metadata = {
   title: 'API',
   description:
-    'The Massimino API: open, read-only fitness data. Exercises, training programmes with their workouts, public teams and Eurostat fitness figures, plus your own workout log with your own key. With a live console.',
+    'The Massimino API: open, read-only fitness data. Exercises, training programmes with their workouts, public teams, Eurostat fitness figures and a fitness vocabulary, plus your own workout log with your own key. With a live console.',
   alternates: { canonical: '/developers' },
 };
 
@@ -36,6 +36,12 @@ const RESOURCES = [
     title: 'Fitness Intelligence',
     path: '/api/v1/fitness-intelligence/countries',
     text: 'Eurostat figures on physical activity and sport employment, by country.',
+    license: 'CC-BY-4.0',
+  },
+  {
+    title: 'Vocabulary',
+    path: '/api/v1/vocabularies',
+    text: 'The names of muscles, equipment, exercises and training, each with a definition, its other names and what is above and under it.',
     license: 'CC-BY-4.0',
   },
 ];
@@ -83,8 +89,8 @@ export default function DevelopersPage() {
           <p className="landing-eyebrow text-brand-secondary/90">Massimino API · version 1</p>
           <h1 className="landing-title mt-4 max-w-4xl text-4xl text-white sm:text-5xl lg:text-6xl">Open fitness data to build on</h1>
           <p className="landing-body mt-6 max-w-2xl text-lg text-brand-secondary/90">
-            Massimino is open source, and so is its data. Read exercises, programmes, public teams and Eurostat fitness
-            figures over a plain JSON API. No sign-up, no key, read-only.
+            Massimino is open source, and so is its data. Read exercises, programmes, public teams, Eurostat fitness
+            figures and a fitness vocabulary over a plain JSON API. No sign-up, no key, read-only.
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
             <a
@@ -113,10 +119,10 @@ export default function DevelopersPage() {
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="landing-eyebrow text-brand-primary/80">What it serves</p>
-          <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Four collections</h2>
-          <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-card bg-brand-primary/10 shadow-soft sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className="landing-title mt-3 text-3xl text-brand-primary sm:text-4xl">Five collections</h2>
+          <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-card bg-brand-primary/10 shadow-soft sm:grid-cols-2 lg:grid-cols-5">
             {RESOURCES.map((resource) => (
-              <li key={resource.path} className="flex min-h-[240px] flex-col bg-card p-8">
+              <li key={resource.path} className="flex min-h-[240px] flex-col bg-card p-8 lg:p-6">
                 <h3 className="font-display text-xl font-semibold text-brand-primary">{resource.title}</h3>
                 <code className="mt-2 break-all font-mono text-xs text-gray-600">{resource.path}</code>
                 <p className="mt-4 text-sm leading-relaxed text-gray-600">{resource.text}</p>

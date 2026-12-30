@@ -1,0 +1,10 @@
+title: Massimino fitness ontology and vocabulary
+description: "Open names, definitions and relations for fitness: exercises, muscles, equipment, movement patterns, programmes and training logs."
+creator: Beresol BV
+site: https://massimino.fitness
+license: https://creativecommons.org/licenses/by/4.0/
+version: 0.1.0
+issued: 2026-12-30
+modified: 2026-12-30
+languages: [es, ca, it, fr, nl, de, pt]
+lists: [exercise-families, muscles, body-areas, equipment, movement-patterns, mechanics, training-types, goals, levels, set-methods, programming, measures, disciplines, professions]

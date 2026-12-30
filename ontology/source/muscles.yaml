@@ -1,0 +1,93 @@
+title: Muscles
+definition: "Muscles and muscle groups an exercise can train. A group is above its muscles, and a muscle is above its heads. A muscle can belong to two groups."
+concepts:
+  neck: { label: Neck, kind: group, area: [upper-body], alt: [neck muscles], def: "The muscles that move and hold the head." }
+  sternocleidomastoid: { label: Sternocleidomastoid, alt: [scm], broader: [neck], def: "The muscle at each side of the neck that turns and bends the head." }
+
+  shoulders: { label: Shoulders, kind: group, area: [upper-body], alt: [shoulder], def: "The deltoid and the rotator cuff together." }
+  deltoid: { label: Deltoid, alt: [deltoids, delts, delt, deltoideus], broader: [shoulders], def: "The muscle that covers the shoulder and lifts the arm. It has three parts." }
+  anterior-deltoid: { label: Anterior deltoid, alt: [anterior deltoids, front deltoid, front deltoids, front delts, front delt], broader: [deltoid], def: "The front part of the deltoid. It lifts the arm forwards." }
+  lateral-deltoid: { label: Lateral deltoid, alt: [lateral deltoids, medial deltoid, medial deltoids, middle deltoid, middle deltoids, side deltoid, side deltoids, side delts, medial delts, middle delts], broader: [deltoid], def: "The middle part of the deltoid. It lifts the arm out to the side." }
+  posterior-deltoid: { label: Posterior deltoid, alt: [posterior deltoids, rear deltoid, rear deltoids, rear delts, rear delt], broader: [deltoid], def: "The back part of the deltoid. It takes the arm backwards." }
+  rotator-cuff: { label: Rotator cuff, kind: group, alt: [rotator cuffs], broader: [shoulders], def: "Four small muscles that turn the upper arm and hold it in the shoulder joint." }
+  supraspinatus: { label: Supraspinatus, broader: [rotator-cuff], def: "The rotator cuff muscle above the spine of the shoulder blade. It starts lifting the arm to the side." }
+  infraspinatus: { label: Infraspinatus, broader: [rotator-cuff], def: "The rotator cuff muscle below the spine of the shoulder blade. It turns the arm outwards." }
+  teres-minor: { label: Teres minor, broader: [rotator-cuff], def: "A small rotator cuff muscle that turns the arm outwards." }
+  subscapularis: { label: Subscapularis, broader: [rotator-cuff], def: "The rotator cuff muscle in front of the shoulder blade. It turns the arm inwards." }
+
+  chest: { label: Chest, kind: group, area: [upper-body], alt: [pectorals, pecs, pec, chest muscles], def: "The muscles at the front of the ribcage that bring the arms forwards and together." }
+  pectoralis-major: { label: Pectoralis major, broader: [chest], def: "The large chest muscle. It brings the arm across the body." }
+  upper-chest: { label: Upper chest, alt: [upper pectorals, upper pecs, clavicular head of pectoralis major], broader: [pectoralis-major], def: "The part of the pectoralis major that starts at the collarbone." }
+  lower-chest: { label: Lower chest, alt: [lower pectorals, lower pecs, sternocostal head of pectoralis major], broader: [pectoralis-major], def: "The part of the pectoralis major that starts at the breastbone and the ribs." }
+  pectoralis-minor: { label: Pectoralis minor, broader: [chest], def: "The small muscle under the pectoralis major. It draws the shoulder blade forwards and down." }
+  serratus-anterior: { label: Serratus anterior, alt: [serratus], broader: [chest], def: "The muscle on the side of the ribs that holds the shoulder blade against them and moves it forwards." }
+
+  back: { label: Back, kind: group, area: [upper-body], alt: [back muscles], def: "The muscles behind the trunk, from the neck to the pelvis." }
+  lats: { label: Lats, kind: group, broader: [back], def: "The wide muscles at the sides of the back that pull the arms down and back." }
+  latissimus-dorsi: { label: Latissimus dorsi, alt: [latissimus], broader: [lats], def: "The widest muscle of the back. It pulls the arm down and towards the body." }
+  teres-major: { label: Teres major, broader: [lats], def: "A muscle that runs from the shoulder blade to the upper arm and helps the latissimus dorsi." }
+  upper-back: { label: Upper back, kind: group, broader: [back], def: "The muscles between and above the shoulder blades." }
+  traps: { label: Traps, kind: group, alt: [trap], broader: [upper-back], def: "The trapezius of both sides." }
+  trapezius: { label: Trapezius, broader: [traps], def: "The large muscle from the neck to the middle of the back that lifts and draws back the shoulder blade." }
+  upper-trapezius: { label: Upper trapezius, alt: [upper traps], broader: [trapezius], def: "The upper part of the trapezius. It lifts the shoulder blade." }
+  middle-back: { label: Middle back, kind: group, alt: [mid back], broader: [upper-back], def: "The muscles between the shoulder blades." }
+  rhomboids: { label: Rhomboids, alt: [rhomboid, rhomboid major, rhomboid minor], broader: [middle-back], def: "The muscles between the spine and the shoulder blade. They draw the shoulder blades together." }
+  levator-scapulae: { label: Levator scapulae, broader: [upper-back, neck], def: "The muscle at the side of the neck that lifts the shoulder blade." }
+  lower-back: { label: Lower back, kind: group, area: [trunk], alt: [lumbar muscles], broader: [back, core], def: "The muscles along the lower part of the spine." }
+  erector-spinae: { label: Erector spinae, alt: [spinal erectors, erectors], broader: [lower-back], def: "The long muscles on both sides of the spine that straighten the back and hold it upright." }
+  quadratus-lumborum: { label: Quadratus lumborum, alt: [ql], broader: [lower-back], def: "The deep muscle between the lowest rib and the pelvis. It bends the trunk to the side." }
+
+  biceps: { label: Biceps, kind: group, area: [upper-arms], alt: [bicep], def: "The muscles at the front of the upper arm that bend the elbow." }
+  biceps-brachii: { label: Biceps brachii, broader: [biceps], def: "The two-headed muscle at the front of the upper arm. It bends the elbow and turns the palm up." }
+  brachialis: { label: Brachialis, broader: [biceps], def: "The muscle under the biceps brachii. It bends the elbow in every position of the hand." }
+  triceps: { label: Triceps, kind: group, area: [upper-arms], alt: [tricep], def: "The muscles at the back of the upper arm that straighten the elbow." }
+  triceps-brachii: { label: Triceps brachii, broader: [triceps], def: "The three-headed muscle at the back of the upper arm. It straightens the elbow." }
+  anconeus: { label: Anconeus, broader: [triceps], def: "A small muscle at the back of the elbow that helps to straighten it." }
+  forearms: { label: Forearms, kind: group, area: [lower-arms], alt: [forearm, forearm muscles, grip], def: "The muscles between the elbow and the wrist that move the wrist and close the hand." }
+  brachioradialis: { label: Brachioradialis, broader: [forearms], def: "The muscle on the thumb side of the forearm. It bends the elbow." }
+  wrist-flexors: { label: Wrist flexors, kind: group, alt: [forearm flexors], broader: [forearms], def: "The muscles on the palm side of the forearm that bend the wrist and close the hand." }
+  flexor-carpi-radialis: { label: Flexor carpi radialis, broader: [wrist-flexors], def: "A forearm muscle that bends the wrist towards the thumb side." }
+  wrist-extensors: { label: Wrist extensors, kind: group, alt: [forearm extensors], broader: [forearms], def: "The muscles on the back of the forearm that lift the wrist and open the hand." }
+
+  core: { label: Core, kind: group, area: [trunk], alt: [core muscles], def: "The muscles around the trunk that hold the spine and the pelvis: abdominals, obliques, lower back and pelvic floor." }
+  abdominals: { label: Abdominals, kind: group, alt: [abs, ab, abdominal, abdominal muscles, stomach muscles], broader: [core], def: "The muscles at the front and the sides of the belly." }
+  rectus-abdominis: { label: Rectus abdominis, broader: [abdominals], def: "The long muscle at the front of the belly that bends the trunk forwards." }
+  transversus-abdominis: { label: Transversus abdominis, alt: [transverse abdominis, transverse abdominal], broader: [abdominals], def: "The deepest belly muscle. It draws the belly in and holds the trunk steady." }
+  obliques: { label: Obliques, kind: group, alt: [oblique, side abs], broader: [abdominals], def: "The muscles at the sides of the belly that turn the trunk and bend it to the side." }
+  external-oblique: { label: External oblique, alt: [external obliques], broader: [obliques], def: "The outer muscle at the side of the belly." }
+  internal-oblique: { label: Internal oblique, alt: [internal obliques], broader: [obliques], def: "The muscle under the external oblique." }
+  diaphragm: { label: "Diaphragm", broader: [core], def: "The muscle under the lungs that does most of the work of breathing." }
+  pelvic-floor: { label: Pelvic floor, kind: group, alt: [pelvic floor muscles], broader: [core], def: "The muscles at the bottom of the pelvis that hold up the organs above them." }
+
+  glutes: { label: Glutes, kind: group, area: [hips], alt: [glute, gluteal muscles, gluteals, buttocks], def: "The three muscles of the buttocks." }
+  gluteus-maximus: { label: Gluteus maximus, broader: [glutes], def: "The largest muscle of the buttocks. It takes the thigh backwards." }
+  gluteus-medius: { label: Gluteus medius, broader: [glutes, abductors], def: "The muscle at the side of the hip that moves the leg out and keeps the pelvis level." }
+  gluteus-minimus: { label: Gluteus minimus, broader: [glutes, abductors], def: "The smallest muscle of the buttocks. It lies under the gluteus medius and helps it." }
+  hip-flexors: { label: Hip flexors, kind: group, area: [hips], alt: [hip flexor], def: "The muscles at the front of the hip that lift the thigh." }
+  iliopsoas: { label: Iliopsoas, alt: [psoas, psoas major, iliacus], broader: [hip-flexors], def: "The main muscle that lifts the thigh. It joins the spine and the pelvis to the thigh bone." }
+  sartorius: { label: Sartorius, broader: [hip-flexors], def: "The long, thin muscle that crosses the front of the thigh from the hip to the inside of the knee." }
+  tensor-fasciae-latae: { label: Tensor fasciae latae, alt: [tfl, tensor fascia latae], broader: [hip-flexors, abductors], def: "A small muscle at the side of the hip that lifts the leg forwards and out." }
+  piriformis: { label: "Piriformis", area: [hips], def: "A small muscle deep in the buttock that turns the thigh outwards." }
+  abductors: { label: Hip abductors, kind: group, area: [hips], alt: [abductors, abductor, outer thigh, outer thighs], def: "The muscles that move the leg out to the side." }
+  adductors: { label: Hip adductors, kind: group, area: [upper-legs], alt: [adductors, adductor, inner thigh, inner thighs], def: "The muscles on the inside of the thigh that bring the legs together." }
+  adductor-magnus: { label: Adductor magnus, broader: [adductors], def: "The largest muscle on the inside of the thigh." }
+  gracilis: { label: Gracilis, broader: [adductors], def: "The thin muscle on the inside of the thigh that crosses the knee." }
+
+  quadriceps: { label: Quadriceps, kind: group, area: [upper-legs], alt: [quads, quad, quadriceps femoris], def: "The four muscles at the front of the thigh that straighten the knee." }
+  rectus-femoris: { label: Rectus femoris, broader: [quadriceps, hip-flexors], def: "The middle muscle at the front of the thigh. It straightens the knee and lifts the thigh." }
+  vastus-lateralis: { label: Vastus lateralis, broader: [quadriceps], def: "The outer muscle of the quadriceps." }
+  vastus-medialis: { label: Vastus medialis, alt: [vmo], hidden: [vastus mediais], broader: [quadriceps], def: "The inner muscle of the quadriceps." }
+  vastus-intermedius: { label: Vastus intermedius, broader: [quadriceps], def: "The muscle of the quadriceps that lies under the rectus femoris." }
+  hamstrings: { label: Hamstrings, kind: group, area: [upper-legs], alt: [hamstring, hams], def: "The three muscles at the back of the thigh that bend the knee and take the thigh backwards." }
+  biceps-femoris: { label: Biceps femoris, broader: [hamstrings], def: "The outer muscle at the back of the thigh." }
+  semitendinosus: { label: Semitendinosus, broader: [hamstrings], def: "One of the two inner muscles at the back of the thigh." }
+  semimembranosus: { label: Semimembranosus, broader: [hamstrings], def: "The deeper of the two inner muscles at the back of the thigh." }
+
+  calves: { label: Calves, kind: group, area: [lower-legs], alt: [calf, calf muscles], def: "The muscles at the back of the lower leg that push the foot down." }
+  gastrocnemius: { label: Gastrocnemius, broader: [calves], def: "The outer calf muscle. It crosses the knee and the ankle." }
+  soleus: { label: Soleus, broader: [calves], def: "The flat calf muscle under the gastrocnemius." }
+  tibialis-posterior: { label: Tibialis posterior, broader: [calves], def: "The deepest muscle at the back of the lower leg. It holds up the arch of the foot." }
+  shins: { label: Shins, kind: group, area: [lower-legs], alt: [shin, shin muscles], def: "The muscles at the front of the lower leg that lift the foot and the toes." }
+  tibialis-anterior: { label: Tibialis anterior, broader: [shins], def: "The main muscle at the front of the shin. It lifts the foot." }
+  extensor-digitorum-longus: { label: Extensor digitorum longus, broader: [shins], def: "A muscle at the front of the lower leg that lifts the four smaller toes." }
+  extensor-hallucis-longus: { label: Extensor hallucis longus, broader: [shins], def: "A muscle at the front of the lower leg that lifts the big toe." }

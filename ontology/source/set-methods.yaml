@@ -1,0 +1,30 @@
+title: Set methods
+definition: Ways to organise sets and repetitions.
+concepts:
+  straight-set: { label: Straight sets, alt: [straight set, straight, normal sets], def: "Sets of one exercise with the same weight, with rest between them." }
+  combined-sets: { label: Combined sets, def: "Two or more exercises one after the other with little or no rest." }
+  superset: { label: Superset, alt: [supersets], broader: [combined-sets], def: "Two exercises one after the other without rest." }
+  triset: { label: Triset, alt: [tri-set, tri-sets, trisets, tri sets], broader: [combined-sets], def: "Three exercises one after the other without rest." }
+  giant-set: { label: Giant set, alt: [giant sets], broader: [combined-sets], def: "Four or more exercises one after the other without rest." }
+  circuit: { label: Circuit, alt: [circuit training], broader: [combined-sets], def: "A round of several exercises, done more than once." }
+  pre-exhaust: { label: Pre-exhaustion, alt: [pre-exhaust, pre exhaust], broader: [combined-sets], def: "An isolation exercise before a compound one for the same muscle." }
+  post-exhaust: { label: Post-exhaustion, alt: [post-exhaust, post exhaust], broader: [combined-sets], def: "An isolation exercise after a compound one for the same muscle." }
+  changing-weight: { label: Changing weight, def: "Sets in which the weight goes up or down." }
+  pyramid: { label: Pyramid, alt: [pyramid set, pyramid sets, ascending pyramid], broader: [changing-weight], def: "Each set is heavier than the last one and has fewer repetitions." }
+  reverse-pyramid: { label: Reverse pyramid, broader: [changing-weight], def: "The heaviest set comes first and the next ones are lighter with more repetitions." }
+  drop-set: { label: Drop set, alt: [drop sets, dropset, dropsets], broader: [changing-weight], def: "A set carried on with less weight, without rest, when no more repetitions are possible." }
+  strip-set: { label: Strip set, alt: [strip sets], broader: [drop-set], def: "A drop set in which plates are taken off the bar." }
+  short-rests: { label: Short rests inside a set, def: "Sets with small pauses inside them." }
+  rest-pause: { label: Rest-pause, alt: [rest pause], broader: [short-rests], def: "A hard set, a few breaths of rest and more repetitions with the same weight." }
+  cluster: { label: Cluster set, alt: [cluster, cluster sets], broader: [short-rests], def: "A heavy set cut into small groups of repetitions with planned short rests." }
+  timed-sets: { label: Timed sets, def: "Sets measured by the clock." }
+  emom: { label: EMOM, alt: [every minute on the minute], broader: [timed-sets], def: "A set starts at the beginning of every minute, and the time left is rest." }
+  amrap: { label: AMRAP, alt: [as many repetitions as possible, as many reps as possible, as many rounds as possible], broader: [timed-sets], def: "As many repetitions or rounds as possible in a set or in a fixed time." }
+  repetition-style: { label: Repetition style, def: "Ways to do the repetitions themselves." }
+  forced-reps: { label: Forced repetitions, alt: [forced reps], broader: [repetition-style], def: "A partner helps with the last repetitions." }
+  negatives: { label: Negative repetitions, alt: [negatives, negative reps, negative rep, eccentric reps], broader: [repetition-style], def: "Only the lowering part is done, slowly and with a heavy weight." }
+  tempo: { label: Tempo repetitions, alt: [tempo, tempo reps], broader: [repetition-style], def: "Each part of the repetition lasts a set number of seconds." }
+  pause-reps: { label: Pause repetitions, alt: [pause reps, paused reps], broader: [repetition-style], def: "The movement stops for a moment at its hardest point." }
+  partial-reps: { label: Partial repetitions, alt: [partial reps, partials], broader: [repetition-style], def: "Only part of the full movement is done." }
+  twenty-ones: { label: Twenty-ones, alt: [21s, twentyones], broader: [repetition-style], def: "Seven repetitions of the lower half, seven of the upper half and seven of the full movement." }
+  to-failure: { label: Training to failure, alt: [to failure, failure], broader: [repetition-style], def: "The set goes on until another full repetition is not possible." }

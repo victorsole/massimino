@@ -9,6 +9,7 @@ import { exerciseImageUrl, hideBrokenImage } from '@/lib/exercise-image';
 import { ExerciseGuide } from '@/components/workout-log/exercise_guide';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { textMatches } from '@/lib/workout/search';
+import { choicesFor, hasTerm, namesOneOf, patternTerms, type Choice } from '@/lib/vocabulary/terms';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -48,10 +49,10 @@ interface ExerciseFilters {
 interface ExerciseStats {
   totalExercises: number;
   categories: string[];
-  muscleGroups: string[];
-  equipment: string[];
+  muscleGroups: Choice[];
+  equipment: Choice[];
   bodyParts: string[];
-  movementPatterns: string[];
+  movementPatterns: Choice[];
   types: string[];
   tags: string[];
 }
@@ -178,10 +179,10 @@ export default function ExerciseLibrary() {
     return {
       totalExercises: source.length,
       categories: choices((e) => e.category),
-      muscleGroups: choices((e) => e.muscleGroups),
-      equipment: choices((e) => e.equipment),
+      muscleGroups: choicesFor('muscle', source.flatMap((e) => e.muscleGroups ?? [])),
+      equipment: choicesFor('equipment', source.flatMap((e) => e.equipment ?? [])),
       bodyParts: choices((e) => e.bodyPart),
-      movementPatterns: choices((e) => e.movementPattern),
+      movementPatterns: choicesFor('pattern', source.map((e) => e.movementPattern).filter((p) => patternTerms.find(p))),
       types: choices((e) => e.type),
       tags: choices((e) => e.tags),
     };
@@ -270,14 +271,15 @@ export default function ExerciseLibrary() {
   const filterExercises = () => {
     const same = (value: string | null | undefined, chosen?: string) => !chosen || chosen === 'all' || (value ?? '').toLowerCase() === chosen.toLowerCase();
     const has = (values: string[] | null | undefined, chosen: string) => !chosen || chosen === 'all' || (values ?? []).some((v) => same(v, chosen));
+    const is = (kind: 'muscle' | 'equipment' | 'pattern', values: string[] | null | undefined, chosen: string) => !chosen || chosen === 'all' || hasTerm(kind, values ?? [], chosen);
     let filtered = source.filter((e) =>
-      textMatches(filters.search, e.name, e.category, ...(e.muscleGroups ?? []), ...(e.equipment ?? []))
+      (textMatches(filters.search, e.name, e.category, ...(e.muscleGroups ?? []), ...(e.equipment ?? [])) || namesOneOf(filters.search, e.muscleGroups, e.equipment))
       && same(e.category, filters.category)
-      && has(e.muscleGroups, filters.muscleGroup)
-      && has(e.equipment, filters.equipment)
+      && is('muscle', e.muscleGroups, filters.muscleGroup)
+      && is('equipment', e.equipment, filters.equipment)
       && same(e.difficulty, filters.difficulty)
       && same(e.bodyPart, filters.bodyPart)
-      && same(e.movementPattern, filters.movementPattern)
+      && is('pattern', [e.movementPattern], filters.movementPattern)
       && same(e.type, filters.type)
       && has(e.tags, filters.tag)
     );
@@ -505,10 +507,8 @@ export default function ExerciseLibrary() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All muscle groups</SelectItem>
-                  {stats.muscleGroups.map(muscleGroup => (
-                    <SelectItem key={muscleGroup} value={muscleGroup}>
-                      {muscleGroup}
-                    </SelectItem>
+                  {stats.muscleGroups.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -525,10 +525,8 @@ export default function ExerciseLibrary() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All equipment</SelectItem>
-                  {stats.equipment.map(equipment => (
-                    <SelectItem key={equipment} value={equipment}>
-                      {equipment}
-                    </SelectItem>
+                  {stats.equipment.map((e) => (
+                    <SelectItem key={e.id} value={e.id}>{e.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -573,8 +571,8 @@ export default function ExerciseLibrary() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All movement patterns</SelectItem>
-                  {stats.movementPatterns.map((mp: string) => (
-                    <SelectItem key={mp} value={mp}>{mp}</SelectItem>
+                  {stats.movementPatterns.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>

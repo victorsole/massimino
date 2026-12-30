@@ -4,6 +4,7 @@ import { asksForWorkout, proposedRoutine, type ProposedWorkout } from '@/lib/wor
 import { isCoachOf } from '@/services/coaching/coach_access'
 import { addPlannedSets } from '@/services/coaching/planned_sets'
 import { exerciseIdsFor, NAME_PREFIX } from '@/services/workout/library'
+import { conceptsIn } from '@/lib/vocabulary'
 import { buildUserContext } from './context_builder'
 import { searchKnowledgeBase } from './vector_search'
 
@@ -178,6 +179,12 @@ When proposing a workout:
       kbContext = '\n\nKnowledge Base Snippets (for reference):\n' + hits.map(h => `- (${h.similarity.toFixed(2)}) ${h.content.slice(0, 300)}...`).join('\n')
     }
   } catch {}
+
+  // The words of the question that the Massimino vocabulary knows, so that "RDL" or "delts" is never guessed
+  const terms = conceptsIn(req.message)
+  if (terms.length) {
+    kbContext += '\n\nTerms in the question, as Massimino defines them (use these names, and use these meanings):\n' + terms.map(({ concept }) => `- ${concept.label}: ${concept.definition}`).join('\n')
+  }
 
   // 5) call AI provider (Mistral primary, OpenAI fallback)
   let aiText = 'I could not generate a response.'

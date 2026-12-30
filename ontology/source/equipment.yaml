@@ -1,0 +1,78 @@
+title: Equipment
+definition: "What an exercise is done with. A kind of equipment is above its variants: an exercise that needs an EZ curl bar also needs a barbell."
+concepts:
+  bodyweight: { label: Bodyweight, alt: [no equipment, body weight, body only, bodyweight only, none], def: "The person needs nothing but the floor and their own weight." }
+
+  free-weights: { label: Free weights, def: "Weights that move freely, without rails or cables." }
+  barbell: { label: Barbell, alt: [barbells, barbell and plates], broader: [free-weights], def: "A long bar with weight plates at both ends, held with two hands." }
+  olympic-barbell: { label: Olympic barbell, alt: [olympic bar], broader: [barbell], def: "A barbell with rotating sleeves for plates with a 50 mm hole." }
+  ez-curl-bar: { label: EZ curl bar, alt: [ez bar, ez barbell, e-z curl bar, curl bar], broader: [barbell], def: "A short barbell with bends that turn the wrists a little inwards." }
+  trap-bar: { label: Trap bar, alt: [hex bar], broader: [barbell], def: "A barbell with a frame to stand inside, with the handles at the sides." }
+  dumbbell: { label: Dumbbell, alt: [dumbbells], broader: [free-weights], def: "A short bar with a weight at both ends, held with one hand." }
+  kettlebell: { label: Kettlebell, alt: [kettlebells], broader: [free-weights], def: "A ball-shaped weight with a handle on top." }
+  weight-plate: { label: Weight plate, alt: [weight plates, plate, plates], broader: [free-weights], def: "A flat round weight for a barbell. It can also be held in the hands." }
+  sandbag: { label: Sandbag, alt: [sandbags], broader: [free-weights], def: "A strong bag filled with sand, with handles." }
+  bulgarian-bag: { label: Bulgarian bag, broader: [free-weights], def: "A crescent-shaped bag with handles, swung around the body." }
+  clubbell: { label: Clubbell, alt: [indian club, steel club], broader: [free-weights], def: "A club-shaped weight swung with one or two hands." }
+  macebell: { label: Macebell, alt: [mace, steel mace], broader: [free-weights], def: "A long handle with a weight at one end." }
+  sledgehammer: { label: Sledgehammer, alt: [sledge hammer, hammer], broader: [free-weights], def: "A heavy hammer swung against a tyre." }
+
+  machines: { label: Machines, alt: [machine, gym machine, gym machines], def: "Equipment that guides the movement on a fixed path." }
+  cable-machine: { label: Cable machine, alt: [cable, cables, cable station, cable machine with attachments], broader: [machines], def: "A weight stack pulled through a cable and a pulley." }
+  smith-machine: { label: Smith machine, broader: [machines], def: "A barbell that slides up and down on fixed rails." }
+  leverage-machine: { label: Leverage machine, alt: [plate loaded machine, lever machine], broader: [machines], def: "A machine whose arms turn around a fixed point and carry the weight." }
+  sled-machine: { label: Leg press sled, alt: [sled machine, leg press, hack squat machine, leg press machine], broader: [machines], def: "A machine with a loaded carriage that slides on rails and is pushed with the legs." }
+  leg-curl-machine: { label: Leg curl machine, broader: [machines], def: "A machine that loads the bending of the knee." }
+  leg-extension-machine: { label: Leg extension machine, broader: [machines], def: "A machine that loads the straightening of the knee." }
+  lat-pulldown-machine: { label: Lat pulldown machine, broader: [cable-machine], def: "A cable machine with a seat and a bar above the head." }
+
+  resistance-band: { label: Resistance band, alt: [resistance bands, band, bands, elastic band, elastic bands], def: "An elastic band that gives more resistance the more it is stretched." }
+  mini-band: { label: Mini band, alt: [miniband, loop band, hip band], broader: [resistance-band], def: "A short closed resistance band, worn around the legs or the arms." }
+
+  suspension-trainer: { label: Suspension trainer, alt: [suspension straps, trx], def: "Two straps with handles hung from a high point. The person trains with their own weight." }
+
+  supports: { label: Benches and racks, def: "Equipment that holds the person or the weight in place." }
+  bench: { label: Bench, alt: [weight bench, adjustable bench, bench flat incline], broader: [supports], def: "A padded bench to lie or sit on." }
+  flat-bench: { label: Flat bench, alt: [bench flat], broader: [bench], def: "A bench whose back is level." }
+  incline-bench: { label: Incline bench, alt: [bench incline], broader: [bench], def: "A bench whose back is raised, with the head higher than the hips." }
+  decline-bench: { label: Decline bench, alt: [bench decline], broader: [bench], def: "A bench that slopes down, with the head lower than the hips." }
+  preacher-bench: { label: Preacher bench, alt: [preacher curl bench], broader: [bench], def: "A bench with a sloping pad that holds the upper arms." }
+  squat-rack: { label: Squat rack, alt: [power rack, squat stand], broader: [supports], def: "A frame that holds a barbell at shoulder height." }
+  pull-up-bar: { label: Pull-up bar, alt: [pull up bar, pullup bar, chin-up bar, chin up bar], broader: [supports], def: "A fixed bar above the head to hang from." }
+  dip-station: { label: Dip station, alt: [dip bars, parallel bars], broader: [supports], def: "Two parallel bars at hip height to hold the body up." }
+  parallettes: { label: Parallettes, alt: [parallette bars, push-up bars], broader: [supports], def: "Two low bars to hold the body just above the floor." }
+  plyo-box: { label: Plyo box, alt: [plyometric box, jump box, box], broader: [supports], def: "A strong box to jump or step onto." }
+  step: { label: Step, alt: [aerobic step, step platform], broader: [supports], def: "A low platform to step onto." }
+  slant-board: { label: Slant board, broader: [supports], def: "A sloping board to stand on." }
+  gravity-boots: { label: Gravity boots, broader: [supports], def: "Boots with hooks to hang upside down from a bar." }
+  landmine: { label: Landmine, broader: [barbell], def: "A holder that fixes one end of a barbell to the floor and lets the other end move." }
+  chair: { label: "Chair", broader: [supports], def: "A steady chair to sit on, hold or step onto." }
+  wall: { label: Wall, broader: [supports], def: "A wall to lean or push against." }
+
+  balls-and-balance: { label: Balls and balance equipment, def: "Balls, and surfaces that move under the person." }
+  medicine-ball: { label: Medicine ball, alt: [medicine balls, med ball, slam ball, wall ball], broader: [balls-and-balance], def: "A heavy ball to throw or hold." }
+  stability-ball: { label: Stability ball, alt: [exercise ball, swiss ball, gym ball, fitball], broader: [balls-and-balance], def: "A large ball filled with air to sit or lie on." }
+  balance-trainer: { label: Half balance ball, alt: [bosu, bosu ball, balance trainer], broader: [balls-and-balance], def: "Half a ball filled with air on a flat base." }
+  balance-pad: { label: Balance pad, alt: [foam pad], broader: [balls-and-balance], def: "A soft pad that makes it harder to stand still." }
+
+  floor-equipment: { label: Mats and rollers, def: "Equipment for exercise on the floor and for loosening the muscles." }
+  exercise-mat: { label: Exercise mat, alt: [mat, yoga mat, yoga mats], broader: [floor-equipment], def: "A thin mat to lie or kneel on." }
+  foam-roller: { label: Foam roller, alt: [foam roll, roller, massage roller], broader: [floor-equipment], def: "A firm roll to press and loosen the muscles with the weight of the body." }
+  ab-wheel: { label: Ab wheel, alt: [ab roller, wheel roller, abdominal wheel], broader: [floor-equipment], def: "A small wheel with two handles to roll forwards from the knees or the feet." }
+
+  ropes: { label: Ropes, alt: [rope], def: "Ropes to jump over or to swing or climb." }
+  jump-rope: { label: Skipping rope, alt: [jump rope, jumping rope, speed rope], broader: [ropes], def: "A light rope swung under the feet." }
+  battle-ropes: { label: Battle ropes, alt: [battle rope, battling ropes], broader: [ropes], def: "Two heavy ropes fixed at one end and swung in waves." }
+  markers: { label: "Floor markers", def: "Things put on the floor to run, step or jump around." }
+  cone: { label: "Cone", alt: [cones, training cone], broader: [markers], def: "A small cone that marks a place on the floor." }
+  agility-ladder: { label: "Agility ladder", alt: [speed ladder], broader: [markers], def: "A flat ladder on the floor for fast footwork." }
+  weight-sled: { label: Weight sled, alt: [sled, prowler, push sled], def: "A loaded sled to push or pull along the floor." }
+
+  cardio-machines: { label: Cardio machines, alt: [cardio machine], def: "Machines for endurance exercise." }
+  treadmill: { label: Treadmill, broader: [cardio-machines], def: "A moving belt to walk or run on." }
+  stationary-bike: { label: Stationary bike, alt: [exercise bike, bike, stationary bicycle, spin bike, indoor bike], broader: [cardio-machines], def: "A bicycle that stays in place." }
+  rowing-machine: { label: Rowing machine, alt: [rower, indoor rower, rowing ergometer], broader: [cardio-machines], def: "A machine that copies the movement of rowing." }
+  elliptical-trainer: { label: Elliptical trainer, alt: [elliptical, elliptical machine, cross trainer], broader: [cardio-machines], def: "A machine whose pedals move in an oval, so the feet never leave them." }
+  stair-climber: { label: Stair climber, alt: [stepmill, stepmill machine, stairmaster, step mill], broader: [cardio-machines], def: "A machine with moving steps to climb." }
+  ski-ergometer: { label: Ski ergometer, alt: [skierg, skierg machine, ski erg], broader: [cardio-machines], def: "A machine that copies the arm pull of cross-country skiing." }
+  upper-body-ergometer: { label: Upper body ergometer, alt: [arm ergometer, arm bike], broader: [cardio-machines], def: "A bicycle whose pedals are turned with the hands." }

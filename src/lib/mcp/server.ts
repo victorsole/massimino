@@ -34,8 +34,8 @@ export const MCP_RATE_LIMIT = {
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const INSTRUCTIONS = [
-  'Massimino is an open-source, safety-first fitness platform. These tools read its open data: public-domain exercises with instructions, training programmes with their workouts, public teams, and Eurostat physical-activity figures by European country.',
-  'Start with search, then fetch a result by its id. For a workout, find_exercises filters by muscle group, equipment and difficulty; get_program returns a full programme.',
+  'Massimino is an open-source, safety-first fitness platform. These tools read its open data: public-domain exercises with instructions, training programmes with their workouts, public teams, a vocabulary of fitness terms, and Eurostat physical-activity figures by European country.',
+  'Start with search, then fetch a result by its id. For a workout, find_exercises filters by muscle group, equipment and difficulty; find_similar_exercises finds a replacement; get_program returns a full programme; look_up_term explains a word.',
   'This is general fitness information, not medical advice. Tell people with an injury or a medical condition to ask a professional first.',
 ].join(' ');
 

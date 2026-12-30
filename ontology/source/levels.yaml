@@ -1,0 +1,8 @@
+title: Levels
+definition: How much experience an exercise or a programme asks for. In order from the first to the last.
+ordered: true
+concepts:
+  beginner: { label: Beginner, alt: [novice, starter], def: "For a person who is new to this kind of training." }
+  intermediate: { label: Intermediate, def: "For a person who trains regularly and knows the basic exercises." }
+  advanced: { label: Advanced, alt: [expert], def: "For a person with years of regular training." }
+  elite: { label: Elite, alt: [professional], def: "For a person who competes at a high level." }

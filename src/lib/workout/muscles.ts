@@ -1,5 +1,6 @@
-/** The exercise library names muscles in many ways ("Quads", "quadriceps", "Upper Back"): one list for charts. */
+import { areaTerms, muscleTerms } from '@/lib/vocabulary/terms';
 
+/** The library names muscles in many ways ("Quads", "quadriceps", "Upper Back"): one short list for charts and filters. */
 export const MUSCLES = [
   'Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Forearms',
   'Core', 'Lower back', 'Glutes', 'Quads', 'Hamstrings', 'Calves',
@@ -7,31 +8,24 @@ export const MUSCLES = [
 
 export type Muscle = (typeof MUSCLES)[number];
 
-const WORDS: [RegExp, Muscle][] = [
-  [/lower.?back|erector|spinal|lumbar/, 'Lower back'],
-  [/chest|pec/, 'Chest'],
-  [/delt|shoulder|rotator/, 'Shoulders'],
-  [/bicep|brachialis/, 'Biceps'],
-  [/tricep/, 'Triceps'],
-  [/forearm|wrist|grip|brachioradialis/, 'Forearms'],
-  [/hamstring/, 'Hamstrings'],
-  [/quad|thigh|adductor|hip.?flexor|vastus/, 'Quads'],
-  [/glute|abductor|\bhips?\b/, 'Glutes'],
-  [/calf|calves|soleus|gastrocnemius|tibialis/, 'Calves'],
-  [/\babs?\b|abdom|core|oblique|waist|serratus/, 'Core'],
-  [/lat|back|trap|rhomboid|teres/, 'Back'],
-];
+/** Where each group of the vocabulary is counted. A muscle is counted with the nearest group above it. */
+const CHART: Record<string, Muscle> = {
+  chest: 'Chest', back: 'Back', shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', core: 'Core',
+  'lower-back': 'Lower back', glutes: 'Glutes', abductors: 'Glutes', piriformis: 'Glutes', quadriceps: 'Quads', 'hip-flexors': 'Quads',
+  adductors: 'Quads', hamstrings: 'Hamstrings', calves: 'Calves', shins: 'Calves',
+};
+/** Some exercises name a part of the body where the muscle should be. */
+const CHART_AREAS: Record<string, Muscle> = { trunk: 'Core', hips: 'Glutes', 'upper-legs': 'Quads', wrists: 'Forearms' };
+
+function chartMuscle(group: string): Muscle | undefined {
+  const muscle = muscleTerms.find(group);
+  if (muscle) return muscleTerms.up(muscle.id).map((id) => CHART[id]).find(Boolean);
+  return CHART_AREAS[areaTerms.find(group)?.id ?? ''];
+}
 
 /** The muscles of an exercise, each once, in the order the library gives them. */
-export function musclesOf(groups: string[]): Muscle[] {
-  const found = new Set<Muscle>();
-  for (const group of groups) {
-    const word = group.toLowerCase();
-    const match = WORDS.find(([re]) => re.test(word));
-    if (match) found.add(match[1]);
-  }
-  return Array.from(found);
-}
+export const musclesOf = (groups: string[]): Muscle[] =>
+  Array.from(new Set(groups.map(chartMuscle).filter((muscle): muscle is Muscle => muscle !== undefined)));
 
 /**
  * Working sets per muscle. The first muscle of an exercise counts as a whole set and the

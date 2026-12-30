@@ -19,5 +19,6 @@ describe('searching the library', () => {
   it('puts the exercises for that muscle before those that help', () => expect(names('', 'Triceps')).toEqual(['Close-Grip Bench Press', 'Barbell Bench Press']));
   it('knows both ways to write bodyweight', () => expect(names('', '', 'Bodyweight')).toEqual(['Plank', 'Pull-up']));
   it('finds nothing for nonsense', () => expect(names('zzz')).toEqual([]));
-  it('reads equipment', () => expect(equipmentOf(['body_only', 'Bodyweight', 'other', 'exercise_ball'])).toEqual(['Bodyweight', 'Exercise ball']));
+  it('reads equipment', () => expect(equipmentOf(['body_only', 'Bodyweight', 'other', 'exercise_ball'])).toEqual(['Bodyweight', 'Stability ball']));
+  it('finds a muscle by any of its names', () => expect(names('pecs')).toEqual(['Barbell Bench Press', 'Close-Grip Bench Press', 'Incline Dumbbell Bench Press']));
 });

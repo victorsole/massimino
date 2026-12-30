@@ -186,6 +186,11 @@ const nextConfig = {
           destination: '/massichat',
           permanent: true,
         },
+        // A program that asks for the vocabulary as data gets the file; a person gets the page
+        ...['/vocabulary', '/vocabulary/:path*', '/ontology'].flatMap((source) => [
+          { source, has: [{ type: 'header', key: 'accept', value: '.*text/turtle.*' }], destination: '/ontology/massimino.ttl', statusCode: 303 },
+          { source, has: [{ type: 'header', key: 'accept', value: '.*application/ld\\+json.*' }], destination: '/ontology/massimino.jsonld', statusCode: 303 },
+        ]),
         // Bare usernames (massimino.fitness/{username}) are handled by src/app/[username]/page.tsx,
         // which only redirects when the username exists and 404s otherwise.
       ];

@@ -1,16 +1,12 @@
 import type { LibraryExercise } from '@/services/workout/library';
+import { equipmentTerms, namesOneOf } from '@/lib/vocabulary/terms';
 import { musclesOf } from './muscles';
 
-/** "body_only" and "Bodyweight" are one kind of equipment; "e-z curl bar" reads "E-z curl bar". */
+/** "body_only" and "Bodyweight" are one kind of equipment. A word the vocabulary does not know stays as it is. */
 export function equipmentOf(equipment: string[]): string[] {
   return Array.from(new Set(equipment.filter((e) => e && !/^(none|other|null)$/i.test(e)).map((e) => {
     const word = e.replace(/_/g, ' ').trim().toLowerCase();
-    if (/^body/.test(word)) return 'Bodyweight';
-    if (/^dumbbells?$/.test(word)) return 'Dumbbell';
-    if (/^kettlebells?$/.test(word)) return 'Kettlebell';
-    if (/^(resistance )?bands?$/.test(word)) return 'Bands';
-    if (/^cables?( machine)?$/.test(word)) return 'Cable';
-    return word.charAt(0).toUpperCase() + word.slice(1);
+    return equipmentTerms.find(e)?.label ?? word.charAt(0).toUpperCase() + word.slice(1);
   })));
 }
 
@@ -37,7 +33,7 @@ export function searchLibrary(all: LibraryExercise[], { query, muscle, equipment
   return all
     .filter((e) => (!muscle || (musclesOf(e.muscles) as string[]).includes(muscle)) && (!equipment || equipmentOf(e.equipment).includes(equipment)))
     .flatMap((e) => {
-      if (!textMatches(query, e.name)) return [];
+      if (!textMatches(query, e.name) && !namesOneOf(query, e.muscles, e.equipment)) return [];
       const name = words(e.name);
       const starts = asked.length > 0 && name.join(' ').startsWith(asked.join(' '));
       return [{ e, starts, length: name.length, main: muscle !== '' && musclesOf(e.muscles)[0] === muscle }];

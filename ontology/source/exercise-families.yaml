@@ -1,0 +1,88 @@
+# "muscles" is the muscle that at least six in ten of the exercises of the family name first in
+# free-exercise-db (public domain). Where they do not agree it is left out.
+title: Exercise families
+definition: Basic exercises and their variants. An exercise belongs to the family whose name it carries, so its variants can replace it.
+concepts:
+  squat: { label: Squat, alt: [squats], pattern: [squat], muscles: [quadriceps], def: "Lowering the body by bending the hips and the knees with both feet on the floor, then standing up." }
+  back-squat: { label: Back squat, alt: [barbell squat, barbell full squat], broader: [squat], pattern: [squat], muscles: [quadriceps], def: "A squat with a barbell on the upper back." }
+  front-squat: { label: Front squat, alt: [front barbell squat, barbell front squat], broader: [squat], pattern: [squat], muscles: [quadriceps], def: "A squat with the weight at the front of the shoulders." }
+  goblet-squat: { label: Goblet squat, broader: [squat], pattern: [squat], muscles: [quadriceps], def: "A squat with one weight held at the chest." }
+  hack-squat: { label: Hack squat, broader: [squat], pattern: [squat], muscles: [quadriceps], def: "A squat on a machine or with a barbell held behind the legs." }
+  split-squat: { label: Split squat, alt: [bulgarian split squat], broader: [lunge], pattern: [lunge], muscles: [quadriceps], def: "Lowering and lifting the body with one foot in front of the other and the feet in place." }
+  leg-press: { label: Leg press, pattern: [squat], muscles: [quadriceps], def: "Pushing a loaded platform away with the legs." }
+  deadlift: { label: Deadlift, alt: [deadlifts, conventional deadlift], pattern: [hinge], def: "Lifting a weight from the floor until the body stands upright." }
+  romanian-deadlift: { label: Romanian deadlift, alt: [rdl, stiff leg deadlift, stiff legged deadlift, straight leg deadlift], broader: [deadlift], pattern: [hinge], muscles: [hamstrings], def: "A deadlift that starts from standing and goes down with almost straight knees." }
+  sumo-deadlift: { label: Sumo deadlift, broader: [deadlift], pattern: [hinge], muscles: [hamstrings], def: "A deadlift with the feet wide and the hands between the knees." }
+  good-morning: { label: Good morning, alt: [good mornings], pattern: [hinge], muscles: [hamstrings], def: "Bending forwards at the hips with a weight on the upper back." }
+  hip-thrust: { label: Hip thrust, alt: [hip thrusts], pattern: [hinge], muscles: [glutes], def: "Lifting the hips with the upper back on a bench." }
+  glute-bridge: { label: Glute bridge, alt: [hip bridge], broader: [hip-thrust], pattern: [hinge], muscles: [glutes], def: "Lifting the hips while lying on the back." }
+  kettlebell-swing: { label: Kettlebell swing, alt: [kettlebell swings], pattern: [hinge], muscles: [hamstrings], def: "Swinging a kettlebell forwards with a fast hip movement." }
+  back-extension: { label: Back extension, alt: [hyperextension, hyperextensions, back extensions, reverse hyperextension], pattern: [hinge], muscles: [lower-back], def: "Lifting the trunk or the legs against gravity by straightening the hips and the back." }
+  lunge: { label: Lunge, alt: [lunges], pattern: [lunge], muscles: [quadriceps], def: "A step that lowers the body until both knees are bent." }
+  step-up: { label: Step-up, alt: [step up, step ups, step up with knee raise], pattern: [lunge], muscles: [quadriceps], def: "Stepping onto a box or a bench with one leg." }
+  leg-extension: { label: Leg extension, alt: [leg extensions], mechanics: [isolation], muscles: [quadriceps], def: "Straightening the knees against a resistance while sitting." }
+  leg-curl: { label: Leg curl, alt: [leg curls, hamstring curl], mechanics: [isolation], muscles: [hamstrings], def: "Bending the knees against a resistance." }
+  calf-raise: { label: Calf raise, alt: [calf raises, heel raise, calf press], mechanics: [isolation], muscles: [calves], def: "Rising onto the toes against a resistance." }
+  bench-press: { label: Bench press, alt: [chest press], pattern: [horizontal-push], muscles: [chest], def: "Pushing a weight up from the chest while lying on a bench, or forwards from the chest on a machine." }
+  incline-bench-press: { label: Incline bench press, alt: [incline press, incline chest press], broader: [bench-press], pattern: [horizontal-push], muscles: [chest], def: "A bench press on a bench with the head higher than the hips." }
+  decline-bench-press: { label: Decline bench press, alt: [decline press, decline chest press], broader: [bench-press], pattern: [horizontal-push], muscles: [chest], def: "A bench press on a bench with the head lower than the hips." }
+  floor-press: { label: Floor press, broader: [bench-press], pattern: [horizontal-push], def: "A bench press lying on the floor." }
+  push-up: { label: Push-up, alt: [pushup, push up, push-ups, pushups, press-up], pattern: [horizontal-push], muscles: [chest], def: "Lowering and pushing up the body with the hands on the floor." }
+  dip: { label: Dip, alt: [dips], pattern: [push], muscles: [triceps], def: "Lowering and lifting the body between two bars or against a bench." }
+  chest-fly: { label: Chest fly, alt: [fly, flye, flyes, flys, chest flyes, cable crossover, pec deck, butterfly], mechanics: [isolation], muscles: [chest], def: "Bringing the arms together in front of the chest with the elbows almost still." }
+  pullover: { label: Pullover, alt: [pullovers], muscles: [chest], def: "Bringing a weight from behind the head to above the chest while lying down." }
+  overhead-press: { label: Overhead press, alt: [shoulder press, military press, overhead shoulder press, standing dumbbell press, seated dumbbell press], pattern: [vertical-push], muscles: [shoulders], def: "Pushing a weight from the shoulders to above the head." }
+  push-press: { label: Push press, broader: [overhead-press], pattern: [vertical-push], muscles: [shoulders], def: "An overhead press that starts with a small push from the legs." }
+  lateral-raise: { label: Lateral raise, alt: [side lateral raise, lateral raises, side raise], mechanics: [isolation], muscles: [shoulders], def: "Lifting the arms out to the sides." }
+  front-raise: { label: Front raise, alt: [front raises, front dumbbell raise, front cable raise, front plate raise, front barbell raise, front delt raise], mechanics: [isolation], muscles: [shoulders], def: "Lifting the arms forwards." }
+  rear-delt-fly: { label: Rear delt fly, alt: [reverse fly, reverse flyes, reverse machine flyes, back flyes, rear delt raise, rear delt row, rear lateral raise, bent over lateral raise], mechanics: [isolation], muscles: [shoulders], def: "Opening the arms to the sides with the trunk bent forwards." }
+  face-pull: { label: Face pull, pattern: [horizontal-pull], def: "Pulling a rope or a band towards the face." }
+  shrug: { label: Shrug, alt: [shrugs], mechanics: [isolation], muscles: [traps], def: "Lifting the shoulders towards the ears." }
+  upright-row: { label: Upright row, alt: [upright rows, upright barbell row, upright cable row], pattern: [pull], def: "Pulling a weight up along the body with the elbows out." }
+  row: { label: Row, alt: [rows], pattern: [horizontal-pull], muscles: [middle-back], def: "Pulling a weight towards the trunk." }
+  bent-over-row: { label: Bent-over row, alt: [bent over row, bent over rows, barbell row, dumbbell row], broader: [row], pattern: [horizontal-pull], muscles: [middle-back], def: "A row with the trunk bent forwards." }
+  seated-row: { label: Seated row, alt: [seated cable rows, seated cable row, cable seated row], broader: [row], pattern: [horizontal-pull], muscles: [middle-back], def: "A row while sitting." }
+  inverted-row: { label: Inverted row, broader: [row], pattern: [horizontal-pull], muscles: [middle-back], def: "Pulling the body up to a bar while hanging below it with the feet on the floor." }
+  pull-up: { label: Pull-up, alt: [pullup, pull up, pullups, pull-ups], pattern: [vertical-pull], muscles: [lats], def: "Pulling the body up to a bar from a hang." }
+  chin-up: { label: Chin-up, alt: [chin up, chinup, chin, chin-ups], broader: [pull-up], pattern: [vertical-pull], muscles: [lats], def: "A pull-up with the palms towards the face." }
+  lat-pulldown: { label: Lat pulldown, alt: [pulldown, pull down, pulldowns, lat pull down], pattern: [vertical-pull], muscles: [lats], def: "Pulling a bar down to the chest while sitting." }
+  biceps-curl: { label: Biceps curl, alt: [bicep curl, curl, curls, arm curl], mechanics: [isolation], muscles: [biceps], def: "Bending the elbows against a resistance." }
+  hammer-curl: { label: Hammer curl, alt: [hammer curls], broader: [biceps-curl], mechanics: [isolation], muscles: [biceps], def: "A biceps curl with the thumbs up." }
+  preacher-curl: { label: Preacher curl, alt: [preacher curls], broader: [biceps-curl], mechanics: [isolation], muscles: [biceps], def: "A biceps curl with the upper arms on a sloping pad." }
+  wrist-curl: { label: Wrist curl, alt: [wrist curls], mechanics: [isolation], muscles: [forearms], def: "Bending the wrists against a resistance." }
+  triceps-extension: { label: Triceps extension, alt: [tricep extension, triceps press, skullcrusher, skull crusher, french press, triceps kickback, tricep kickback, tricep dumbbell kickback, dumbbell kickback], mechanics: [isolation], muscles: [triceps], def: "Straightening the elbows against a resistance." }
+  triceps-pushdown: { label: Triceps pushdown, alt: [tricep pushdown, pushdown], broader: [triceps-extension], mechanics: [isolation], muscles: [triceps], def: "A triceps extension pushing down a cable or a band." }
+  crunch: { label: Crunch, alt: [crunches], mechanics: [isolation], muscles: [abdominals], def: "Lifting the shoulders from the floor by bending the trunk." }
+  sit-up: { label: Sit-up, alt: [situp, sit up, sit-ups], muscles: [abdominals], def: "Lifting the whole trunk from the floor until sitting." }
+  leg-raise: { label: Leg raise, alt: [leg raises, hanging leg raise, knee raise], def: "Lifting the legs while hanging, lying or sitting." }
+  plank: { label: Plank, alt: [planks, front plank], mechanics: [static-force], muscles: [abdominals], def: "Holding the body straight on the forearms or the hands and the toes." }
+  side-plank: { label: Side plank, alt: [side bridge], broader: [plank], mechanics: [static-force], muscles: [abdominals], def: "A plank on one side." }
+  russian-twist: { label: Russian twist, pattern: [rotation], muscles: [abdominals], def: "Turning the trunk from side to side while sitting with the trunk leaning back." }
+  pallof-press: { label: Pallof press, pattern: [anti-rotation], muscles: [abdominals], def: "Pushing a cable or a band away from the chest while the trunk resists turning." }
+  ab-rollout: { label: Ab rollout, alt: [rollout, ab roller], muscles: [abdominals], def: "Rolling a wheel or a bar forwards and back with the trunk held straight." }
+  hip-abduction: { label: Hip abduction, alt: [thigh abductor], mechanics: [isolation], muscles: [abductors], def: "Moving the leg out against a resistance." }
+  hip-adduction: { label: Hip adduction, alt: [thigh adductor], mechanics: [isolation], muscles: [adductors], def: "Moving the leg in against a resistance." }
+  farmers-walk: { label: Farmer's walk, alt: [farmers walk, farmer carry, farmers carry, farmer's carry], pattern: [carry], def: "Walking with a heavy weight in each hand." }
+  clean: { label: Clean, alt: [power clean, hang clean], training: [olympic-weightlifting], def: "Lifting a weight from the floor to the shoulders in one fast movement." }
+  clean-and-jerk: { label: Clean and jerk, training: [olympic-weightlifting], muscles: [shoulders], def: "A clean followed by a jerk, which takes the weight above the head." }
+  snatch: { label: Snatch, alt: [power snatch, hang snatch], training: [olympic-weightlifting], def: "Lifting a weight from the floor to above the head in one movement." }
+  jump: { label: Jump, alt: [jumps, box jump, jump squat, squat jump, lunge jump, split jump], training: [plyometrics], muscles: [quadriceps], def: "Leaving the floor with a fast effort of the legs." }
+  burpee: { label: Burpee, alt: [burpees, squat thrust, squat thrusts], def: "A squat, a plank and a jump joined in one movement." }
+  mountain-climber: { label: Mountain climber, alt: [mountain climbers], muscles: [quadriceps], def: "Bringing the knees to the chest one after the other from a push-up position." }
+  running: { label: Running, alt: [jogging, sprint, sprints], pattern: [gait], training: [cardio], muscles: [quadriceps], def: "Moving on foot with a moment in which both feet are off the floor." }
+  walking: { label: Walking, pattern: [gait], training: [cardio], muscles: [quadriceps], def: "Moving on foot with one foot always on the floor." }
+  cycling: { label: Cycling, alt: [bicycling, biking], training: [cardio], muscles: [quadriceps], def: "Riding a bicycle outside or in place." }
+  rowing: { label: Rowing, alt: [rowing ergometer exercise], training: [cardio], muscles: [quadriceps], def: "Moving a boat with oars, or the same movement on a machine." }
+  arnold-press: { label: "Arnold press", alt: [arnold dumbbell press], broader: [overhead-press], pattern: [vertical-push], muscles: [shoulders], def: "A dumbbell overhead press in which the palms turn from the face to the front." }
+  handstand-push-up: { label: "Handstand push-up", alt: [handstand push up, handstand push ups, handstand pushup], broader: [push-up], pattern: [vertical-push], muscles: [shoulders], def: "A push-up upside down with the feet above the head." }
+  rack-pull: { label: "Rack pull", alt: [rack pulls], broader: [deadlift], pattern: [hinge], muscles: [lower-back], def: "A deadlift that starts with the bar on supports near the knees." }
+  pull-through: { label: "Pull-through", alt: [pull through, cable pull through], pattern: [hinge], muscles: [glutes], def: "Standing up from a hinge while pulling a cable or a band between the legs." }
+  glute-ham-raise: { label: "Glute-ham raise", alt: [glute ham raise], muscles: [hamstrings], def: "Lifting the body from the knees with the feet held in place." }
+  glute-kickback: { label: "Glute kickback", alt: [cable kickback, donkey kick, donkey kicks], mechanics: [isolation], muscles: [glutes], def: "Taking one leg backwards against a resistance." }
+  jerk: { label: "Jerk", alt: [push jerk, power jerk, split jerk], training: [olympic-weightlifting], muscles: [shoulders], def: "Taking a weight from the shoulders to above the head by dipping under it." }
+  side-bend: { label: "Side bend", alt: [side bends], mechanics: [isolation], muscles: [abdominals], def: "Bending the trunk to the side against a resistance." }
+  shoulder-external-rotation: { label: "External rotation", mechanics: [isolation], muscles: [shoulders], def: "Turning the upper arm outwards against a resistance." }
+  shoulder-internal-rotation: { label: "Internal rotation", mechanics: [isolation], muscles: [shoulders], def: "Turning the upper arm inwards against a resistance." }
+  turkish-get-up: { label: "Turkish get-up", alt: [turkish get up], muscles: [shoulders], def: "Standing up from the floor with a weight held above the head." }
+  rope-skipping: { label: "Rope skipping", alt: [jump rope, rope jumping, skipping rope], training: [cardio], muscles: [quadriceps], def: "Jumping over a turning rope." }
+  stair-climbing: { label: "Stair climbing", alt: [stair climber, stairmaster, step mill], pattern: [gait], training: [cardio], muscles: [quadriceps], def: "Going up stairs or moving steps." }

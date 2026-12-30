@@ -21,6 +21,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "test": "vitest run",
+    "ontology:build": "node scripts/ontology/build.mjs",
+    "ontology:check": "node scripts/ontology/build.mjs --check",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
@@ -107,7 +109,8 @@
     "tailwindcss": "^3.3.6",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": ">=22 <25"

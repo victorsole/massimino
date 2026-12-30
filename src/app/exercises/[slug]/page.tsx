@@ -8,6 +8,8 @@ import { appUrl } from '@/lib/app-url';
 import { exerciseImageUrl } from '@/lib/exercise-image';
 import { capital, equipmentName, exercisePath, exerciseSteps, inWords, muscleExercises, musclePath, MUSCLES } from '@/lib/exercise_page';
 import { shortText } from '@/lib/programme_page';
+import { LISTS, vocabularyPath } from '@/lib/vocabulary';
+import { familyOf } from '@/lib/vocabulary/family';
 import { publicExercise, publicExercises } from '@/services/workout/public_exercises';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -46,6 +48,8 @@ export default async function ExercisePage({ params }: Props) {
     .filter((e) => e.slug !== exercise.slug && e.full)
     .sort((a, b) => Number(b.equipment[0] === exercise.equipment[0]) - Number(a.equipment[0] === exercise.equipment[0]))
     .slice(0, 6);
+  const families = LISTS['exercise-families'];
+  const family = families.get(familyOf(exercise.name, families) ?? '');
   const hub = main && MUSCLES.includes(main) ? main : null;
 
   return (
@@ -119,6 +123,14 @@ export default async function ExercisePage({ params }: Props) {
             )}
             <dt className="text-muted-foreground">Equipment</dt>
             <dd className="font-medium">{capital(inWords(exercise.equipment.map(equipmentName)))}</dd>
+            {family && (
+              <>
+                <dt className="text-muted-foreground">Kind of</dt>
+                <dd className="font-medium">
+                  <Link href={vocabularyPath('exercise-families', family.id)} prefetch={false} className="text-brand-primary underline underline-offset-4">{family.label}</Link>
+                </dd>
+              </>
+            )}
             <dt className="text-muted-foreground">Level</dt>
             <dd className="font-medium">{exercise.level}</dd>
           </dl>

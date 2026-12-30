@@ -1,0 +1,16 @@
+title: Movement patterns
+definition: The basic ways the body moves under load. Exercises with the same pattern and the same main muscles can often replace each other.
+concepts:
+  squat: { label: Squat, alt: [squat pattern], def: "Bending the hips, the knees and the ankles together to lower the body, then standing up." }
+  hinge: { label: Hinge, alt: [hinge pattern, hip hinge], def: "Bending at the hips with the back straight and the knees almost still, then standing up." }
+  lunge: { label: Lunge, alt: [lunge pattern, single leg pattern, split stance], def: "Lowering and lifting the body with one leg in front of the other, or on one leg." }
+  push: { label: Push, alt: [push pattern, press pattern, press], def: "Moving a weight or the body away with the arms." }
+  horizontal-push: { label: Horizontal push, alt: [horizontal press], broader: [push], def: "Pushing forwards, away from the chest." }
+  vertical-push: { label: Vertical push, alt: [vertical press, overhead push], broader: [push], def: "Pushing up above the head." }
+  pull: { label: Pull, alt: [pull pattern], def: "Bringing a weight or the body closer with the arms." }
+  horizontal-pull: { label: Horizontal pull, alt: [row pattern], broader: [pull], def: "Pulling towards the trunk from the front." }
+  vertical-pull: { label: Vertical pull, broader: [pull], def: "Pulling down from above the head, or pulling the body up." }
+  carry: { label: Carry, alt: [loaded carry], def: "Walking or standing while holding a weight." }
+  rotation: { label: Rotation, def: "Turning the trunk against a resistance." }
+  anti-rotation: { label: Anti-rotation, alt: [antirotation], def: "Holding the trunk still against a force that would turn it." }
+  gait: { label: Gait, alt: [locomotion], def: "Moving from one place to another: walking, running, crawling or climbing." }

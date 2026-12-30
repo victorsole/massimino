@@ -1,0 +1,46 @@
+# The same concept in other open vocabularies, checked one by one on 2026-12-30.
+#   exact: the same meaning. close: nearly the same; UBERON is close because it describes all animals, not only people.
+muscles:
+  pectoralis-major: { exact: ["http://www.wikidata.org/entity/Q532798"], close: ["http://purl.obolibrary.org/obo/UBERON_0002381"] }
+  pectoralis-minor: { exact: ["http://www.wikidata.org/entity/Q757083"], close: ["http://purl.obolibrary.org/obo/UBERON_0001100"] }
+  serratus-anterior: { exact: ["http://www.wikidata.org/entity/Q743294"], close: ["http://purl.obolibrary.org/obo/UBERON_0001125"] }
+  latissimus-dorsi: { exact: ["http://www.wikidata.org/entity/Q283673"], close: ["http://purl.obolibrary.org/obo/UBERON_0001112"] }
+  trapezius: { exact: ["http://www.wikidata.org/entity/Q204113"], close: ["http://purl.obolibrary.org/obo/UBERON_0002380"] }
+  levator-scapulae: { exact: ["http://www.wikidata.org/entity/Q755141"], close: ["http://purl.obolibrary.org/obo/UBERON_0005461"] }
+  teres-major: { exact: ["http://www.wikidata.org/entity/Q56658"], close: ["http://purl.obolibrary.org/obo/UBERON_0001478"] }
+  teres-minor: { exact: ["http://www.wikidata.org/entity/Q74963"], close: ["http://purl.obolibrary.org/obo/UBERON_0010496"] }
+  infraspinatus: { exact: ["http://www.wikidata.org/entity/Q19087"], close: ["http://purl.obolibrary.org/obo/UBERON_0001477"] }
+  supraspinatus: { exact: ["http://www.wikidata.org/entity/Q74959"], close: ["http://purl.obolibrary.org/obo/UBERON_0002383"] }
+  subscapularis: { exact: ["http://www.wikidata.org/entity/Q130050"], close: ["http://purl.obolibrary.org/obo/UBERON_0001129"] }
+  erector-spinae: { exact: ["http://www.wikidata.org/entity/Q774933"], close: ["http://purl.obolibrary.org/obo/UBERON_0002462"] }
+  deltoid: { exact: ["http://www.wikidata.org/entity/Q130243"], close: ["http://purl.obolibrary.org/obo/UBERON_0001476"] }
+  biceps-brachii: { exact: ["http://www.wikidata.org/entity/Q201363"], close: ["http://purl.obolibrary.org/obo/UBERON_0001507"] }
+  brachialis: { exact: ["http://www.wikidata.org/entity/Q752441"], close: ["http://purl.obolibrary.org/obo/UBERON_0001506"] }
+  brachioradialis: { exact: ["http://www.wikidata.org/entity/Q385484"], close: ["http://purl.obolibrary.org/obo/UBERON_0011011"] }
+  triceps-brachii: { exact: ["http://www.wikidata.org/entity/Q83379"], close: ["http://purl.obolibrary.org/obo/UBERON_0001509"] }
+  rectus-abdominis: { exact: ["http://www.wikidata.org/entity/Q275150"], close: ["http://purl.obolibrary.org/obo/UBERON_0002382"] }
+  external-oblique: { exact: ["http://www.wikidata.org/entity/Q746123"], close: ["http://purl.obolibrary.org/obo/UBERON_0005442"] }
+  internal-oblique: { exact: ["http://www.wikidata.org/entity/Q1334595"], close: ["http://purl.obolibrary.org/obo/UBERON_0005454"] }
+  transversus-abdominis: { exact: ["http://www.wikidata.org/entity/Q1427665"], close: ["http://purl.obolibrary.org/obo/UBERON_0001221"] }
+  quadratus-lumborum: { exact: ["http://www.wikidata.org/entity/Q1426052"], close: ["http://purl.obolibrary.org/obo/UBERON_0001220"] }
+  iliopsoas: { exact: ["http://www.wikidata.org/entity/Q2083654"], close: ["http://purl.obolibrary.org/obo/UBERON_0001999"] }
+  gluteus-maximus: { exact: ["http://www.wikidata.org/entity/Q637545"], close: ["http://purl.obolibrary.org/obo/UBERON_0001370"] }
+  gluteus-medius: { exact: ["http://www.wikidata.org/entity/Q1126170"], close: ["http://purl.obolibrary.org/obo/UBERON_0001371"] }
+  gluteus-minimus: { exact: ["http://www.wikidata.org/entity/Q523799"], close: ["http://purl.obolibrary.org/obo/UBERON_0008521"] }
+  tensor-fasciae-latae: { exact: ["http://www.wikidata.org/entity/Q1429453"], close: ["http://purl.obolibrary.org/obo/UBERON_0001376"] }
+  quadriceps: { exact: ["http://www.wikidata.org/entity/Q504536"], close: ["http://purl.obolibrary.org/obo/UBERON_0001377"] }
+  rectus-femoris: { exact: ["http://www.wikidata.org/entity/Q1633822"], close: ["http://purl.obolibrary.org/obo/UBERON_0001378"] }
+  vastus-lateralis: { exact: ["http://www.wikidata.org/entity/Q975459"], close: ["http://purl.obolibrary.org/obo/UBERON_0001379"] }
+  vastus-medialis: { exact: ["http://www.wikidata.org/entity/Q1590935"], close: ["http://purl.obolibrary.org/obo/UBERON_0001380"] }
+  vastus-intermedius: { exact: ["http://www.wikidata.org/entity/Q1812578"], close: ["http://purl.obolibrary.org/obo/UBERON_0014847"] }
+  hamstrings: { exact: ["http://www.wikidata.org/entity/Q196002"], close: ["http://purl.obolibrary.org/obo/UBERON_0002463"] }
+  biceps-femoris: { exact: ["http://www.wikidata.org/entity/Q601016"], close: ["http://purl.obolibrary.org/obo/UBERON_0001374"] }
+  semitendinosus: { exact: ["http://www.wikidata.org/entity/Q1163035"], close: ["http://purl.obolibrary.org/obo/UBERON_0001375"] }
+  semimembranosus: { exact: ["http://www.wikidata.org/entity/Q1270633"], close: ["http://purl.obolibrary.org/obo/UBERON_0001381"] }
+  adductors: { exact: ["http://www.wikidata.org/entity/Q2514016"], close: ["http://purl.obolibrary.org/obo/UBERON_0011144"] }
+  sartorius: { exact: ["http://www.wikidata.org/entity/Q740337"], close: ["http://purl.obolibrary.org/obo/UBERON_0001373"] }
+  gracilis: { exact: ["http://www.wikidata.org/entity/Q1428669"], close: ["http://purl.obolibrary.org/obo/UBERON_0000950"] }
+  gastrocnemius: { exact: ["http://www.wikidata.org/entity/Q943203"], close: ["http://purl.obolibrary.org/obo/UBERON_0001388"] }
+  soleus: { exact: ["http://www.wikidata.org/entity/Q1954164"], close: ["http://purl.obolibrary.org/obo/UBERON_0001389"] }
+  tibialis-anterior: { exact: ["http://www.wikidata.org/entity/Q975054"], close: ["http://purl.obolibrary.org/obo/UBERON_0001385"] }
+  sternocleidomastoid: { exact: ["http://www.wikidata.org/entity/Q272830"], close: ["http://purl.obolibrary.org/obo/UBERON_0001128"] }

@@ -1,0 +1,27 @@
+title: Training types
+definition: Kinds of training an exercise, a session or a programme can be.
+concepts:
+  resistance-training: { label: Resistance training, alt: [resistance, strength training, weight training, resistance exercise], def: "Exercise in which the muscles work against a weight or another resistance." }
+  olympic-weightlifting: { label: Olympic weightlifting, alt: [olympic, weightlifting, olympic lifting], broader: [resistance-training], def: "Training for the snatch and the clean and jerk." }
+  powerlifting: { label: Powerlifting, broader: [resistance-training], def: "Training for the squat, the bench press and the deadlift." }
+  strongman-training: { label: Strongman training, alt: [strongman], broader: [resistance-training], def: "Lifting, carrying and pulling heavy and awkward objects." }
+  bodyweight-training: { label: Bodyweight training, alt: [calisthenics], broader: [resistance-training], def: "Resistance training with the weight of the body." }
+  core-training: { label: Core training, broader: [resistance-training], def: "Exercise for the muscles around the trunk." }
+  plyometrics: { label: Plyometrics, alt: [plyometric, plyometric training, jump training], def: "Jumps, hops and throws in which a quick stretch comes just before a fast effort." }
+  cardio: { label: Cardio, alt: [cardiovascular training, aerobic training, endurance training, conditioning, cardiorespiratory training], def: "Exercise that raises the heart rate for some time to train endurance." }
+  steady-state-cardio: { label: Steady-state cardio, alt: [steady state, liss, low-intensity steady-state], broader: [cardio], def: "Cardio at one even effort." }
+  interval-training: { label: Interval training, alt: [intervals], broader: [cardio], def: "Cardio in which harder and easier periods take turns." }
+  hiit: { label: High-intensity interval training, alt: [hiit], broader: [interval-training], def: "Interval training whose hard periods are close to the highest effort." }
+  tabata: { label: Tabata, broader: [hiit], def: "Twenty seconds of hard work and ten seconds of rest, eight times." }
+  speed-agility-quickness: { label: "Speed, agility and quickness", alt: [saq, agility training, speed training], def: "Short, fast drills to start, stop, turn and react." }
+  flexibility: { label: Flexibility, alt: [stretching, flexibility training], def: "Exercise that lengthens the muscles." }
+  static-stretching: { label: Static stretching, alt: [static stretch], broader: [flexibility], def: "Holding a stretch without moving." }
+  dynamic-stretching: { label: Dynamic stretching, alt: [dynamic stretch], broader: [flexibility], def: "Moving through the full range again and again under control." }
+  self-massage: { label: Self-massage, alt: [foam rolling, self-myofascial release, smr, myofascial release], broader: [flexibility], def: "Pressing the muscles with a roller or a ball." }
+  mobility: { label: Mobility, alt: [mobility training], def: "Exercise that improves how far and how well a joint moves." }
+  balance-training: { label: Balance training, def: "Exercise that trains keeping the body steady." }
+  mind-body: { label: Mind and body, def: "Exercise that joins movement with attention and breathing." }
+  yoga: { label: Yoga, broader: [mind-body], def: "Postures, breathing and relaxation practised together." }
+  pilates: { label: Pilates, broader: [mind-body], def: "Controlled exercises for the trunk, posture and breathing." }
+  breathing-exercise: { label: Breathing exercise, alt: [breathwork, breathing], broader: [mind-body], def: "Exercise of the breath itself." }
+  recovery-training: { label: Recovery, alt: [active recovery], def: "Easy movement that helps the body recover." }

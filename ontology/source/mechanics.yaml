@@ -1,0 +1,13 @@
+title: Mechanics
+definition: "How an exercise is built: how many joints move, which way the force goes and whether both sides work together."
+concepts:
+  joint-use: { label: Joint use, def: "How many joints move during the exercise." }
+  compound: { label: Compound, alt: [multi-joint, multi joint, compound exercise, compound movement], broader: [joint-use], def: "Two or more joints move, so several muscle groups work together." }
+  isolation: { label: Isolation, alt: [single-joint, single joint, isolation exercise, isolation movement], broader: [joint-use], def: "One joint moves, so one muscle group does most of the work." }
+  force: { label: Force, def: "Which way the muscles make force." }
+  pushing-force: { label: Pushing force, broader: [force], def: "The main effort moves the weight or the body away." }
+  pulling-force: { label: Pulling force, broader: [force], def: "The main effort brings the weight or the body closer." }
+  static-force: { label: Static, alt: [isometric, isometric hold, static hold], broader: [force], def: "The muscles work without moving the joint." }
+  side-use: { label: Side use, def: "Whether the two sides of the body work together." }
+  bilateral: { label: Bilateral, alt: [two-sided], broader: [side-use], def: "Both arms or both legs work at the same time." }
+  unilateral: { label: Unilateral, alt: [one-sided, single-sided], broader: [side-use], def: "One arm or one leg works at a time." }

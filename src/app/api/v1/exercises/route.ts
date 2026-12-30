@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export { OPTIONS } from '@/lib/public-api/http';
 
 export const GET = publicRoute(async (req) => {
-  allowParams(req, ['q', 'muscle_group', 'equipment', 'difficulty']);
+  allowParams(req, ['q', 'muscle_group', 'equipment', 'difficulty', 'family', 'movement_pattern']);
   const page = readPage(req);
   const { total, items } = await listExercises(
     {
@@ -14,6 +14,8 @@ export const GET = publicRoute(async (req) => {
       muscle_group: textParam(req, 'muscle_group'),
       equipment: textParam(req, 'equipment'),
       difficulty: textParam(req, 'difficulty'),
+      family: textParam(req, 'family'),
+      movement_pattern: textParam(req, 'movement_pattern'),
     },
     page
   );

@@ -17,6 +17,7 @@ export const GET = publicRoute(async (req) => {
       programs: `${base}/programs`,
       teams: `${base}/teams`,
       countries: `${base}/fitness-intelligence/countries`,
+      vocabularies: `${base}/vocabularies`,
     },
     personal: {
       workout_sets: `${base}/me/workout-sets`,

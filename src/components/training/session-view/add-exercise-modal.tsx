@@ -3,6 +3,7 @@
 
 import { getWeightPreference, type WeightPreference } from '@/lib/units';
 import { textMatches } from '@/lib/workout/search';
+import { namesOneOf } from '@/lib/vocabulary/terms';
 import { notify } from '@/lib/notify';
 import { useState, useEffect } from 'react';
 import {
@@ -62,7 +63,7 @@ export function AddExerciseModal({
     }
   }, [open]);
 
-  const filteredExercises = exercises.filter((ex) => textMatches(searchQuery, ex.name, ex.category, ...ex.muscleGroups));
+  const filteredExercises = exercises.filter((ex) => textMatches(searchQuery, ex.name, ex.category, ...ex.muscleGroups) || namesOneOf(searchQuery, ex.muscleGroups));
 
   const fetchExercises = async () => {
     setLoading(true);

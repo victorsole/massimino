@@ -20,6 +20,7 @@ import { exercisePath } from '@/lib/exercise_page';
 import { programmePath } from '@/lib/programme_page';
 import { EUROSTAT_ACTIVITY, EUROSTAT_ACTIVITY_META } from '@/data/fitness/eurostat_activity';
 import { SPORT_EUROPE, SPORT_EUROPE_META } from '@/data/fitness/sport_europe';
+import { exerciseConcepts, LISTS, type ListId } from '@/lib/vocabulary';
 import { ApiError, SITE_URL, type Page } from './http';
 import { heading, list, paragraph, redactContacts, renderBody, slugValue, steps, timestamp, type Block } from './text';
 
@@ -40,6 +41,7 @@ const exerciseSelect = {
   name: true,
   category: true,
   type: true,
+  movementPattern: true,
   difficulty: true,
   bodyPart: true,
   muscleGroups: true,
@@ -59,6 +61,19 @@ function absoluteUri(value?: string | null): string | null {
   return value.startsWith('/') ? `${SITE_URL}${value}` : value;
 }
 
+/** The concepts of the Massimino vocabulary behind the words of the exercise, as resource names. */
+function exerciseConceptNames(row: ExerciseRow) {
+  const known = exerciseConcepts(row);
+  const names = (list: ListId, ids: string[]) => ids.map((id) => `vocabularies/${list}/concepts/${id}`);
+  return {
+    muscles: names('muscles', known.muscles),
+    body_areas: names('body-areas', known.body_areas),
+    equipment: names('equipment', known.equipment),
+    family: known.family ? names('exercise-families', [known.family])[0] : null,
+    movement_pattern: known.movement_pattern ? names('movement-patterns', [known.movement_pattern])[0] : null,
+  };
+}
+
 function toExercise(row: ExerciseRow) {
   const blocks: Block[] = [...steps(row.instructions)];
   if (row.safetyNotes) blocks.push(heading('Safety notes'), ...paragraph(row.safetyNotes));
@@ -74,6 +89,7 @@ function toExercise(row: ExerciseRow) {
     body_part: slugValue(row.bodyPart),
     muscle_groups: row.muscleGroups.map((m) => slugValue(m)).filter(Boolean),
     equipment: row.equipment.map((e) => slugValue(e)).filter(Boolean),
+    concepts: exerciseConceptNames(row),
     image_uri: absoluteUri(exerciseImageUrl(row.imageUrl)),
     uri: `${SITE_URL}${row.slug ? exercisePath(row.slug) : '/exercises'}`,
     source: EXERCISE_SOURCE,
@@ -88,24 +104,27 @@ export interface ExerciseFilter {
   muscle_group?: string | null;
   equipment?: string | null;
   difficulty?: string | null;
+  family?: string | null;
+  movement_pattern?: string | null;
 }
 
 // ── Exercise filters ─────────────────────────────────────────────────────────────────
-// A filter accepts exactly the values the API returns ("lower_back", "e_z_curl_bar").
-// Stored values are free text ("lower back", "e-z curl bar"), so each API value is mapped
-// back to the stored spellings. Anything else is rejected with the list of valid values,
-// instead of quietly returning nothing.
+// A filter accepts the values the API returns ("lower_back", "e_z_curl_bar") and every name the
+// Massimino vocabulary knows for them ("quads", "back" for all the muscles of the back).
+// Stored values are free text ("lower back", "e-z curl bar"), so each one is mapped back to the
+// stored spellings. Anything else is rejected with the list of valid values, instead of quietly
+// returning nothing.
 
 const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
 
 type Vocabulary = Map<string, string[]>;
-let vocabularyCache: { at: number; muscle: Vocabulary; equipment: Vocabulary } | null = null;
+let vocabularyCache: { at: number; muscle: Vocabulary; equipment: Vocabulary; family: Vocabulary; pattern: Vocabulary } | null = null;
 
 async function vocabulary() {
   if (vocabularyCache && Date.now() - vocabularyCache.at < 10 * 60 * 1000) return vocabularyCache;
   const rows = await prisma.exercises.findMany({
     where: { isActive: true, source: OPEN_EXERCISE_SOURCE },
-    select: { muscleGroups: true, equipment: true },
+    select: { id: true, name: true, type: true, movementPattern: true, muscleGroups: true, equipment: true },
   });
   const collect = (pick: (row: (typeof rows)[number]) => string[]): Vocabulary => {
     const map: Vocabulary = new Map();
@@ -120,7 +139,15 @@ async function vocabulary() {
     }
     return map;
   };
-  vocabularyCache = { at: Date.now(), muscle: collect((r) => r.muscleGroups), equipment: collect((r) => r.equipment) };
+  // The family and the pattern are worked out, not stored: concept -> the exercises that have it
+  const family: Vocabulary = new Map();
+  const pattern: Vocabulary = new Map();
+  for (const row of rows) {
+    const known = exerciseConcepts(row);
+    if (known.family) family.set(known.family, [...(family.get(known.family) ?? []), row.id]);
+    if (known.movement_pattern) pattern.set(known.movement_pattern, [...(pattern.get(known.movement_pattern) ?? []), row.id]);
+  }
+  vocabularyCache = { at: Date.now(), muscle: collect((r) => r.muscleGroups), equipment: collect((r) => r.equipment), family, pattern };
   return vocabularyCache;
 }
 
@@ -132,10 +159,16 @@ function unknownValue(parameter: string, value: string, allowed: string[]): neve
   });
 }
 
-function storedValues(parameter: string, value: string, vocab: Vocabulary): string[] {
-  const stored = vocab.get(slugValue(value) ?? '');
-  if (!stored) unknownValue(parameter, value, [...vocab.keys()]);
-  return stored!;
+/** The stored spellings behind a value: its own, and those of every concept under the one it names. */
+function storedValues(parameter: string, value: string, vocab: Vocabulary, list: ListId): string[] {
+  const own = vocab.get(slugValue(value) ?? '') ?? [];
+  const concept = LISTS[list].find(value);
+  const wanted = new Set(concept ? LISTS[list].down(concept.id) : []);
+  const below = [...vocab].filter(([slug]) => wanted.has(LISTS[list].find(slug)?.id ?? '')).flatMap(([, stored]) => stored);
+  const stored = [...new Set([...own, ...below])];
+  // A word the vocabulary knows but no exercise has is a fair question with an empty answer
+  if (!stored.length && !concept) unknownValue(parameter, value, [...vocab.keys()]);
+  return stored;
 }
 
 export async function listExercises(filter: ExerciseFilter, page: Page) {
@@ -150,10 +183,14 @@ export async function listExercises(filter: ExerciseFilter, page: Page) {
     if (!DIFFICULTIES.includes(difficulty)) unknownValue('difficulty', filter.difficulty, DIFFICULTIES);
     where.difficulty = { equals: difficulty, mode: 'insensitive' };
   }
-  if (filter.muscle_group || filter.equipment) {
+  if (filter.muscle_group || filter.equipment || filter.family || filter.movement_pattern) {
     const vocab = await vocabulary();
-    if (filter.muscle_group) where.muscleGroups = { hasSome: storedValues('muscle_group', filter.muscle_group, vocab.muscle) };
-    if (filter.equipment) where.equipment = { hasSome: storedValues('equipment', filter.equipment, vocab.equipment) };
+    if (filter.muscle_group) where.muscleGroups = { hasSome: storedValues('muscle_group', filter.muscle_group, vocab.muscle, 'muscles') };
+    if (filter.equipment) where.equipment = { hasSome: storedValues('equipment', filter.equipment, vocab.equipment, 'equipment') };
+    where.AND = [
+      ...(filter.family ? [{ id: { in: storedValues('family', filter.family, vocab.family, 'exercise-families') } }] : []),
+      ...(filter.movement_pattern ? [{ id: { in: storedValues('movement_pattern', filter.movement_pattern, vocab.pattern, 'movement-patterns') } }] : []),
+    ];
   }
 
   const [total, rows] = await Promise.all([

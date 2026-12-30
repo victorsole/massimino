@@ -1,0 +1,26 @@
+title: Body areas
+definition: Parts of the body that are not muscles. Regions, joints and systems that a workout, an exercise or a pain report can name.
+concepts:
+  full-body: { label: Full body, alt: [total body, whole body], def: "The whole body. An exercise or a session that works the upper body, the trunk and the lower body together." }
+  upper-body: { label: Upper body, def: "The neck, shoulders, chest, upper back and arms." }
+  trunk: { label: Trunk, alt: [torso, waist, midsection], def: "The part of the body between the shoulders and the hips." }
+  lower-body: { label: Lower body, def: "The hips and the legs." }
+  arms: { label: Arms, alt: [arm], broader: [upper-body], def: "The upper arms, the forearms and the hands." }
+  upper-arms: { label: Upper arms, alt: [upper arm], broader: [arms], def: "The arms from the shoulder to the elbow." }
+  lower-arms: { label: Lower arms, alt: [lower arm], broader: [arms], def: "The arms from the elbow to the wrist." }
+  legs: { label: Legs, alt: [leg], broader: [lower-body], def: "The thighs, the lower legs and the feet." }
+  upper-legs: { label: Upper legs, alt: [upper leg, thighs, thigh], broader: [legs], def: "The legs from the hip to the knee." }
+  lower-legs: { label: Lower legs, alt: [lower leg], broader: [legs], def: "The legs from the knee to the ankle." }
+  hips: { label: Hips, alt: [hip], broader: [lower-body], def: "The joints between the pelvis and the thighs and the area around them." }
+  groin: { label: Groin, broader: [lower-body], def: "The area where the inner thigh meets the trunk." }
+  knees: { label: Knees, alt: [knee], broader: [legs], def: "The joints between the upper and the lower legs." }
+  ankles: { label: Ankles, alt: [ankle, ankle stabilizers, ankle stabilisers], broader: [lower-legs], def: "The joints between the lower legs and the feet." }
+  feet: { label: Feet, alt: [foot], broader: [legs], def: "The part of the legs below the ankles." }
+  elbows: { label: Elbows, alt: [elbow], broader: [arms], def: "The joints between the upper and the lower arms." }
+  wrists: { label: Wrists, alt: [wrist], broader: [lower-arms], def: "The joints between the forearms and the hands." }
+  hands: { label: Hands, alt: [hand], broader: [arms], def: "The part of the arms below the wrists." }
+  spine: { label: Spine, broader: [trunk], def: "The backbone, from the neck to the pelvis." }
+  thoracic-spine: { label: Thoracic spine, alt: [t-spine], broader: [spine], def: "The part of the spine at the height of the ribs, between the neck and the lower back." }
+  cardiovascular-system: { label: Cardiovascular system, alt: [cardiovascular, heart, heart and lungs, cardio system], def: "The heart and the blood vessels. What endurance exercise trains first." }
+  respiratory-system: { label: Respiratory system, alt: [lungs], def: "The lungs and the airways." }
+  fascia: { label: Fascia, def: "The connective tissue that surrounds the muscles and holds them in place." }

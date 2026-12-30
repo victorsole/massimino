@@ -1,5 +1,6 @@
 'use client';
 import { textMatches } from '@/lib/workout/search';
+import { hasTerm } from '@/lib/vocabulary/terms';
 import { notify } from '@/lib/notify';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -102,22 +103,14 @@ export function ExerciseSelectionWizard({ programId, programName, slots }: Props
     // Filter by muscle targets
     if (currentSlot.muscleTargets.length > 0) {
       filtered = filtered.filter(ex =>
-        ex.muscleGroups.some(mg =>
-          currentSlot.muscleTargets.some(target =>
-            mg.toLowerCase().includes(target.toLowerCase())
-          )
-        )
+        currentSlot.muscleTargets.some((target) => hasTerm('muscle', ex.muscleGroups, target))
       );
     }
 
     // Filter by equipment
     if (currentSlot.equipmentOptions.length > 0) {
       filtered = filtered.filter(ex =>
-        ex.equipment.some(eq =>
-          currentSlot.equipmentOptions.some(option =>
-            eq.toLowerCase().includes(option.toLowerCase())
-          )
-        )
+        currentSlot.equipmentOptions.some((option) => hasTerm('equipment', ex.equipment, option))
       );
     }
 

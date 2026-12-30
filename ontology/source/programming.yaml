@@ -1,0 +1,18 @@
+title: Programming
+definition: How a programme is planned over the weeks.
+concepts:
+  phase: { label: Phase, alt: [training phase, training block], def: "A part of a programme with one main aim." }
+  accumulation: { label: Accumulation, broader: [phase], def: "A phase with much work and moderate weights that builds the base." }
+  intensification: { label: Intensification, broader: [phase], def: "A phase with less work and heavier weights." }
+  realization: { label: Realisation, alt: [realization, peaking, peak], broader: [phase], def: "A phase with little, very heavy work that shows what was built, for example before a competition." }
+  deload: { label: Deload, alt: [deload week, recovery week], broader: [phase], def: "A lighter week that lets the body recover." }
+  hypertrophy-phase: { label: Muscle growth phase, broader: [phase], goal: [hypertrophy], def: "A phase that aims at larger muscles." }
+  strength-phase: { label: Strength phase, broader: [phase], goal: [strength], def: "A phase that aims at heavier weights." }
+  power-phase: { label: Power phase, broader: [phase], goal: [power], def: "A phase that aims at making force quickly." }
+  endurance-phase: { label: Muscular endurance phase, broader: [phase], goal: [muscular-endurance], def: "A phase that aims at repeating an effort many times." }
+  progression: { label: Progression, alt: [progression strategy], def: "How the training gets harder from week to week." }
+  linear: { label: Linear progression, alt: [linear, linear periodisation, linear periodization], broader: [progression], def: "A little more weight is added at regular steps." }
+  block: { label: Block periodisation, alt: [block, block periodization], broader: [progression], def: "The programme is cut into blocks, each with one main aim." }
+  dup: { label: Daily undulating periodisation, alt: [dup, daily undulating periodization], broader: [progression], def: "The weights and the repetitions change from one session to the next." }
+  wave: { label: Wave loading, alt: [wave], broader: [progression], def: "The weight goes up over a few sets or weeks, drops back and goes up again a little higher." }
+  autoregulated: { label: Autoregulation, alt: [autoregulated, auto-regulation], broader: [progression], def: "The weight of the day follows how hard the sets feel." }

@@ -1,0 +1,12 @@
+title: Disciplines
+definition: Strength sports and ways of training that programmes and athletes belong to.
+concepts:
+  bodybuilding: { label: Bodybuilding, def: "Training for the size, the shape and the balance of the muscles." }
+  physique: { label: Physique, alt: [classic physique, men's physique], broader: [bodybuilding], def: "Bodybuilding judged on shape and proportion more than on size." }
+  powerlifting-sport: { label: Powerlifting, def: "The sport of the heaviest squat, bench press and deadlift." }
+  weightlifting-sport: { label: Weightlifting, alt: [olympic weightlifting], def: "The Olympic sport of the snatch and the clean and jerk." }
+  strongman-sport: { label: Strongman, def: "The sport of lifting and carrying heavy and awkward objects." }
+  functional-fitness: { label: Functional fitness, alt: [crossfit, cross training], def: "Workouts that mix weights, gymnastics and endurance." }
+  hybrid-racing: { label: Fitness racing, alt: [hyrox], def: "Races that mix running with workout stations." }
+  castells: { label: Castells, alt: [human towers, castellers], def: "The Catalan tradition of building human towers." }
+  general-fitness-training: { label: Fitness, def: "Training for health and general fitness." }

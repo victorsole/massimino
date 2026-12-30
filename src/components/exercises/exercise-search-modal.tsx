@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { textMatches } from '@/lib/workout/search';
+import { namesOneOf } from '@/lib/vocabulary/terms';
 import { Button } from '@/components/ui/button';
 import { Search, Dumbbell } from 'lucide-react';
 
@@ -58,7 +59,7 @@ export function ExerciseSearchModal({
       return exercises.slice(0, 20); // Show first 20 when no search
     }
     return exercises
-      .filter(ex => textMatches(searchQuery, ex.name, ex.category, ex.bodyPart, ...(ex.muscleGroups ?? [])))
+      .filter(ex => textMatches(searchQuery, ex.name, ex.category, ex.bodyPart, ...(ex.muscleGroups ?? [])) || namesOneOf(searchQuery, ex.muscleGroups))
       .slice(0, 30); // Limit to 30 results
   }, [exercises, searchQuery]);
 

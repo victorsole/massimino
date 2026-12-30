@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { MuscleLinks } from '@/components/exercises/muscle_links';
 import { JsonLd, organisationId } from '@/components/seo/json_ld';
 import { appUrl } from '@/lib/app-url';
@@ -36,6 +37,9 @@ export default function ExercisesPage() {
       <ExerciseLibrary />
       <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
         <MuscleLinks title="Exercises by muscle" />
+        <p className="mt-6 text-sm text-muted-foreground">
+          Not sure what a word means? Look it up in the <Link href="/vocabulary" className="font-medium text-brand-primary underline underline-offset-4">fitness vocabulary</Link>.
+        </p>
       </div>
     </>
   );

@@ -61,9 +61,21 @@ const schemas: Record<string, Schema> = {
       body_part: nullableStr('Main body part trained.'),
       muscle_groups: arr({ type: 'string' }, 'Muscle groups trained, most important first.'),
       equipment: arr({ type: 'string' }, 'Equipment needed. Empty when none is.'),
+      concepts: {
+        type: 'object',
+        description: 'The concepts of the Massimino vocabulary behind this exercise, as resource names under /vocabularies. Unlike the text fields, one thing always has one name here.',
+        properties: {
+          muscles: arr({ type: 'string' }, 'Muscles, the main one first.'),
+          body_areas: arr({ type: 'string' }, 'Body areas, when the source names an area instead of a muscle.'),
+          equipment: arr({ type: 'string' }, 'Equipment.'),
+          family: nullableStr('The basic exercise this one is a variant of, taken from its name. Null when the name does not say.'),
+          movement_pattern: nullableStr('The movement pattern, or null when it is not known.'),
+        },
+        required: ['muscles', 'body_areas', 'equipment', 'family', 'movement_pattern'],
+      },
       image_uri: nullableStr('A photo of the exercise, or null.'),
     },
-    required: [...CANONICAL_REQUIRED, 'difficulty', 'category', 'exercise_type', 'body_part', 'muscle_groups', 'equipment', 'image_uri'],
+    required: [...CANONICAL_REQUIRED, 'difficulty', 'category', 'exercise_type', 'body_part', 'muscle_groups', 'equipment', 'concepts', 'image_uri'],
   },
   Program: {
     type: 'object',
@@ -179,6 +191,62 @@ const schemas: Record<string, Schema> = {
     },
     required: ['exercise', 'exercise_title', 'set_number', 'reps', 'weight_kg', 'rest_seconds', 'notes'],
   },
+  Vocabulary: {
+    type: 'object',
+    description: 'One list of the Massimino vocabulary, for example the muscles or the equipment.',
+    properties: {
+      ...canonical('vocabulary', 'vocabularies/muscles'),
+      version: str('Version of the vocabulary.'),
+      concept_count: int('Number of concepts in the list.', { minimum: 0 }),
+      concepts: str('Resource name of the collection of concepts.', { examples: ['vocabularies/muscles/concepts'] }),
+      download_uris: {
+        type: 'object',
+        description: 'The whole vocabulary, all the lists together, in one file.',
+        properties: {
+          turtle: str('RDF as Turtle.', { format: 'uri' }),
+          json_ld: str('RDF as JSON-LD.', { format: 'uri' }),
+          csv: str('One row for each concept.', { format: 'uri' }),
+          shapes: str('SHACL rules to check data against.', { format: 'uri' }),
+        },
+        required: ['turtle', 'json_ld', 'csv', 'shapes'],
+      },
+    },
+    required: [...CANONICAL_REQUIRED, 'version', 'concept_count', 'concepts', 'download_uris'],
+  },
+  Concept: {
+    type: 'object',
+    description: 'One concept: a single meaning with all its names. Identifiers are permanent. A concept that is no longer used is marked as deprecated, never removed.',
+    properties: {
+      ...canonical('concept', 'vocabularies/muscles/concepts/quadriceps'),
+      vocabulary: str('Resource name of the vocabulary it belongs to.'),
+      definition: str('What it is, in one sentence.'),
+      alternative_titles: arr({ type: 'string' }, 'Other names in English.'),
+      translations: arr(
+        {
+          type: 'object',
+          properties: { lang: str('BCP 47 language.'), title: str('The name in that language.'), alternative_titles: arr({ type: 'string' }, 'Other names in that language.') },
+          required: ['lang', 'title', 'alternative_titles'],
+        },
+        'The names in other languages, when there are any.'
+      ),
+      broader: arr({ type: 'string' }, 'The concepts right above it.'),
+      narrower: arr({ type: 'string' }, 'The concepts right under it.'),
+      related: {
+        type: 'object',
+        description: 'Concepts of other vocabularies, as resource names. A list is empty when it does not apply.',
+        properties: Object.fromEntries(
+          ['body_areas', 'movement_patterns', 'mechanics', 'training_types', 'goals', 'main_muscles'].map((field) => [field, arr({ type: 'string' }, `Its ${field.replace(/_/g, ' ')}.`)])
+        ),
+        required: ['body_areas', 'movement_patterns', 'mechanics', 'training_types', 'goals', 'main_muscles'],
+      },
+      unit: nullableStr('For a measure, the unit in which Massimino stores it.'),
+      exact_match_uris: arr({ type: 'string', format: 'uri' }, 'The same concept in other open vocabularies.'),
+      close_match_uris: arr({ type: 'string', format: 'uri' }, 'A concept in another open vocabulary that is close but not the same.'),
+      deprecated: { type: 'boolean', description: 'True when the concept should no longer be used.' },
+      replaced_by: nullableStr('Resource name of the concept to use instead of a deprecated one.'),
+    },
+    required: [...CANONICAL_REQUIRED, 'vocabulary', 'definition', 'alternative_titles', 'translations', 'broader', 'narrower', 'related', 'unit', 'exact_match_uris', 'close_match_uris', 'deprecated', 'replaced_by'],
+  },
   Error: {
     type: 'object',
     description: 'The one error shape for the whole API.',
@@ -287,7 +355,7 @@ export const openApiDocument = {
     version: '1.0.0',
     summary: 'Open, read-only fitness data from Massimino.',
     description: [
-      'Exercises, training programmes with their workouts, public teams and Eurostat fitness figures, for anyone building a fitness product.',
+      'Exercises, training programmes with their workouts, public teams, Eurostat fitness figures and a fitness vocabulary, for anyone building a fitness product.',
       '',
       `No key is needed. Without one you get about ${RATE_LIMIT.anonymous.maxRequests} requests a minute; with a free key from ${SITE_URL}/developers, about ${RATE_LIMIT.keyed.maxRequests}. The limits are counted per server, so treat them as approximate.`,
       '',
@@ -307,6 +375,7 @@ export const openApiDocument = {
     { name: 'Programs', description: 'Training programmes and their workouts.' },
     { name: 'Teams' },
     { name: 'Fitness Intelligence' },
+    { name: 'Vocabulary', description: 'The names Massimino uses for muscles, equipment, exercises and training, with their definitions and relations.' },
     { name: 'Me', description: 'Your own data. A key with the right permission is required; nothing here is cached.' },
   ],
   paths: {
@@ -315,9 +384,11 @@ export const openApiDocument = {
         tags: ['Exercises'],
         ...listOperation('listExercises', 'List exercises', 'exercises', 'Exercise', [
           queryParam('q', 'Text to find in the title. Case-insensitive.'),
-          queryParam('muscle_group', 'A muscle group exactly as returned in muscle_groups, for example lower_back. An unknown value is a 400 that lists the valid ones.'),
-          queryParam('equipment', 'A piece of equipment exactly as returned in equipment, for example dumbbell. An unknown value is a 400 that lists the valid ones.'),
+          queryParam('muscle_group', 'A muscle or a group of muscles: a value as returned in muscle_groups (lower_back) or any name in the muscles vocabulary (quads). A group includes everything under it: back finds the lats too. An unknown value is a 400 that lists the valid ones.'),
+          queryParam('equipment', 'A value as returned in equipment (dumbbell) or any name in the equipment vocabulary (bodyweight). An unknown value is a 400 that lists the valid ones.'),
           queryParam('difficulty', 'beginner, intermediate or advanced. Anything else is a 400.'),
+          queryParam('family', 'An exercise family, for example squat or RDL. Finds the variants, including those of the families under it.'),
+          queryParam('movement_pattern', 'A movement pattern, for example hinge or horizontal push.'),
         ]),
       },
     },
@@ -360,6 +431,31 @@ export const openApiDocument = {
       get: {
         tags: ['Fitness Intelligence'],
         ...getOperation('getCountry', 'Get the figures for one country', 'Country', [pathParam('country', 'Two-letter ISO country code, for example SE.')]),
+      },
+    },
+    '/vocabularies': {
+      get: { tags: ['Vocabulary'], ...listOperation('listVocabularies', 'List the vocabularies', 'vocabularies', 'Vocabulary') },
+    },
+    '/vocabularies/{vocabulary}': {
+      get: { tags: ['Vocabulary'], ...getOperation('getVocabulary', 'Get a vocabulary', 'Vocabulary', [pathParam('vocabulary', 'The uid of the vocabulary, for example muscles.')]) },
+    },
+    '/vocabularies/{vocabulary}/concepts': {
+      get: {
+        tags: ['Vocabulary'],
+        ...listOperation(
+          'listConcepts',
+          'List the concepts of a vocabulary',
+          'concepts',
+          'Concept',
+          [pathParam('vocabulary', 'The uid of the vocabulary.'), queryParam('name', 'Any name of a concept, in any spelling or language: only the concept with that name is returned.')],
+          { '404': errorResponse('There is no vocabulary with this identifier.') }
+        ),
+      },
+    },
+    '/vocabularies/{vocabulary}/concepts/{concept}': {
+      get: {
+        tags: ['Vocabulary'],
+        ...getOperation('getConcept', 'Get a concept', 'Concept', [pathParam('vocabulary', 'The uid of the vocabulary.'), pathParam('concept', 'The uid of the concept, for example quadriceps.')]),
       },
     },
     '/me/workout-sets': {
