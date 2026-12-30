@@ -46,7 +46,7 @@ const STATIC_ROUTES: StaticRoute[] = [
   { path: '/developers', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/mcp', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/vocabulary', priority: 0.7, changeFrequency: 'monthly', lastModified: VOCABULARY.modified },
-  { path: '/ontology', priority: 0.4, changeFrequency: 'yearly', lastModified: VOCABULARY.modified },
+  { path: '/ontology', priority: 0.7, changeFrequency: 'monthly', lastModified: VOCABULARY.modified },
   { path: '/safety', priority: 0.6, changeFrequency: 'yearly' },
   { path: '/contact', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/signup', priority: 0.5, changeFrequency: 'yearly' },

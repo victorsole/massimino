@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLd, organisationId } from '@/components/seo/json_ld';
-import { LIST_IDS, LISTS, VOCABULARY, VOCABULARY_FILES, vocabularyPath, vocabularyUri } from '@/lib/vocabulary';
+import { LIST_IDS, LISTS, VOCABULARY, VOCABULARY_ALTERNATES, VOCABULARY_FILES, vocabularyPath, vocabularyUri } from '@/lib/vocabulary';
 import { TermSearch } from './term_search';
 
 const COUNT = LIST_IDS.reduce((n, id) => n + LISTS[id].terms.length, 0);
-const description = `${COUNT} fitness terms with a plain definition, their other names and how they relate: muscles, equipment, exercises, movement patterns, set methods and more. Open data under CC BY 4.0.`;
+const title = `Fitness Vocabulary: ${COUNT} Gym Terms Explained`;
+const description = `${COUNT} fitness terms with a plain definition and their other names: muscles, equipment, exercises, movement patterns, set methods and more. Open data.`;
 
 export const metadata: Metadata = {
-  title: 'Fitness Vocabulary',
+  title,
   description,
-  alternates: { canonical: '/vocabulary' },
-  openGraph: { title: 'Fitness Vocabulary', description, url: '/vocabulary', type: 'website', images: ['/opengraph-image'] },
+  alternates: { canonical: '/vocabulary', types: { ...VOCABULARY_ALTERNATES, 'text/csv': VOCABULARY_FILES.csv } },
+  openGraph: { title, description, url: '/vocabulary', type: 'website', images: ['/opengraph-image'] },
 };
 
 const FILES = [
@@ -38,6 +39,8 @@ export default function VocabularyPage() {
             dateModified: VOCABULARY.modified,
             license: VOCABULARY.license,
             isAccessibleForFree: true,
+            inLanguage: ['en', ...VOCABULARY.languages],
+            keywords: LIST_IDS.map((id) => LISTS[id].title),
             creator: { '@id': organisationId() },
             hasPart: LIST_IDS.map((id) => ({ '@type': 'DefinedTermSet', '@id': vocabularyUri(id), name: LISTS[id].title, url: vocabularyUri(id) })),
             distribution: [

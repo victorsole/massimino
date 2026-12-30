@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { LIST_IDS, LISTS, MODEL, vocabularyPath } from '@/lib/vocabulary';
+import { JsonLd, organisationId } from '@/components/seo/json_ld';
+import { LIST_IDS, LISTS, MODEL, ONTOLOGY_URI, VOCABULARY, VOCABULARY_ALTERNATES, VOCABULARY_FILES, vocabularyPath, vocabularyUri } from '@/lib/vocabulary';
 
-const description = 'How Massimino describes training: exercises, programmes, workouts and logged sets, and how they relate to the terms of the fitness vocabulary. Open data in RDF.';
+const title = 'Fitness Ontology: Open Data Model for Training';
+const description = 'An open fitness ontology in RDF: how exercises, muscles, equipment, programmes, workouts and logged sets connect. Free to use under CC BY 4.0.';
 
 export const metadata: Metadata = {
-  title: 'Fitness Ontology',
+  title,
   description,
-  alternates: { canonical: '/ontology' },
-  openGraph: { title: 'Fitness Ontology', description, url: '/ontology', type: 'website', images: ['/opengraph-image'] },
+  alternates: { canonical: '/ontology', types: VOCABULARY_ALTERNATES },
+  openGraph: { title, description, url: '/ontology', type: 'website', images: ['/opengraph-image'] },
 };
 
 const LABEL = new Map(MODEL.classes.map((c) => [c.id, c.label]));
@@ -19,6 +21,36 @@ const className = (id: string) => LABEL.get(id) ?? id.replace(/(?<=[a-z])(?=[A-Z
 export default function OntologyPage() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6">
+      <JsonLd
+        data={[
+          {
+            '@type': 'Dataset',
+            '@id': ONTOLOGY_URI,
+            url: ONTOLOGY_URI,
+            name: 'Massimino fitness ontology',
+            description,
+            version: VOCABULARY.version,
+            datePublished: VOCABULARY.issued,
+            dateModified: VOCABULARY.modified,
+            license: VOCABULARY.license,
+            isAccessibleForFree: true,
+            inLanguage: 'en',
+            creator: { '@id': organisationId() },
+            keywords: MODEL.classes.map((c) => c.label),
+            distribution: [
+              { '@type': 'DataDownload', encodingFormat: 'text/turtle', contentUrl: VOCABULARY_FILES.turtle },
+              { '@type': 'DataDownload', encodingFormat: 'application/ld+json', contentUrl: VOCABULARY_FILES.json_ld },
+            ],
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Fitness vocabulary', item: vocabularyUri() },
+              { '@type': 'ListItem', position: 2, name: 'Fitness ontology', item: ONTOLOGY_URI },
+            ],
+          },
+        ]}
+      />
       <Link href="/vocabulary" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-brand-primary">
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Fitness vocabulary
@@ -28,7 +60,7 @@ export default function OntologyPage() {
         The vocabulary says what each word means. The ontology says how things connect: a programme has workouts, a workout has exercises, and an exercise works muscles and needs equipment.
       </p>
       <p className="mt-2 max-w-2xl text-muted-foreground">
-        It describes the kinds of data, never anybody&apos;s data. Files: <a href="/ontology/massimino.ttl" className="font-medium text-brand-primary underline underline-offset-4">Turtle</a>,{' '}
+        It describes the kinds of data, never anybody&apos;s data. It is open under <a href={VOCABULARY.license} className="font-medium text-brand-primary underline underline-offset-4">CC BY 4.0</a>. Files: <a href="/ontology/massimino.ttl" className="font-medium text-brand-primary underline underline-offset-4">Turtle</a>,{' '}
         <a href="/ontology/massimino.jsonld" className="font-medium text-brand-primary underline underline-offset-4">JSON-LD</a>.
       </p>
 

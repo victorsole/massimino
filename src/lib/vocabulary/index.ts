@@ -44,6 +44,9 @@ export const VOCABULARY_FILES = {
   csv: `${data.site}/ontology/massimino.csv`,
   shapes: `${data.site}/ontology/shapes.ttl`,
 };
+/** For the head of a page: where a program finds the same thing as data. */
+export const VOCABULARY_ALTERNATES = { 'text/turtle': VOCABULARY_FILES.turtle, 'application/ld+json': VOCABULARY_FILES.json_ld };
+export const ONTOLOGY_URI = `${data.site}/ontology`;
 
 export const LISTS = Object.fromEntries(
   Object.entries(data.lists).map(([id, { concepts, ...list }]) => [id, Object.assign(new TermList(concepts as Concept[]), { id, ...list })]),

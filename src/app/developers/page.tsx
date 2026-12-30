@@ -2,6 +2,7 @@
 // The public home of the Massimino API: what it serves, the rules, and a live console.
 
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { ApiConsole } from './api_console';
 import { PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX, RATE_LIMIT } from '@/lib/public-api/http';
@@ -130,6 +131,11 @@ export default function DevelopersPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-6 text-gray-600">
+            Read what the words mean in the{' '}
+            <Link href="/vocabulary" className="font-medium text-brand-primary underline underline-offset-4">fitness vocabulary</Link>, and how the data connects in the{' '}
+            <Link href="/ontology" className="font-medium text-brand-primary underline underline-offset-4">fitness ontology</Link>.
+          </p>
           <p className="mt-4 text-sm text-gray-600">
             Workout logs are personal, so they are not open data. You can read your own log at <code className="font-mono text-xs">/api/v1/me/workout-sets</code> and{' '}
             <code className="font-mono text-xs">/api/v1/me/workout-sessions</code>{' '}
