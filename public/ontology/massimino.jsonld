@@ -35,9 +35,9 @@
     "@value": "2026-12-30",
     "@type": "xsd:date"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "owl:versionIRI": {
-    "@id": "https://massimino.fitness/ontology/0.1.0"
+    "@id": "https://massimino.fitness/ontology/0.2.0"
    },
    "rdfs:seeAlso": {
     "@id": "https://massimino.fitness/vocabulary"
@@ -1587,7 +1587,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/exercise-families/squat"
@@ -1783,10 +1783,40 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Squat",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Squat",
+     "@language": "en"
+    },
+    {
+     "@value": "Sentadilla",
+     "@language": "es"
+    },
+    {
+     "@value": "Esquat",
+     "@language": "ca"
+    },
+    {
+     "@value": "Squat",
+     "@language": "it"
+    },
+    {
+     "@value": "Flexion sur jambes",
+     "@language": "fr"
+    },
+    {
+     "@value": "Squat",
+     "@language": "nl"
+    },
+    {
+     "@value": "Kniebeugen",
+     "@language": "de"
+    },
+    {
+     "@value": "Agachamento",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": {
     "@value": "squats",
     "@language": "en"
@@ -1814,6 +1844,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/quadriceps"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1755746"
    }
   },
   {
@@ -1987,10 +2020,28 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Leg press",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Leg press",
+     "@language": "en"
+    },
+    {
+     "@value": "Leg press",
+     "@language": "it"
+    },
+    {
+     "@value": "Presse à cuisses",
+     "@language": "fr"
+    },
+    {
+     "@value": "Beinpresse",
+     "@language": "de"
+    },
+    {
+     "@value": "Leg press",
+     "@language": "pt"
+    }
+   ],
    "skos:definition": {
     "@value": "Pushing a loaded platform away with the legs.",
     "@language": "en"
@@ -2000,6 +2051,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/quadriceps"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q814819"
    }
   },
   {
@@ -2014,10 +2068,40 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Deadlift",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Deadlift",
+     "@language": "en"
+    },
+    {
+     "@value": "Peso muerto",
+     "@language": "es"
+    },
+    {
+     "@value": "Pes mort",
+     "@language": "ca"
+    },
+    {
+     "@value": "Stacco da terra",
+     "@language": "it"
+    },
+    {
+     "@value": "Soulevé de terre",
+     "@language": "fr"
+    },
+    {
+     "@value": "Deadlift",
+     "@language": "nl"
+    },
+    {
+     "@value": "Kreuzheben",
+     "@language": "de"
+    },
+    {
+     "@value": "Peso morto",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "deadlifts",
@@ -2045,6 +2129,9 @@
    ],
    "mo:hasMovementPattern": {
     "@id": "https://massimino.fitness/vocabulary/movement-patterns/hinge"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q608288"
    }
   },
   {
@@ -2090,6 +2177,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/hamstrings"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q139680538"
    }
   },
   {
@@ -2182,6 +2272,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/glutes"
+   },
+   "skos:closeMatch": {
+    "@id": "http://www.wikidata.org/entity/Q139681728"
    }
   },
   {
@@ -2303,10 +2396,24 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Lunge",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Lunge",
+     "@language": "en"
+    },
+    {
+     "@value": "Lunge",
+     "@language": "nl"
+    },
+    {
+     "@value": "Ausfallschritt",
+     "@language": "de"
+    },
+    {
+     "@value": "Afundo",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": {
     "@value": "lunges",
     "@language": "en"
@@ -2323,6 +2430,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/quadriceps"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q2302075"
    }
   },
   {
@@ -2378,10 +2488,28 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Leg extension",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Leg extension",
+     "@language": "en"
+    },
+    {
+     "@value": "Extensión de pierna",
+     "@language": "es"
+    },
+    {
+     "@value": "Extensió de cames",
+     "@language": "ca"
+    },
+    {
+     "@value": "Leg extension",
+     "@language": "it"
+    },
+    {
+     "@value": "Extensão de perna",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": {
     "@value": "leg extensions",
     "@language": "en"
@@ -2395,6 +2523,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/quadriceps"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q2588216"
    }
   },
   {
@@ -2409,10 +2540,28 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Leg curl",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Leg curl",
+     "@language": "en"
+    },
+    {
+     "@value": "Leg curl",
+     "@language": "it"
+    },
+    {
+     "@value": "Leg curl",
+     "@language": "fr"
+    },
+    {
+     "@value": "Leg curl",
+     "@language": "nl"
+    },
+    {
+     "@value": "Flexão de perna",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "leg curls",
@@ -2432,6 +2581,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/hamstrings"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q3398543"
    }
   },
   {
@@ -2446,10 +2598,28 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Calf raise",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Calf raise",
+     "@language": "en"
+    },
+    {
+     "@value": "Calf raise",
+     "@language": "it"
+    },
+    {
+     "@value": "Calf raises",
+     "@language": "nl"
+    },
+    {
+     "@value": "Wadenheben",
+     "@language": "de"
+    },
+    {
+     "@value": "Elevação de panturrilhas",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "calf raises",
@@ -2473,6 +2643,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/calves"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q580077"
    }
   },
   {
@@ -2487,10 +2660,40 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Bench press",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Bench press",
+     "@language": "en"
+    },
+    {
+     "@value": "Press de banca",
+     "@language": "es"
+    },
+    {
+     "@value": "Press de banca",
+     "@language": "ca"
+    },
+    {
+     "@value": "Distensioni su panca",
+     "@language": "it"
+    },
+    {
+     "@value": "Développé couché",
+     "@language": "fr"
+    },
+    {
+     "@value": "Bankdrukken",
+     "@language": "nl"
+    },
+    {
+     "@value": "Bankdrücken",
+     "@language": "de"
+    },
+    {
+     "@value": "Supino",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": {
     "@value": "chest press",
     "@language": "en"
@@ -2515,6 +2718,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/chest"
+   },
+   "skos:closeMatch": {
+    "@id": "http://www.wikidata.org/entity/Q14093"
    }
   },
   {
@@ -2627,10 +2833,40 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Push-up",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Push-up",
+     "@language": "en"
+    },
+    {
+     "@value": "Flexión de codos",
+     "@language": "es"
+    },
+    {
+     "@value": "Flexió de colzes",
+     "@language": "ca"
+    },
+    {
+     "@value": "Piegamento",
+     "@language": "it"
+    },
+    {
+     "@value": "Pompe",
+     "@language": "fr"
+    },
+    {
+     "@value": "Opdrukken",
+     "@language": "nl"
+    },
+    {
+     "@value": "Liegestütz",
+     "@language": "de"
+    },
+    {
+     "@value": "Flexão",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "pushup",
@@ -2665,6 +2901,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/chest"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q320575"
    }
   },
   {
@@ -2679,10 +2918,28 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Dip",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Dip",
+     "@language": "en"
+    },
+    {
+     "@value": "Fondo",
+     "@language": "es"
+    },
+    {
+     "@value": "Dip",
+     "@language": "it"
+    },
+    {
+     "@value": "Dips",
+     "@language": "fr"
+    },
+    {
+     "@value": "Barrenstütz",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": {
     "@value": "dips",
     "@language": "en"
@@ -2696,6 +2953,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/triceps"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q43417"
    }
   },
   {
@@ -2757,6 +3017,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/chest"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q121864665"
    }
   },
   {
@@ -2799,10 +3062,28 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Overhead press",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Overhead press",
+     "@language": "en"
+    },
+    {
+     "@value": "Shoulder press",
+     "@language": "it"
+    },
+    {
+     "@value": "Développé épaules",
+     "@language": "fr"
+    },
+    {
+     "@value": "Schulterdrücken",
+     "@language": "de"
+    },
+    {
+     "@value": "Desenvolvimento",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "shoulder press",
@@ -2842,6 +3123,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/shoulders"
+   },
+   "skos:closeMatch": {
+    "@id": "http://www.wikidata.org/entity/Q3268839"
    }
   },
   {
@@ -2910,6 +3194,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/shoulders"
+   },
+   "skos:closeMatch": {
+    "@id": "http://www.wikidata.org/entity/Q121865064"
    }
   },
   {
@@ -3170,10 +3457,16 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Bent-over row",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Bent-over row",
+     "@language": "en"
+    },
+    {
+     "@value": "Vorgebeugtes Rudern",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "bent over row",
@@ -3204,6 +3497,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/middle-back"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1788897"
    }
   },
   {
@@ -3286,10 +3582,32 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Pull-up",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Pull-up",
+     "@language": "en"
+    },
+    {
+     "@value": "Dominada",
+     "@language": "es"
+    },
+    {
+     "@value": "Trazioni alla sbarra",
+     "@language": "it"
+    },
+    {
+     "@value": "Traction",
+     "@language": "fr"
+    },
+    {
+     "@value": "Optrekken",
+     "@language": "nl"
+    },
+    {
+     "@value": "Klimmzug",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "pullup",
@@ -3320,6 +3638,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/lats"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1048487"
    }
   },
   {
@@ -3424,10 +3745,32 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Biceps curl",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Biceps curl",
+     "@language": "en"
+    },
+    {
+     "@value": "Curl de bíceps",
+     "@language": "es"
+    },
+    {
+     "@value": "Curl de bíceps",
+     "@language": "ca"
+    },
+    {
+     "@value": "Flessione dei bicipiti",
+     "@language": "it"
+    },
+    {
+     "@value": "Flexion du biceps",
+     "@language": "fr"
+    },
+    {
+     "@value": "Rosca bíceps",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "bicep curl",
@@ -3463,6 +3806,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/biceps"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q3073715"
    }
   },
   {
@@ -3624,6 +3970,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/triceps"
+   },
+   "skos:closeMatch": {
+    "@id": "http://www.wikidata.org/entity/Q11321741"
    }
   },
   {
@@ -3675,10 +4024,36 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Crunch",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Crunch",
+     "@language": "en"
+    },
+    {
+     "@value": "Flexión abdominal corta",
+     "@language": "es"
+    },
+    {
+     "@value": "Crunch",
+     "@language": "ca"
+    },
+    {
+     "@value": "Crunch",
+     "@language": "it"
+    },
+    {
+     "@value": "Crunch",
+     "@language": "fr"
+    },
+    {
+     "@value": "Crunch",
+     "@language": "nl"
+    },
+    {
+     "@value": "Bauchpressen",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": {
     "@value": "crunches",
     "@language": "en"
@@ -3692,6 +4067,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/abdominals"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q811154"
    }
   },
   {
@@ -3779,10 +4157,20 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Plank",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Plank",
+     "@language": "en"
+    },
+    {
+     "@value": "Planking",
+     "@language": "nl"
+    },
+    {
+     "@value": "Unterarmstütz",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "planks",
@@ -3805,6 +4193,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/abdominals"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q3094383"
    }
   },
   {
@@ -4076,10 +4467,28 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Clean and jerk",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Clean and jerk",
+     "@language": "en"
+    },
+    {
+     "@value": "Dos tiempos",
+     "@language": "es"
+    },
+    {
+     "@value": "Slancio",
+     "@language": "it"
+    },
+    {
+     "@value": "Épaulé-jeté",
+     "@language": "fr"
+    },
+    {
+     "@value": "Stoten",
+     "@language": "nl"
+    }
+   ],
    "skos:definition": {
     "@value": "A clean followed by a jerk, which takes the weight above the head.",
     "@language": "en"
@@ -4089,6 +4498,9 @@
    },
    "mo:mainMuscle": {
     "@id": "https://massimino.fitness/vocabulary/muscles/shoulders"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q6531690"
    }
   },
   {
@@ -4103,10 +4515,32 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Snatch",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Snatch",
+     "@language": "en"
+    },
+    {
+     "@value": "Arrancada",
+     "@language": "es"
+    },
+    {
+     "@value": "Strappo",
+     "@language": "it"
+    },
+    {
+     "@value": "Arraché",
+     "@language": "fr"
+    },
+    {
+     "@value": "Trekken",
+     "@language": "nl"
+    },
+    {
+     "@value": "Reißen",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "power snatch",
@@ -4123,6 +4557,9 @@
    },
    "mo:hasTrainingType": {
     "@id": "https://massimino.fitness/vocabulary/training-types/olympic-weightlifting"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q14786282"
    }
   },
   {
@@ -4190,10 +4627,36 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/exercise-families"
    },
-   "skos:prefLabel": {
-    "@value": "Burpee",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Burpee",
+     "@language": "en"
+    },
+    {
+     "@value": "Burpee",
+     "@language": "es"
+    },
+    {
+     "@value": "Burpee",
+     "@language": "it"
+    },
+    {
+     "@value": "Burpees",
+     "@language": "fr"
+    },
+    {
+     "@value": "Burpee",
+     "@language": "nl"
+    },
+    {
+     "@value": "Burpee",
+     "@language": "de"
+    },
+    {
+     "@value": "Burpee",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "burpees",
@@ -4211,6 +4674,9 @@
    "skos:definition": {
     "@value": "A squat, a plank and a jump joined in one movement.",
     "@language": "en"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q3270872"
    }
   },
   {
@@ -4851,7 +5317,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/muscles/neck"
@@ -8979,7 +9445,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/body-areas/full-body"
@@ -9683,7 +10149,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/equipment/bodyweight"
@@ -9825,10 +10291,32 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Barbell",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Barbell",
+     "@language": "en"
+    },
+    {
+     "@value": "Barra",
+     "@language": "es"
+    },
+    {
+     "@value": "Bilanciere",
+     "@language": "it"
+    },
+    {
+     "@value": "Barre à disques",
+     "@language": "fr"
+    },
+    {
+     "@value": "Barbell",
+     "@language": "nl"
+    },
+    {
+     "@value": "Langhantel",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "barbells",
@@ -9859,7 +10347,10 @@
     {
      "@id": "https://massimino.fitness/vocabulary/equipment/landmine"
     }
-   ]
+   ],
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1043897"
+   }
   },
   {
    "@id": "https://massimino.fitness/vocabulary/equipment/olympic-barbell",
@@ -9934,10 +10425,16 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Trap bar",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Trap bar",
+     "@language": "en"
+    },
+    {
+     "@value": "Trap bar",
+     "@language": "it"
+    }
+   ],
    "skos:altLabel": {
     "@value": "hex bar",
     "@language": "en"
@@ -9948,6 +10445,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/barbell"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q7835540"
    }
   },
   {
@@ -9959,10 +10459,40 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Dumbbell",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Dumbbell",
+     "@language": "en"
+    },
+    {
+     "@value": "Mancuerna",
+     "@language": "es"
+    },
+    {
+     "@value": "Manuella",
+     "@language": "ca"
+    },
+    {
+     "@value": "Manubrio",
+     "@language": "it"
+    },
+    {
+     "@value": "Haltère",
+     "@language": "fr"
+    },
+    {
+     "@value": "Dumbbell",
+     "@language": "nl"
+    },
+    {
+     "@value": "Hantel",
+     "@language": "de"
+    },
+    {
+     "@value": "Haltere",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": {
     "@value": "dumbbells",
     "@language": "en"
@@ -9973,6 +10503,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/free-weights"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q465453"
    }
   },
   {
@@ -9984,10 +10517,36 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Kettlebell",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Kettlebell",
+     "@language": "en"
+    },
+    {
+     "@value": "Pesa rusa",
+     "@language": "es"
+    },
+    {
+     "@value": "Pes rus",
+     "@language": "ca"
+    },
+    {
+     "@value": "Kettlebell",
+     "@language": "it"
+    },
+    {
+     "@value": "Kettlebell",
+     "@language": "nl"
+    },
+    {
+     "@value": "Kugelhantel",
+     "@language": "de"
+    },
+    {
+     "@value": "Kettlebell",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": {
     "@value": "kettlebells",
     "@language": "en"
@@ -9998,6 +10557,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/free-weights"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q376762"
    }
   },
   {
@@ -10238,10 +10800,20 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Cable machine",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Cable machine",
+     "@language": "en"
+    },
+    {
+     "@value": "Kabelzug",
+     "@language": "de"
+    },
+    {
+     "@value": "Máquina de cabos",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "cable",
@@ -10269,6 +10841,9 @@
    },
    "skos:narrower": {
     "@id": "https://massimino.fitness/vocabulary/equipment/lat-pulldown-machine"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q383154"
    }
   },
   {
@@ -10280,16 +10855,29 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Smith machine",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Smith machine",
+     "@language": "en"
+    },
+    {
+     "@value": "Smith machine",
+     "@language": "it"
+    },
+    {
+     "@value": "Aparelho Smith",
+     "@language": "pt"
+    }
+   ],
    "skos:definition": {
     "@value": "A barbell that slides up and down on fixed rails.",
     "@language": "en"
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/machines"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q3543817"
    }
   },
   {
@@ -10437,10 +11025,20 @@
    "skos:topConceptOf": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Resistance band",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Resistance band",
+     "@language": "en"
+    },
+    {
+     "@value": "Bande de résistance",
+     "@language": "fr"
+    },
+    {
+     "@value": "Weerstandsband",
+     "@language": "nl"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "resistance bands",
@@ -10469,6 +11067,9 @@
    },
    "skos:narrower": {
     "@id": "https://massimino.fitness/vocabulary/equipment/mini-band"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q2882175"
    }
   },
   {
@@ -10535,6 +11136,9 @@
    "skos:definition": {
     "@value": "Two straps with handles hung from a high point. The person trains with their own weight.",
     "@language": "en"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q117208682"
    }
   },
   {
@@ -10782,10 +11386,20 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Pull-up bar",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Pull-up bar",
+     "@language": "en"
+    },
+    {
+     "@value": "Barre de traction",
+     "@language": "fr"
+    },
+    {
+     "@value": "Klimmzugstange",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "pull up bar",
@@ -10810,6 +11424,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/supports"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1060174"
    }
   },
   {
@@ -10883,10 +11500,16 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Plyo box",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Plyo box",
+     "@language": "en"
+    },
+    {
+     "@value": "Plyo Box",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "plyometric box",
@@ -10907,6 +11530,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/supports"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q113450044"
    }
   },
   {
@@ -11089,10 +11715,32 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Medicine ball",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Medicine ball",
+     "@language": "en"
+    },
+    {
+     "@value": "Balón medicinal",
+     "@language": "es"
+    },
+    {
+     "@value": "Palla medica",
+     "@language": "it"
+    },
+    {
+     "@value": "Médecine ball",
+     "@language": "fr"
+    },
+    {
+     "@value": "Medicijnbal",
+     "@language": "nl"
+    },
+    {
+     "@value": "Medizinball",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "medicine balls",
@@ -11117,6 +11765,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/balls-and-balance"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1304461"
    }
   },
   {
@@ -11128,10 +11779,32 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Stability ball",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Stability ball",
+     "@language": "en"
+    },
+    {
+     "@value": "Balón suizo",
+     "@language": "es"
+    },
+    {
+     "@value": "Palla da ginnastica",
+     "@language": "it"
+    },
+    {
+     "@value": "Ballon de Klein",
+     "@language": "fr"
+    },
+    {
+     "@value": "Gymnastikball",
+     "@language": "de"
+    },
+    {
+     "@value": "Bola suíça",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "exercise ball",
@@ -11156,6 +11829,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/balls-and-balance"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1463093"
    }
   },
   {
@@ -11294,10 +11970,16 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Foam roller",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Foam roller",
+     "@language": "en"
+    },
+    {
+     "@value": "Faszienrolle",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "foam roll",
@@ -11318,6 +12000,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/floor-equipment"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q25451206"
    }
   },
   {
@@ -11329,10 +12014,16 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Ab wheel",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Ab wheel",
+     "@language": "en"
+    },
+    {
+     "@value": "Bauchroller",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "ab roller",
@@ -11353,6 +12044,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/floor-equipment"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q4138573"
    }
   },
   {
@@ -11432,10 +12126,16 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Battle ropes",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Battle ropes",
+     "@language": "en"
+    },
+    {
+     "@value": "Battle-Ropes",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "battle rope",
@@ -11452,6 +12152,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/ropes"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q56685914"
    }
   },
   {
@@ -11572,6 +12275,9 @@
    "skos:definition": {
     "@value": "A loaded sled to push or pull along the floor.",
     "@language": "en"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q120664976"
    }
   },
   {
@@ -11631,16 +12337,45 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Treadmill",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Treadmill",
+     "@language": "en"
+    },
+    {
+     "@value": "Cinta ergométrica",
+     "@language": "es"
+    },
+    {
+     "@value": "Tapis roulant",
+     "@language": "it"
+    },
+    {
+     "@value": "Tapis de course",
+     "@language": "fr"
+    },
+    {
+     "@value": "Loopband",
+     "@language": "nl"
+    },
+    {
+     "@value": "Laufband",
+     "@language": "de"
+    },
+    {
+     "@value": "Passadeira",
+     "@language": "pt"
+    }
+   ],
    "skos:definition": {
     "@value": "A moving belt to walk or run on.",
     "@language": "en"
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/cardio-machines"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q839144"
    }
   },
   {
@@ -11652,10 +12387,36 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Stationary bike",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Stationary bike",
+     "@language": "en"
+    },
+    {
+     "@value": "Bicicleta estática",
+     "@language": "es"
+    },
+    {
+     "@value": "Bicicleta estàtica",
+     "@language": "ca"
+    },
+    {
+     "@value": "Cyclette",
+     "@language": "it"
+    },
+    {
+     "@value": "Vélo d'appartement",
+     "@language": "fr"
+    },
+    {
+     "@value": "Hometrainer",
+     "@language": "nl"
+    },
+    {
+     "@value": "Hometrainer",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "exercise bike",
@@ -11684,6 +12445,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/cardio-machines"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1370818"
    }
   },
   {
@@ -11695,10 +12459,28 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Rowing machine",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Rowing machine",
+     "@language": "en"
+    },
+    {
+     "@value": "Remoergometro",
+     "@language": "it"
+    },
+    {
+     "@value": "Ergomètre d’aviron",
+     "@language": "fr"
+    },
+    {
+     "@value": "Indoorroeier",
+     "@language": "nl"
+    },
+    {
+     "@value": "Ruderergometer",
+     "@language": "de"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "rower",
@@ -11719,6 +12501,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/cardio-machines"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1542861"
    }
   },
   {
@@ -11730,10 +12515,36 @@
    "skos:inScheme": {
     "@id": "https://massimino.fitness/vocabulary/equipment"
    },
-   "skos:prefLabel": {
-    "@value": "Elliptical trainer",
-    "@language": "en"
-   },
+   "skos:prefLabel": [
+    {
+     "@value": "Elliptical trainer",
+     "@language": "en"
+    },
+    {
+     "@value": "Bicicleta elíptica",
+     "@language": "es"
+    },
+    {
+     "@value": "Bicicletta ellittica",
+     "@language": "it"
+    },
+    {
+     "@value": "Vélo elliptique",
+     "@language": "fr"
+    },
+    {
+     "@value": "Crosstrainer",
+     "@language": "nl"
+    },
+    {
+     "@value": "Crosstrainer",
+     "@language": "de"
+    },
+    {
+     "@value": "Elíptica",
+     "@language": "pt"
+    }
+   ],
    "skos:altLabel": [
     {
      "@value": "elliptical",
@@ -11754,6 +12565,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/equipment/cardio-machines"
+   },
+   "skos:exactMatch": {
+    "@id": "http://www.wikidata.org/entity/Q1141557"
    }
   },
   {
@@ -11881,7 +12695,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/movement-patterns/squat"
@@ -12297,7 +13111,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/mechanics/joint-use"
@@ -12631,7 +13445,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/training-types/resistance-training"
@@ -13405,7 +14219,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/goals/general-fitness"
@@ -13875,7 +14689,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/levels/beginner"
@@ -14029,7 +14843,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/set-methods/straight-set"
@@ -14911,7 +15725,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/programming/phase"
@@ -15397,7 +16211,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/measures/body-measures"
@@ -16003,7 +16817,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/disciplines/bodybuilding"
@@ -16281,7 +17095,7 @@
    "dct:license": {
     "@id": "https://creativecommons.org/licenses/by/4.0/"
    },
-   "owl:versionInfo": "0.1.0",
+   "owl:versionInfo": "0.2.0",
    "skos:hasTopConcept": [
     {
      "@id": "https://massimino.fitness/vocabulary/professions/personal-trainer"
@@ -16323,6 +17137,9 @@
    "skos:definition": {
     "@value": "A professional who plans and guides the training of individual clients.",
     "@language": "en"
+   },
+   "skos:exactMatch": {
+    "@id": "http://data.europa.eu/esco/occupation/f7177f79-63e7-4944-8896-044056b62523"
    }
   },
   {
@@ -16351,6 +17168,9 @@
    },
    "skos:narrower": {
     "@id": "https://massimino.fitness/vocabulary/professions/group-fitness-instructor"
+   },
+   "skos:exactMatch": {
+    "@id": "http://data.europa.eu/esco/occupation/c784c2db-e636-429f-8492-3191790a58d7"
    }
   },
   {
@@ -16382,6 +17202,9 @@
    },
    "skos:broader": {
     "@id": "https://massimino.fitness/vocabulary/professions/fitness-instructor"
+   },
+   "skos:broadMatch": {
+    "@id": "http://data.europa.eu/esco/occupation/c784c2db-e636-429f-8492-3191790a58d7"
    }
   },
   {
@@ -16407,6 +17230,9 @@
    "skos:definition": {
     "@value": "A professional who trains athletes or teams in a sport.",
     "@language": "en"
+   },
+   "skos:exactMatch": {
+    "@id": "http://data.europa.eu/esco/occupation/3e9c1262-4fe2-4eb1-bf94-4fe64498393a"
    }
   }
  ]

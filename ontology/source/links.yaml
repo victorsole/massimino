@@ -1,5 +1,6 @@
 # The same concept in other open vocabularies, checked one by one on 2026-12-30.
 #   exact: the same meaning. close: nearly the same; UBERON is close because it describes all animals, not only people.
+#   broad: ours is a narrower kind of theirs.
 muscles:
   pectoralis-major: { exact: ["http://www.wikidata.org/entity/Q532798"], close: ["http://purl.obolibrary.org/obo/UBERON_0002381"] }
   pectoralis-minor: { exact: ["http://www.wikidata.org/entity/Q757083"], close: ["http://purl.obolibrary.org/obo/UBERON_0001100"] }
@@ -44,3 +45,54 @@ muscles:
   soleus: { exact: ["http://www.wikidata.org/entity/Q1954164"], close: ["http://purl.obolibrary.org/obo/UBERON_0001389"] }
   tibialis-anterior: { exact: ["http://www.wikidata.org/entity/Q975054"], close: ["http://purl.obolibrary.org/obo/UBERON_0001385"] }
   sternocleidomastoid: { exact: ["http://www.wikidata.org/entity/Q272830"], close: ["http://purl.obolibrary.org/obo/UBERON_0001128"] }
+equipment:
+  barbell: { exact: ["http://www.wikidata.org/entity/Q1043897"] }
+  dumbbell: { exact: ["http://www.wikidata.org/entity/Q465453"] }
+  kettlebell: { exact: ["http://www.wikidata.org/entity/Q376762"] }
+  resistance-band: { exact: ["http://www.wikidata.org/entity/Q2882175"] }
+  cable-machine: { exact: ["http://www.wikidata.org/entity/Q383154"] }
+  smith-machine: { exact: ["http://www.wikidata.org/entity/Q3543817"] }
+  pull-up-bar: { exact: ["http://www.wikidata.org/entity/Q1060174"] }
+  medicine-ball: { exact: ["http://www.wikidata.org/entity/Q1304461"] }
+  stability-ball: { exact: ["http://www.wikidata.org/entity/Q1463093"] }
+  foam-roller: { exact: ["http://www.wikidata.org/entity/Q25451206"] }
+  suspension-trainer: { exact: ["http://www.wikidata.org/entity/Q117208682"] }
+  trap-bar: { exact: ["http://www.wikidata.org/entity/Q7835540"] }
+  treadmill: { exact: ["http://www.wikidata.org/entity/Q839144"] }
+  stationary-bike: { exact: ["http://www.wikidata.org/entity/Q1370818"] }
+  rowing-machine: { exact: ["http://www.wikidata.org/entity/Q1542861"] }
+  elliptical-trainer: { exact: ["http://www.wikidata.org/entity/Q1141557"] }
+  weight-sled: { exact: ["http://www.wikidata.org/entity/Q120664976"] }
+  battle-ropes: { exact: ["http://www.wikidata.org/entity/Q56685914"] }
+  plyo-box: { exact: ["http://www.wikidata.org/entity/Q113450044"] }
+  ab-wheel: { exact: ["http://www.wikidata.org/entity/Q4138573"] }
+exercise-families:
+  squat: { exact: ["http://www.wikidata.org/entity/Q1755746"] }
+  deadlift: { exact: ["http://www.wikidata.org/entity/Q608288"] }
+  bench-press: { close: ["http://www.wikidata.org/entity/Q14093"] }
+  overhead-press: { close: ["http://www.wikidata.org/entity/Q3268839"] }
+  pull-up: { exact: ["http://www.wikidata.org/entity/Q1048487"] }
+  push-up: { exact: ["http://www.wikidata.org/entity/Q320575"] }
+  bent-over-row: { exact: ["http://www.wikidata.org/entity/Q1788897"] }
+  lunge: { exact: ["http://www.wikidata.org/entity/Q2302075"] }
+  hip-thrust: { close: ["http://www.wikidata.org/entity/Q139681728"] }
+  plank: { exact: ["http://www.wikidata.org/entity/Q3094383"] }
+  crunch: { exact: ["http://www.wikidata.org/entity/Q811154"] }
+  leg-press: { exact: ["http://www.wikidata.org/entity/Q814819"] }
+  leg-curl: { exact: ["http://www.wikidata.org/entity/Q3398543"] }
+  leg-extension: { exact: ["http://www.wikidata.org/entity/Q2588216"] }
+  calf-raise: { exact: ["http://www.wikidata.org/entity/Q580077"] }
+  biceps-curl: { exact: ["http://www.wikidata.org/entity/Q3073715"] }
+  triceps-extension: { close: ["http://www.wikidata.org/entity/Q11321741"] }
+  lateral-raise: { close: ["http://www.wikidata.org/entity/Q121865064"] }
+  chest-fly: { exact: ["http://www.wikidata.org/entity/Q121864665"] }
+  dip: { exact: ["http://www.wikidata.org/entity/Q43417"] }
+  romanian-deadlift: { exact: ["http://www.wikidata.org/entity/Q139680538"] }
+  clean-and-jerk: { exact: ["http://www.wikidata.org/entity/Q6531690"] }
+  snatch: { exact: ["http://www.wikidata.org/entity/Q14786282"] }
+  burpee: { exact: ["http://www.wikidata.org/entity/Q3270872"] }
+professions:
+  personal-trainer: { exact: ["http://data.europa.eu/esco/occupation/f7177f79-63e7-4944-8896-044056b62523"] }
+  fitness-instructor: { exact: ["http://data.europa.eu/esco/occupation/c784c2db-e636-429f-8492-3191790a58d7"] }
+  group-fitness-instructor: { broad: ["http://data.europa.eu/esco/occupation/c784c2db-e636-429f-8492-3191790a58d7"] }
+  sports-coach: { exact: ["http://data.europa.eu/esco/occupation/3e9c1262-4fe2-4eb1-bf94-4fe64498393a"] }

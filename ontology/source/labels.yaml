@@ -44,3 +44,42 @@ muscles:
   soleus: { es: "Sóleo", ca: "Soli", it: "Soleo", fr: "Soléaire", nl: "Soleus", de: "Soleus", pt: "Sóleo" }
   tibialis-anterior: { es: "Tibial anterior", ca: "Tibial anterior", it: "Tibiale anteriore", fr: "Tibial antérieur", nl: "Tibialis anterior", de: "Tibialis anterior", pt: "Tibial anterior" }
   sternocleidomastoid: { es: "Esternocleidomastoideo", ca: "Esternoclidomastoidal", it: "Sternocleidomastoideo", fr: "Sterno-cléido-mastoïdien", nl: "Sternocleidomastoideus", de: "Sternocleidomastoideus", pt: "Esternocleidomastoideu" }
+equipment:
+  barbell: { es: "Barra", it: "Bilanciere", fr: "Barre à disques", nl: "Barbell", de: "Langhantel" }
+  dumbbell: { es: "Mancuerna", ca: "Manuella", it: "Manubrio", fr: "Haltère", nl: "Dumbbell", de: "Hantel", pt: "Haltere" }
+  kettlebell: { es: "Pesa rusa", ca: "Pes rus", it: "Kettlebell", nl: "Kettlebell", de: "Kugelhantel", pt: "Kettlebell" }
+  resistance-band: { fr: "Bande de résistance", nl: "Weerstandsband" }
+  cable-machine: { de: "Kabelzug", pt: "Máquina de cabos" }
+  smith-machine: { it: "Smith machine", pt: "Aparelho Smith" }
+  pull-up-bar: { fr: "Barre de traction", de: "Klimmzugstange" }
+  medicine-ball: { es: "Balón medicinal", it: "Palla medica", fr: "Médecine ball", nl: "Medicijnbal", de: "Medizinball" }
+  stability-ball: { es: "Balón suizo", it: "Palla da ginnastica", fr: "Ballon de Klein", de: "Gymnastikball", pt: "Bola suíça" }
+  foam-roller: { de: "Faszienrolle" }
+  trap-bar: { it: "Trap bar" }
+  treadmill: { es: "Cinta ergométrica", it: "Tapis roulant", fr: "Tapis de course", nl: "Loopband", de: "Laufband", pt: "Passadeira" }
+  stationary-bike: { es: "Bicicleta estática", ca: "Bicicleta estàtica", it: "Cyclette", fr: "Vélo d'appartement", nl: "Hometrainer", de: "Hometrainer" }
+  rowing-machine: { it: "Remoergometro", fr: "Ergomètre d’aviron", nl: "Indoorroeier", de: "Ruderergometer" }
+  elliptical-trainer: { es: "Bicicleta elíptica", it: "Bicicletta ellittica", fr: "Vélo elliptique", nl: "Crosstrainer", de: "Crosstrainer", pt: "Elíptica" }
+  battle-ropes: { de: "Battle-Ropes" }
+  plyo-box: { de: "Plyo Box" }
+  ab-wheel: { de: "Bauchroller" }
+exercise-families:
+  squat: { es: "Sentadilla", ca: "Esquat", it: "Squat", fr: "Flexion sur jambes", nl: "Squat", de: "Kniebeugen", pt: "Agachamento" }
+  deadlift: { es: "Peso muerto", ca: "Pes mort", it: "Stacco da terra", fr: "Soulevé de terre", nl: "Deadlift", de: "Kreuzheben", pt: "Peso morto" }
+  bench-press: { es: "Press de banca", ca: "Press de banca", it: "Distensioni su panca", fr: "Développé couché", nl: "Bankdrukken", de: "Bankdrücken", pt: "Supino" }
+  overhead-press: { it: "Shoulder press", fr: "Développé épaules", de: "Schulterdrücken", pt: "Desenvolvimento" }
+  pull-up: { es: "Dominada", it: "Trazioni alla sbarra", fr: "Traction", nl: "Optrekken", de: "Klimmzug" }
+  push-up: { es: "Flexión de codos", ca: "Flexió de colzes", it: "Piegamento", fr: "Pompe", nl: "Opdrukken", de: "Liegestütz", pt: "Flexão" }
+  bent-over-row: { de: "Vorgebeugtes Rudern" }
+  lunge: { nl: "Lunge", de: "Ausfallschritt", pt: "Afundo" }
+  plank: { nl: "Planking", de: "Unterarmstütz" }
+  crunch: { es: "Flexión abdominal corta", ca: "Crunch", it: "Crunch", fr: "Crunch", nl: "Crunch", de: "Bauchpressen" }
+  leg-press: { it: "Leg press", fr: "Presse à cuisses", de: "Beinpresse", pt: "Leg press" }
+  leg-curl: { it: "Leg curl", fr: "Leg curl", nl: "Leg curl", pt: "Flexão de perna" }
+  leg-extension: { es: "Extensión de pierna", ca: "Extensió de cames", it: "Leg extension", pt: "Extensão de perna" }
+  calf-raise: { it: "Calf raise", nl: "Calf raises", de: "Wadenheben", pt: "Elevação de panturrilhas" }
+  biceps-curl: { es: "Curl de bíceps", ca: "Curl de bíceps", it: "Flessione dei bicipiti", fr: "Flexion du biceps", pt: "Rosca bíceps" }
+  dip: { es: "Fondo", it: "Dip", fr: "Dips", de: "Barrenstütz" }
+  clean-and-jerk: { es: "Dos tiempos", it: "Slancio", fr: "Épaulé-jeté", nl: "Stoten" }
+  snatch: { es: "Arrancada", it: "Strappo", fr: "Arraché", nl: "Trekken", de: "Reißen" }
+  burpee: { es: "Burpee", it: "Burpee", fr: "Burpees", nl: "Burpee", de: "Burpee", pt: "Burpee" }

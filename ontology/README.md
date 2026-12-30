@@ -55,8 +55,9 @@ People read it at [massimino.fitness/vocabulary](https://massimino.fitness/vocab
 
 ## Sources
 
-- **[Wikidata](https://www.wikidata.org)** (CC0): names of muscles in other languages, and the links to the same concept.
+- **[Wikidata](https://www.wikidata.org)** (CC0): names of muscles, equipment and exercises in other languages, and the links to the same concept.
 - **[UBERON](https://obophenotype.github.io/uberon/)** (CC BY 3.0): links only. No text is copied.
+- **[ESCO](https://esco.ec.europa.eu)** (European Commission, CC BY 4.0): links to the occupations. No text is copied.
 - **[free-exercise-db](https://github.com/yuhonas/free-exercise-db)** (public domain): the main muscle of each exercise family.
 
 The definitions are written for Massimino.
